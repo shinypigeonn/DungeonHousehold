@@ -43,7 +43,12 @@ namespace AutoBattler
         public double MagAttackBoost {get; set;}
         public double DefenseBoost {get; set;}
         public double MagDefenseBoost {get; set;}
-        
+
+        // OUTLINE (for Prep Phase repairs & Shop):
+        // - string Name (or ItemId)
+        // - int Durability / MaxDurability  (if Durability <= 0, item gives 0 boost until repaired in Prep)
+        // - bool IsBroken => Durability <= 0
+        // - Method: TakeWear(int amount) / Repair()
     }
     
     public class Battler : MonoBehaviour
@@ -81,10 +86,18 @@ namespace AutoBattler
         protected double BaseMagAttack = 1;
 
 
+        // --- Equipment ---
+        // HEADS UP (C# gotcha): sizeof(EquipmentSlots) returns the byte size of an int (4),
+        // NOT the number of slots (6)! Look up Enum.GetValues(typeof(EquipmentSlots)).Length.
         protected Equipment[] EquippedGear = new Equipment[sizeof(EquipmentSlots)];
 
+        // --- Lifecycle / Events ---
         protected bool IsAlive = true;
         public bool CheckAlive => IsAlive;
+
+        // OUTLINE (Events for Battle / BattleManager / UI to listen to):
+        // - public event Action<Battler> OnBattlerDied;
+        // - public event Action<double, double> OnHealthChanged;  (current, max)
         
         // Start is called once before the first execution of Update after the MonoBehaviour is created
         void Start()
@@ -151,6 +164,7 @@ namespace AutoBattler
             EquippedGear[(int)equipItem.EquipmentSlot] = equipItem;
         }
 
+        // --- Stat Calculations ---
         protected double CalculateDefense()
         {
             double resultDef = 0;
@@ -159,6 +173,8 @@ namespace AutoBattler
                 resultDef += equip.DefenseBoost;
             }
 
+            // HEADS UP: If total bonus is >= 1.0 (e.g. +120% = 1.2), this skips adding the base 1.0!
+            // Check whether (1.0 + resultDef) * BaseDefense is all you need here.
             if (resultDef < 1.0)
             {
                 resultDef = Math.Abs(resultDef) + 1.0;
@@ -175,6 +191,7 @@ namespace AutoBattler
                 resultMagDef += equip.MagDefenseBoost;
             }
 
+            // HEADS UP: Same check as CalculateDefense above.
             if (resultMagDef < 1.0)
             {
                 resultMagDef = Math.Abs(resultMagDef) + 1.0;
@@ -183,6 +200,18 @@ namespace AutoBattler
             return resultMagDef * BaseMagDefense;
         }
 
+        // OUTLINE (Missing Stat & Deterministic Combat Methods):
+        // - public double CalculateAttack()         // Same pattern as Defense, using BaseAttack & AttackBoost
+        // - public double CalculateMagAttack()      // Same pattern as MagDefense, using BaseMagAttack & MagAttackBoost
+        // - public virtual DamageType DecideAttackType(int turnNumber)
+        //       Deterministic rule for whether this battler uses PHYSICAL or MAGICAL this turn
+        //       (e.g., use MAGICAL if HasManaForCast(spellCost) and MagAttack > Attack, else PHYSICAL).
+        // - public double PerformAttack(Battler target, int turnNumber)
+        //       Computes outgoing damage, spends mana if magical, calls target.ChangeHealth(-damage, type).
+        // - public void ApplyGearWear(int amount)   // Optional: reduces durability of equipped gear after a fight/hit.
+
+        // TIP: Mark OnDeath as 'protected virtual void OnDeath()' so PlayerBattler and Enemy
+        // can override it, and invoke OnBattlerDied?.Invoke(this) here.
         protected void OnDeath()
         {
             
