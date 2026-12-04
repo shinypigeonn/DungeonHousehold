@@ -1,11 +1,5 @@
 using System;
-using System.ComponentModel;
-using System.Diagnostics;
-using System.Net.NetworkInformation;
-using Unity.Collections;
-using Unity.VisualScripting;
 using UnityEngine;
-using UnityEngine.Categorization;
 
 namespace AutoBattler
 {
@@ -26,9 +20,38 @@ namespace AutoBattler
         FEET
     }
 
+    public enum SpellName
+    {
+        Fireball,
+        Frost,
+        Zap,
+        Shock,
+        MagicMissile,
+        FireBlast,
+        IceBlast,
+        Electrocute,
+        Meteor,
+        Freeze,
+        Disintigrate,
+        ShadowBall
+    }
+
+    public struct Spell
+    {
+        SpellName Name;
+        ulong MinLevel;
+        double ManaCost;
+        double DamageMultiplier;
+    }
+
     [Serializable]
     public struct Equipment
     {
+        // The auto battler doens't really need to know the durability if we don't want it to. The prep phase can keep track of duribiltiy and 
+        //      on return after the auto battler is done just randomly degrade the equipment.
+        // The prep phase calculates each boost and just hands those to create each piece of equipement that will be the stats for the run.
+        // If we really want to have the durabilty of a random piece of equipment on each hit we can do that too but I don't think it's really
+        //      necissary for this project.
         public Equipment(EquipmentSlots eqSlot, double attBoost = 0.0, double magAttBoost = 0.0, 
                             double defBoost = 0.0, double magDefBoost = 0.0)
         {
@@ -44,7 +67,7 @@ namespace AutoBattler
         public double DefenseBoost {get; set;}
         public double MagDefenseBoost {get; set;}
 
-        // OUTLINE (for Prep Phase repairs & Shop):
+        // OUTLINE (for Prep Phase repairs & Shop) if we decide to implement degradation of equipment during adventure pahse:
         // - string Name (or ItemId)
         // - int Durability / MaxDurability  (if Durability <= 0, item gives 0 boost until repaired in Prep)
         // - bool IsBroken => Durability <= 0
@@ -70,7 +93,7 @@ namespace AutoBattler
         protected double MaxMana = 10;
 
         [SerializeField]
-        protected double Level = 1;
+        protected ulong Level = 1;
         // EXP for player only, not needed yet
 
         [SerializeField]
@@ -86,23 +109,22 @@ namespace AutoBattler
         protected double BaseMagAttack = 1;
 
 
-        // --- Equipment ---
-        // HEADS UP (C# gotcha): sizeof(EquipmentSlots) returns the byte size of an int (4),
-        // NOT the number of slots (6)! Look up Enum.GetValues(typeof(EquipmentSlots)).Length.
-        protected Equipment[] EquippedGear = new Equipment[sizeof(EquipmentSlots)];
+
+        protected Equipment[] EquippedGear = new Equipment[Enum.GetValues(typeof(EquipmentSlots)).Length];
+        protected Spell[] AllSpells = new Spell[Enum.GetValues(typeof(SpellName)).Length];
 
         // --- Lifecycle / Events ---
         protected bool IsAlive = true;
         public bool CheckAlive => IsAlive;
 
         // OUTLINE (Events for Battle / BattleManager / UI to listen to):
-        // - public event Action<Battler> OnBattlerDied;
-        // - public event Action<double, double> OnHealthChanged;  (current, max)
+        public event Action<Battler> OnBattlerDied;
+        public event Action<double, double> OnHealthChanged; //(double current, double max)
         
         // Start is called once before the first execution of Update after the MonoBehaviour is created
         void Start()
         {
-            
+            // TOOD: create initializer that creates all available spells and populates them into AllSpells
         }
 
         // Update is called once per frame
@@ -167,17 +189,11 @@ namespace AutoBattler
         // --- Stat Calculations ---
         protected double CalculateDefense()
         {
-            double resultDef = 0;
+            // Ensure no diminishing base defense by starting at 1
+            double resultDef = 1.0;
             foreach (Equipment equip in EquippedGear)
             {
                 resultDef += equip.DefenseBoost;
-            }
-
-            // HEADS UP: If total bonus is >= 1.0 (e.g. +120% = 1.2), this skips adding the base 1.0!
-            // Check whether (1.0 + resultDef) * BaseDefense is all you need here.
-            if (resultDef < 1.0)
-            {
-                resultDef = Math.Abs(resultDef) + 1.0;
             }
 
             return resultDef * BaseDefense;
@@ -185,25 +201,45 @@ namespace AutoBattler
 
         protected double CalculateMagDefense()
         {
-            double resultMagDef = 0;
+            double resultMagDef = 1.0;
             foreach (Equipment equip in EquippedGear)
             {
                 resultMagDef += equip.MagDefenseBoost;
-            }
-
-            // HEADS UP: Same check as CalculateDefense above.
-            if (resultMagDef < 1.0)
-            {
-                resultMagDef = Math.Abs(resultMagDef) + 1.0;
             }
 
             return resultMagDef * BaseMagDefense;
         }
 
         // OUTLINE (Missing Stat & Deterministic Combat Methods):
-        // - public double CalculateAttack()         // Same pattern as Defense, using BaseAttack & AttackBoost
-        // - public double CalculateMagAttack()      // Same pattern as MagDefense, using BaseMagAttack & MagAttackBoost
-        // - public virtual DamageType DecideAttackType(int turnNumber)
+        public double CalculateAttack()         // Same pattern as Defense, using BaseAttack & AttackBoost
+        {
+            double resultDamage = 1.0;
+            foreach (Equipment equip in EquippedGear)
+            {
+                resultDamage += equip.AttackBoost;
+            }
+
+            return resultDamage * BaseAttack;
+        }
+
+        public double CalculateMagAttack()      // Same pattern as MagDefense, using BaseMagAttack & MagAttackBoost
+        {
+            double resultMagDamage = 1.0;
+            foreach (Equipment equip in EquippedGear)
+            {
+                resultMagDamage += equip.MagAttackBoost;
+            }
+
+            return resultMagDamage * BaseMagAttack;
+        }
+
+        public virtual DamageType DecideAttackType(int turnNumber)
+        {
+            // Spell SpellToCast;
+            // if (HasManaForCast() &&)
+
+            return DamageType.PHYSICAL;
+        }
         //       Deterministic rule for whether this battler uses PHYSICAL or MAGICAL this turn
         //       (e.g., use MAGICAL if HasManaForCast(spellCost) and MagAttack > Attack, else PHYSICAL).
         // - public double PerformAttack(Battler target, int turnNumber)
