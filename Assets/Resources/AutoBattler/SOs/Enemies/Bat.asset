@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2cb004ae9b771de7db374cb5b8742157, type: 3}
+  m_Name: Bat
+  m_EditorClassIdentifier: Assembly-CSharp::AutoBattler.EnemyData
+  EnemyName: 
+  Icon: {fileID: 0}
+  MinStage: 1
+  BaseHealth: 10
+  BaseMana: 10
+  BaseAttack: 2
+  BaseMagAttack: 1
+  BaseDefense: 1
+  BaseMagDefense: 1
+  PreferredDamageType: 0
+  SpellTurnInterval: 0
+  XPReward: 10
+  GoldReward: 5

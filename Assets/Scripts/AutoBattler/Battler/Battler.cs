@@ -1,5 +1,6 @@
 using System;
 using UnityEngine;
+using System.Collections.Generic;
 
 namespace AutoBattler
 {
@@ -38,10 +39,17 @@ namespace AutoBattler
 
     public struct Spell
     {
-        SpellName Name;
-        ulong MinLevel;
-        double ManaCost;
-        double DamageMultiplier;
+        public Spell(SpellName sName, ulong mLevel, double mCost, double dMult)
+        {
+            this.Name = sName;
+            this.MinLevel = mLevel;
+            this.ManaCost = mCost;
+            this.DamageMultiplier = dMult;
+        }
+        public SpellName Name;
+        public ulong MinLevel;
+        public double ManaCost;
+        public double DamageMultiplier;
     }
 
     [Serializable]
@@ -108,6 +116,9 @@ namespace AutoBattler
         [SerializeField]
         protected double BaseMagAttack = 1;
 
+        [SerializeField]
+        protected int SpellTurnInterval = 1;
+
 
 
         protected Equipment[] EquippedGear = new Equipment[Enum.GetValues(typeof(EquipmentSlots)).Length];
@@ -124,7 +135,7 @@ namespace AutoBattler
         // Start is called once before the first execution of Update after the MonoBehaviour is created
         void Start()
         {
-            // TOOD: create initializer that creates all available spells and populates them into AllSpells
+            PopulateAllSpells();
         }
 
         // Update is called once per frame
@@ -164,12 +175,12 @@ namespace AutoBattler
             }
         }
 
-        public void ChangeMana(int Amount)
+        public void ChangeMana(double Amount)
         {
             Mana = Math.Clamp(Mana + Amount, 0, MaxMana);
         }
 
-        public bool HasManaForCast(int AmountNeeded)
+        public bool HasManaForCast(double AmountNeeded)
         {
             if (Mana >= AmountNeeded)
             {
@@ -222,7 +233,7 @@ namespace AutoBattler
             return resultDamage * BaseAttack;
         }
 
-        public double CalculateMagAttack()      // Same pattern as MagDefense, using BaseMagAttack & MagAttackBoost
+        public double CalculateMagAttack(Spell AttackSpell)      // Same pattern as MagDefense, using BaseMagAttack & MagAttackBoost
         {
             double resultMagDamage = 1.0;
             foreach (Equipment equip in EquippedGear)
@@ -230,28 +241,83 @@ namespace AutoBattler
                 resultMagDamage += equip.MagAttackBoost;
             }
 
-            return resultMagDamage * BaseMagAttack;
+            return resultMagDamage * BaseMagAttack * AttackSpell.DamageMultiplier;
         }
 
-        public virtual DamageType DecideAttackType(int turnNumber)
+        protected virtual (double damage, DamageType type, double manaCost) DecideAttack(int turnNumber)
         {
-            // Spell SpellToCast;
-            // if (HasManaForCast() &&)
+            if (SpellTurnInterval > 0 && turnNumber % SpellTurnInterval == 0)
+            {
+                Spell? spellToCast = GetSpellToCast(turnNumber);
+                if (spellToCast is Spell spell && HasManaForCast(spell.ManaCost))
+                {
+                    double magDamage = CalculateMagAttack(spell);
+                    if (magDamage > CalculateAttack())
+                    {
+                        return (magDamage, DamageType.MAGICAL, spell.ManaCost);
+                    }
+                }
+            }
 
-            return DamageType.PHYSICAL;
+            return (CalculateAttack(), DamageType.PHYSICAL, 0.0);
         }
-        //       Deterministic rule for whether this battler uses PHYSICAL or MAGICAL this turn
-        //       (e.g., use MAGICAL if HasManaForCast(spellCost) and MagAttack > Attack, else PHYSICAL).
-        // - public double PerformAttack(Battler target, int turnNumber)
-        //       Computes outgoing damage, spends mana if magical, calls target.ChangeHealth(-damage, type).
-        // - public void ApplyGearWear(int amount)   // Optional: reduces durability of equipped gear after a fight/hit.
 
-        // TIP: Mark OnDeath as 'protected virtual void OnDeath()' so PlayerBattler and Enemy
-        // can override it, and invoke OnBattlerDied?.Invoke(this) here.
-        protected void OnDeath()
+        public (double damageDealt, DamageType type) PerformAttack(Battler target, int turnNumber)
         {
-            
+            var (damage, type, manaCost) = DecideAttack(turnNumber);
+
+            if (type == DamageType.MAGICAL)
+            {
+                ChangeMana(-manaCost);
+            }
+
+            double actualDamage = target.ChangeHealth(-damage, type);
+            return (actualDamage, type);
         }
+        protected virtual void OnDeath()
+        {
+            OnBattlerDied?.Invoke(this);
+        }
+
+        protected Spell? GetSpellToCast(int turnNumber)
+        {
+            List<Spell> ViableSpells = new List<Spell>();
+            if (AllSpells.Length > 0)
+            {
+                foreach (Spell s in AllSpells)
+                {
+                    if (s.MinLevel <= Level)
+                    {
+                        ViableSpells.Add(s);
+                    }
+                }
+
+                return ViableSpells.Count > 0 ? ViableSpells[turnNumber % ViableSpells.Count] : (Spell?)null;
+            }
+
+            return null;
+        }
+   
+
+        protected virtual void PopulateAllSpells()
+        {
+            AllSpells = new Spell[]
+            {
+                new Spell(SpellName.Fireball,     2,  3,  7),
+                new Spell(SpellName.Frost,        4,  4,  9),
+                new Spell(SpellName.Zap,          6,  5,  11),
+                new Spell(SpellName.Shock,        9,  7,  14),
+                new Spell(SpellName.MagicMissile, 11, 8,  17),
+                new Spell(SpellName.FireBlast,    14, 11, 21),
+                new Spell(SpellName.IceBlast,     16, 13, 25),
+                new Spell(SpellName.Electrocute,  19, 16, 30),
+                new Spell(SpellName.Meteor,       22, 19, 36),
+                new Spell(SpellName.Freeze,       25, 22, 42),
+                new Spell(SpellName.Disintigrate, 28, 26, 50),
+                new Spell(SpellName.ShadowBall,   30, 30, 58)
+            };
+        }
+        
     }
 }
 
