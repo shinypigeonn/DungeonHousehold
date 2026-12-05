@@ -2,28 +2,36 @@ using UnityEngine;
 
 namespace DungeonHousehold.Stats
 {
-    // TEMPORARY: put on any GameObject in your test scene, press Play, read the Console.
+    // TEMPORARY: drag a GameObject with a StatsComponent into the Target slot, press Play, read the Console.
     public class StatsDebugTest : MonoBehaviour
     {
+        [SerializeField] private StatsComponent target;
+
         void Start()
         {
-            var warrior = new CharacterStats(CharacterStatsData.Warrior);
-            var equipment = new Equipment(warrior);
+            if (target == null)
+            {
+                Debug.LogWarning("StatsDebugTest: no target assigned");
+                return;
+            }
 
-            Log("Level 1 warrior", warrior);
+            var stats = target.Stats;
+            var equipment = target.Equipment;
+
+            Log($"{target.name} at start", stats);
 
             var sword = new Item("Iron Sword", EquipmentSlots.HAND_RIGHT)
                 .AddFlat(StatType.STRENGTH, 5)
                 .AddPercent(StatType.ATTACK, 20);
 
             equipment.Equip(sword);
-            Log("With Iron Sword", warrior);
+            Log("With Iron Sword", stats);
 
-            warrior.LevelUp();
-            Log("Level 2", warrior);
+            stats.LevelUp();
+            Log("After level up", stats);
 
             equipment.Unequip(EquipmentSlots.HAND_RIGHT);
-            Log("Sword removed", warrior);
+            Log("Sword removed", stats);
         }
 
         static void Log(string title, CharacterStats s)
@@ -33,7 +41,7 @@ namespace DungeonHousehold.Stats
                       $"AGI {s.Get(StatType.AGILITY)}  VIT {s.Get(StatType.VITALITY)}\n" +
                       $"HP {s.Health.Current}/{s.Get(StatType.MAX_HEALTH)}  " +
                       $"MP {s.Mana.Current}/{s.Get(StatType.MAX_MANA)}\n" +
-                      $"ATK {s.Get(StatType.ATTACK)}  MATK {s.Get(StatType.MAGIC_ATTACK)}  " +
+                      $"ATK {s.Get(StatType.ATTACK):0.#}  MATK {s.Get(StatType.MAGIC_ATTACK)}  " +
                       $"DEF {s.Get(StatType.DEFENSE)}  MDEF {s.Get(StatType.MAGIC_DEFENSE)}  " +
                       $"CRIT {s.Get(StatType.CRIT_CHANCE)}%  SPD {s.Get(StatType.SPEED)}");
         }
