@@ -1,7 +1,7 @@
 using UnityEngine;
 using TMPro;
 
-public class CharacterSheetU : MonoBehaviour
+public class CharacterSheetUI : MonoBehaviour
 {
     [SerializeField] private StatsComponent target;
     
