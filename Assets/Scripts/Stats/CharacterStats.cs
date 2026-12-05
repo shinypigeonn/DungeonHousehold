@@ -3,10 +3,8 @@ using System.Collections.Generic;
 
 namespace DungeonHousehold.Stats
 {
-    // Plain C# class: works for the player and enemies, with or without a scene.
     public class CharacterStats
     {
-        // TEMPORARY formulas - change the numbers here, nowhere else
         const float HealthPerVitality = 10f;
         const float ManaPerMagic = 5f;
         const float AttackPerStrength = 2f;
@@ -52,13 +50,12 @@ namespace DungeonHousehold.Stats
             Mana = new Vital(stats[StatType.MAX_MANA]);
         }
 
-        // ---------- Reading ----------
 
         public float Get(StatType type) => stats[type].Value;
 
         public Stat GetStat(StatType type) => stats[type];
 
-        // HEAL uses Magic Attack as healing power
+ 
         public float GetAttack(DamageType damageType)
         {
             switch (damageType)
@@ -69,8 +66,7 @@ namespace DungeonHousehold.Stats
                 default: throw new ArgumentOutOfRangeException(nameof(damageType), damageType, null);
             }
         }
-
-        // Healing is never reduced by defense
+        
         public float GetDefense(DamageType damageType)
         {
             switch (damageType)

@@ -3,7 +3,7 @@ using System.Collections.Generic;
 
 namespace DungeonHousehold.Stats
 {
-    // TEMPORARY item. Later: data-driven (ScriptableObject template + generated modifiers).
+    // Just temporary items, later will be scriptable objects
     public class Item
     {
         public string Name { get; }

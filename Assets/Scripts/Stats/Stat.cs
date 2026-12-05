@@ -89,9 +89,7 @@ namespace DungeonHousehold.Stats
             isDirty = true;
             Changed?.Invoke(this);
         }
-
-        // (base + all flats) * (1 + all percents summed)
-        // Order of modifiers in the list does not matter.
+        
         float Calculate()
         {
             float flatTotal = 0f;
