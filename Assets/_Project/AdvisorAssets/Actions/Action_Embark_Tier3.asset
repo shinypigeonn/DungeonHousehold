@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f6f6dd8096df9e84796051de72d7748a, type: 3}
+  m_Name: Action_Embark_Tier3
+  m_EditorClassIdentifier: Assembly-CSharp::DungeonHousehold.Advisor.Framework.AdvisorAction
+  actionName: 'Embark: Crypt of Lich (Tier 3)'
+  actionDescription: Final dungeon run! High danger, ultimate glory.
+  baseWeight: 1.1
+  considerations:
+  - {fileID: 11400000, guid: 5bfd4968cac45c147a66eb257c856c89, type: 2}
+  - {fileID: 11400000, guid: fa8120cb7ca986f42b72fd1404dc2e11, type: 2}
+  - {fileID: 11400000, guid: 8288659f0d71e6d43bfa5c38eafa07b8, type: 2}
+  - {fileID: 11400000, guid: 9658b953abab29746b181aeb4a1b9498, type: 2}
+  - {fileID: 11400000, guid: 923bbcccb0751f941b5af2d1bad0d544, type: 2}
