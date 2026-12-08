@@ -12,11 +12,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2cb004ae9b771de7db374cb5b8742157, type: 3}
   m_Name: Slime
   m_EditorClassIdentifier: Assembly-CSharp::AutoBattler.EnemyData
-  EnemyName: 
-  Icon: {fileID: 0}
+  EnemyName: Blue Slime
+  Icon: {fileID: 21300000, guid: 025a7e2f00480e047aac62d2ee563f8b, type: 3}
   MinStage: 1
-  BaseHealth: 10
-  BaseMana: 10
+  BaseHealth: 7
+  BaseMana: 2
   BaseAttack: 2
   BaseMagAttack: 1
   BaseDefense: 1
