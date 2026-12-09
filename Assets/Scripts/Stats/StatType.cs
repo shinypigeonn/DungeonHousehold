@@ -2,20 +2,20 @@ namespace DungeonHousehold.Stats
 {
     public enum StatType
     {
-        // Primary (base attributes) - set by class + level
+        // Primary 
         STRENGTH,
         MAGIC,
         AGILITY,
         VITALITY,
 
-        // Derived - calculated from the primaries, can also get modifiers from items
+        // Derived 
         MAX_HEALTH,
         MAX_MANA,
         ATTACK,
         MAGIC_ATTACK,
         DEFENSE,
         MAGIC_DEFENSE,
-        CRIT_CHANCE, // in percent, 10 = 10%
-        SPEED        // turn order in the auto battler
+        CRIT_CHANCE, 
+        SPEED       
     }
 }
