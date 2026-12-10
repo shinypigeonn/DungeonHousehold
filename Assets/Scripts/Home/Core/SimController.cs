@@ -15,7 +15,6 @@ public class SimController : MonoBehaviour
 
     HeroSim sim;
     SimBrain brain;
-    //NavMeshAgent agent;
 
     State state;
     Choice currentChoice;
@@ -124,8 +123,6 @@ public class SimController : MonoBehaviour
 
         currentChoice = next.Value;
         currentChoice.smartObj.occupant = sim;
-
-        //agent.SetDestination(currentChoice.smartObj.interactionPoint.position);
 
         Debug.Log($"***NEW ACTION {currentChoice.smartObj.name} / {currentChoice.action.displayName}");
 
