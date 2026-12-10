@@ -2,7 +2,7 @@ using System;
 using UnityEngine;
 using UnityEngine.AI;
 
-[RequireComponent(typeof(HeroSim), typeof(SimBrain), typeof(NavMeshAgent))]
+[RequireComponent(typeof(HeroSim), typeof(SimBrain))]
 public class SimController : MonoBehaviour
 {
     enum State { Idle, Moving, Performing }
