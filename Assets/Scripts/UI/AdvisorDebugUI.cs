@@ -42,7 +42,7 @@ namespace DungeonHousehold.UI
 
         private void Awake()
         {
-            var existingInstances = FindObjectsByType<AdvisorDebugUI>(FindObjectsSortMode.None);
+            var existingInstances = FindObjectsByType<AdvisorDebugUI>();
             if (existingInstances.Length > 1)
             {
                 for (int i = 0; i < existingInstances.Length; i++)
