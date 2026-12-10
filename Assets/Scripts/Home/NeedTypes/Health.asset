@@ -13,5 +13,6 @@ MonoBehaviour:
   m_Name: Health
   m_EditorClassIdentifier: Assembly-CSharp::NeedType
   startValue: 5
+  needBound: 100
   decayPerMinute: 0
   urgencyCurve: 0

@@ -13,5 +13,6 @@ MonoBehaviour:
   m_Name: Satiation
   m_EditorClassIdentifier: Assembly-CSharp::NeedType
   startValue: 30
+  needBound: 70
   decayPerMinute: 0.05
   urgencyCurve: 0
