@@ -12,6 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f852d2cf884677f48ac8e819093cff70, type: 3}
   m_Name: FoodAction
   m_EditorClassIdentifier: Assembly-CSharp::ActionData
-  displayName: 
+  displayName: Eat Food
   durationMinutes: 20
-  Ads: []
+  Ads:
+  - need: {fileID: 11400000, guid: 35227d3fe5e714141b70fc86f8157c33, type: 2}
+    gain: 90

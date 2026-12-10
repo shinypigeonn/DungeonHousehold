@@ -129,8 +129,9 @@ GameObject:
   m_Component:
   - component: {fileID: 555693987}
   - component: {fileID: 555693986}
+  - component: {fileID: 555693988}
   m_Layer: 0
-  m_Name: Circle
+  m_Name: Bed
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -211,6 +212,22 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &555693988
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 555693985}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c2bd16e9c539fb44a95a1e0dd3dd39dd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SmartObject
+  actions:
+  - {fileID: 11400000, guid: 5419ef36f0fc68142ae9990a3c643a56, type: 2}
+  interactionPoint: {fileID: 555693987}
+  occupant: {fileID: 0}
 --- !u!1 &759035459
 GameObject:
   m_ObjectHideFlags: 0
@@ -221,8 +238,12 @@ GameObject:
   m_Component:
   - component: {fileID: 759035461}
   - component: {fileID: 759035460}
+  - component: {fileID: 759035465}
+  - component: {fileID: 759035464}
+  - component: {fileID: 759035463}
+  - component: {fileID: 759035462}
   m_Layer: 0
-  m_Name: Triangle
+  m_Name: Hero
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -277,7 +298,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 0
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 7482667652216324306, guid: 75f5f34dc1b5347e0b8351032682f224, type: 3}
+  m_Sprite: {fileID: 21300000, guid: d1508e1dc42abb745b24c8891a614d2a, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -297,12 +318,81 @@ Transform:
   m_GameObject: {fileID: 759035459}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -2.46, y: -1.94493, z: 0}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &759035462
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 759035459}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: df3bc8c9ce5e78e43b97d88ee8f70731, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::HeroSim
+  needTypes:
+  - {fileID: 11400000, guid: 35227d3fe5e714141b70fc86f8157c33, type: 2}
+  - {fileID: 11400000, guid: 486ce4531711aa849aeff801d7c3f5ca, type: 2}
+  - {fileID: 11400000, guid: b8981f95a2bd2344dbb09bc62cfd9a60, type: 2}
+  needs: []
+--- !u!114 &759035463
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 759035459}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d9e06b98d4412f34f9d813aae3d64d50, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SimController
+  emergency: 15
+  idleMinutes: 10
+  arriveRadius: 1.5
+  commitMinutes: 10
+--- !u!195 &759035464
+NavMeshAgent:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 759035459}
+  m_Enabled: 1
+  m_AgentTypeID: 0
+  m_Radius: 0.32
+  m_Speed: 3.5
+  m_Acceleration: 8
+  avoidancePriority: 50
+  m_AngularSpeed: 120
+  m_StoppingDistance: 0
+  m_AutoTraverseOffMeshLink: 1
+  m_AutoBraking: 1
+  m_AutoRepath: 1
+  m_Height: 0.64
+  m_BaseOffset: 0.32
+  m_WalkableMask: 4294967295
+  m_ObstacleAvoidanceType: 4
+--- !u!114 &759035465
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 759035459}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1846a64b6ddc39841a0ffa7f0563db9f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SimBrain
+  minAcceptableScore: 5
+  distanceFalloff: 0.1
 --- !u!1 &1218883126
 GameObject:
   m_ObjectHideFlags: 0
@@ -313,8 +403,9 @@ GameObject:
   m_Component:
   - component: {fileID: 1218883128}
   - component: {fileID: 1218883127}
+  - component: {fileID: 1218883129}
   m_Layer: 0
-  m_Name: Isometric Diamond
+  m_Name: Food
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -395,6 +486,22 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1218883129
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1218883126}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c2bd16e9c539fb44a95a1e0dd3dd39dd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SmartObject
+  actions:
+  - {fileID: 11400000, guid: 9810a07d71549d5428aba0b9523edff5, type: 2}
+  interactionPoint: {fileID: 1218883128}
+  occupant: {fileID: 0}
 --- !u!1 &1758440165
 GameObject:
   m_ObjectHideFlags: 0
