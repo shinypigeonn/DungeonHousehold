@@ -10,55 +10,202 @@ namespace AutoBattler
      */
     public class PlayerBattler : Battler
     {
-        // --- Progression ---
+        public struct PlayerSnapshot
+        {
+            public double Health;
+            public double MaxHealth;
+            public double Mana;
+            public double MaxMana;
+            public ulong Level;
+            public double XP;
+            public int Gold;
+            public double BaseDefense;
+            public double BaseMagDefense;
+            public double BaseAttack;
+            public double BaseMagAttack;
+            public int HealthPotions;
+            public int ManaPotions;
+            public bool IsAlive;
+            public Equipment[] EquippedGearCopy;
+        }
+
+        [Header("Progression")]
         [SerializeField]
         private double XP = 0.0;
+        [SerializeField]
+        private int Gold = 0;
 
-        // OUTLINE - Properties to add:
-        // - XPToNextLevel (double): threshold calculated from Level (deterministic curve)
-        // - Gold (int): currency earned from enemies, spent by player in Shop phase
+        public double CurrentXP => XP;
+        public double XPToNextLevel => Math.Round(15.0 * Math.Pow(Level, 1.5));
+        public int CurrentGold => Gold;
 
-        // --- Consumables (Bought in Shop, Used Deterministically in Battle) ---
-        // OUTLINE - Properties to add:
-        // - HealthPotions (int)
-        // - ManaPotions (int)
-        // - PotionHealAmount (double) / PotionManaAmount (double)
-        // - AutoUseHealthPotionThreshold (double, e.g. 0.35 = drink potion when below 35% HP)
-        // - AutoUseManaPotionThreshold (double)
+        [Header("Consumables")]
+        [SerializeField]
+        private int HealthPotions = 2;
+        [SerializeField]
+        private int ManaPotions = 1;
+        [SerializeField]
+        private double PotionHealAmount = 15.0;
+        [SerializeField]
+        private double PotionManaAmount = 10.0;
+        [SerializeField, Range(0f, 1f)]
+        private double AutoUseHealthPotionThreshold = 0.35;
+        [SerializeField, Range(0f, 1f)]
+        private double AutoUseManaPotionThreshold = 0.25;
 
-        void Start()
+        public int CurrentHealthPotions => HealthPotions;
+        public int CurrentManaPotions => ManaPotions;
+
+        public event Action<ulong> OnLevelUp;
+
+        public void AddXP(double amount)
         {
-            
+            if (amount <= 0) return;
+
+            XP += amount;
+            while (XP >= XPToNextLevel)
+            {
+                XP -= XPToNextLevel;
+                LevelUp();
+            }
         }
 
-        void Update()
+        private void LevelUp()
         {
-            
+            Level++;
+
+            double healthGain = 5.0;
+            double manaGain = 3.0;
+            MaxHealth += healthGain;
+            MaxMana += manaGain;
+            Health = Math.Min(MaxHealth, Health + healthGain);
+            Mana = Math.Min(MaxMana, Mana + manaGain);
+
+            BaseAttack += 1.0;
+            BaseMagAttack += 1.0;
+            BaseDefense += 0.5;
+            BaseMagDefense += 0.5;
+
+            OnLevelUp?.Invoke(Level);
         }
 
-        // --- Progression Methods ---
-        // OUTLINE:
-        // - public void AddXP(double amount)
-        //       Adds XP and loops LevelUp() while XP >= XPToNextLevel.
-        // - private void LevelUp()
-        //       Increments Level, increases Base stats / MaxHealth / MaxMana on a deterministic curve.
+        public void AddGold(int amount)
+        {
+            if (amount > 0)
+            {
+                Gold += amount;
+            }
+        }
 
-        // --- Deterministic Battle Support ---
-        // OUTLINE:
-        // - public bool TryAutoUsePotion()
-        //       Called during a Battle turn: if HP % <= threshold and HealthPotions > 0,
-        //       consumes 1 potion and calls ChangeHealth(+PotionHealAmount, DamageType.HEAL).
+        public bool TryAutoUseHealthPotion(out double healedAmount)
+        {
+            healedAmount = 0.0;
+            if (HealthPotions <= 0 || MaxHealth <= 0 || !IsAlive) return false;
 
-        // --- Prep & Shop Phase Hooks (for Teammates' Utility AI & Shop UI) ---
-        // OUTLINE:
-        // - public void RestAtBase()
-        //       Restores Health = MaxHealth, Mana = MaxMana, IsAlive = true.
-        // - public void RepairAllEquipment()   (or RepairSlot(EquipmentSlots slot))
-        //       Called by the Utility AI during the Prep phase.
-        // - public bool TryBuyPotion(...) / public bool TryBuyEquipment(Equipment item, int cost)
-        //       Called by Player input between Prep and Adventure phases.
-        // - public BattlerSnapshot CreateSnapshot()
-        //       Packages current stats, gear, and potion counts into a plain data struct
-        //       so BattleManager can run a dry-run simulation for the Utility AI without mutating the player.
+            if (Health / MaxHealth <= AutoUseHealthPotionThreshold)
+            {
+                HealthPotions--;
+                healedAmount = ChangeHealth(PotionHealAmount, DamageType.HEAL);
+                return true;
+            }
+
+            return false;
+        }
+
+        public bool TryAutoUseManaPotion(out double restoredAmount)
+        {
+            restoredAmount = 0.0;
+            if (ManaPotions <= 0 || MaxMana <= 0 || !IsAlive) return false;
+
+            if (Mana / MaxMana <= AutoUseManaPotionThreshold)
+            {
+                ManaPotions--;
+                double before = Mana;
+                ChangeMana(PotionManaAmount);
+                restoredAmount = Mana - before;
+                return true;
+            }
+
+            return false;
+        }
+
+        public void RestAtBase()
+        {
+            ResetVitals();
+        }
+
+        // Not sure if these sould be here or just hand the autobattler an amount of potions once the phase changes
+        public bool TryBuyHealthPotion(int cost, int count = 1)
+        {
+            if (count <= 0 || Gold < cost * count) return false;
+            Gold -= cost * count;
+            HealthPotions += count;
+            return true;
+        }
+
+        public bool TryBuyManaPotion(int cost, int count = 1)
+        {
+            if (count <= 0 || Gold < cost * count) return false;
+            Gold -= cost * count;
+            ManaPotions += count;
+            return true;
+        }
+
+        public bool TryBuyEquipment(Equipment item, int cost)
+        {
+            if (Gold < cost) return false;
+            Gold -= cost;
+            Equip(item);
+            return true;
+        }
+
+        // Snapshots player stats for deterministic autobattles
+        public PlayerSnapshot CreateSnapshot()
+        {
+            Equipment[] gearCopy = new Equipment[EquippedGear.Length];
+            Array.Copy(EquippedGear, gearCopy, EquippedGear.Length);
+
+            return new PlayerSnapshot
+            {
+                Health = Health,
+                MaxHealth = MaxHealth,
+                Mana = Mana,
+                MaxMana = MaxMana,
+                Level = Level,
+                XP = XP,
+                Gold = Gold,
+                BaseDefense = BaseDefense,
+                BaseMagDefense = BaseMagDefense,
+                BaseAttack = BaseAttack,
+                BaseMagAttack = BaseMagAttack,
+                HealthPotions = HealthPotions,
+                ManaPotions = ManaPotions,
+                IsAlive = IsAlive,
+                EquippedGearCopy = gearCopy
+            };
+        }
+
+        public void RestoreFromSnapshot(PlayerSnapshot snapshot)
+        {
+            Health = snapshot.Health;
+            MaxHealth = snapshot.MaxHealth;
+            Mana = snapshot.Mana;
+            MaxMana = snapshot.MaxMana;
+            Level = snapshot.Level;
+            XP = snapshot.XP;
+            Gold = snapshot.Gold;
+            BaseDefense = snapshot.BaseDefense;
+            BaseMagDefense = snapshot.BaseMagDefense;
+            BaseAttack = snapshot.BaseAttack;
+            BaseMagAttack = snapshot.BaseMagAttack;
+            HealthPotions = snapshot.HealthPotions;
+            ManaPotions = snapshot.ManaPotions;
+            IsAlive = snapshot.IsAlive;
+
+            if (snapshot.EquippedGearCopy != null && snapshot.EquippedGearCopy.Length == EquippedGear.Length)
+            {
+                Array.Copy(snapshot.EquippedGearCopy, EquippedGear, EquippedGear.Length);
+            }
+        }
     }
 }

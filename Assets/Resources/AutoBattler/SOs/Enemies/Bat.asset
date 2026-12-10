@@ -18,7 +18,7 @@ MonoBehaviour:
   BaseHealth: 12
   BaseMana: 5
   BaseAttack: 2
-  BaseMagAttack: 3
+  BaseMagAttack: 1
   BaseDefense: 2
   BaseMagDefense: 2
   PreferredDamageType: 0

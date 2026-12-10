@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 
 namespace AutoBattler
@@ -5,43 +6,81 @@ namespace AutoBattler
     /*
      * Enemy: A deterministic opponent spawned for a specific Adventure stage.
      * Inherits core stats and damage handling from Battler.
-     * Adds stage-based scaling, rewards, and simple deterministic attack patterns.
+     * Adds stage-based scaling, rewards, and deterministic setup from EnemyData.
      */
     public class Enemy : Battler
     {
-        // --- Identity & Rewards ---
-        // OUTLINE - Properties to add:
-        // - EnemyName (string)
-        // - PreferredDamageType (DamageType: PHYSICAL or MAGICAL)
-        // - XPReward (double)
-        // - GoldReward (int)
-        // - GearWearInflicted (int): optional durability damage dealt to player gear
+        [Header("Runtime Enemy Identity & Rewards")]
+        [SerializeField]
+        private string enemyName = "Goblin";
+        [SerializeField]
+        private Sprite icon;
+        [SerializeField]
+        private DamageType preferredDamageType = DamageType.PHYSICAL;
+        [SerializeField]
+        private double xpReward = 10;
+        [SerializeField]
+        private int goldReward = 5;
 
-        void Start()
+        public string EnemyName => enemyName;
+        public Sprite Icon => icon;
+        public DamageType PreferredDamageType => preferredDamageType;
+        public double XPReward => xpReward;
+        public int GoldReward => goldReward;
+        public EnemyData SourceData { get; private set; }
+
+        /// <summary>
+        /// Deterministically configures this enemy for a given stage using an EnemyData ScriptableObject
+        /// (or sensible defaults if data is null so testing works out of the box).
+        /// </summary>
+        public void InitializeForStage(EnemyData data, int stageNumber, double difficultyMultiplier)
         {
-            
+            SourceData = data;
+            double mult = Math.Max(0.1, difficultyMultiplier);
+            Level = (ulong)Math.Max(1, stageNumber);
+
+            if (data != null)
+            {
+                enemyName = data.EnemyName;
+                icon = data.Icon;
+                preferredDamageType = data.PreferredDamageType;
+                SpellTurnInterval = data.SpellTurnInterval;
+
+                MaxHealth = Math.Round(data.BaseHealth * mult, 1);
+                MaxMana = Math.Round(data.BaseMana * mult, 1);
+                BaseAttack = Math.Round(data.BaseAttack * mult, 1);
+                BaseMagAttack = Math.Round(data.BaseMagAttack * mult, 1);
+                BaseDefense = Math.Round(data.BaseDefense * mult, 1);
+                BaseMagDefense = Math.Round(data.BaseMagDefense * mult, 1);
+
+                xpReward = Math.Round(data.XPReward * mult, 1);
+                goldReward = Math.Max(1, (int)Math.Round(data.GoldReward * mult));
+            }
+            else
+            {
+                // Fallback defaults so BattleManager can be tested even before creating EnemyData assets
+                enemyName = $"Stage {stageNumber} Monster";
+                icon = null;
+                preferredDamageType = DamageType.PHYSICAL;
+                SpellTurnInterval = (stageNumber % 3 == 0) ? 2 : 0;
+
+                MaxHealth = Math.Round(8.0 * mult, 1);
+                MaxMana = Math.Round(6.0 * mult, 1);
+                BaseAttack = Math.Round(2.5 * mult, 1);
+                BaseMagAttack = Math.Round(1.5 * mult, 1);
+                BaseDefense = Math.Round(0.5 * mult, 1);
+                BaseMagDefense = Math.Round(0.5 * mult, 1);
+
+                xpReward = Math.Round(10.0 * mult, 1);
+                goldReward = Math.Max(1, (int)Math.Round(5.0 * mult));
+            }
+
+            if (AllSpells == null || AllSpells.Length == 0)
+            {
+                PopulateAllSpells();
+            }
+
+            ResetVitals();
         }
-
-        void Update()
-        {
-            
-        }
-
-        // --- Deterministic Setup ---
-        // OUTLINE:
-        // - public void InitializeForStage(int stageNumber, double difficultyMultiplier)
-        //       Sets Level = stageNumber, scales MaxHealth, BaseAttack, BaseDefense, etc.
-        //       using a deterministic formula (or AnimationCurve) so the Utility AI can predict
-        //       how tough stage N will be.
-        //       (Note: If you want slight variation while staying deterministic for the AI,
-        //        use a seeded System.Random based on stageNumber / expeditionSeed rather than UnityEngine.Random!)
-
-        // --- Combat Behavior ---
-        // OUTLINE:
-        // - public override DamageType DecideAttackType(int turnNumber)
-        //       Simple predictable pattern, e.g., always PreferredDamageType, or cast MAGICAL every 3rd turn.
-
-        // - protected override void OnDeath()
-        //       Calls base.OnDeath() and notifies Battle / BattleManager to award XPReward & GoldReward.
     }
 }

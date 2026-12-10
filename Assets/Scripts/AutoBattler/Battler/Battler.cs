@@ -75,11 +75,6 @@ namespace AutoBattler
         public double DefenseBoost {get; set;}
         public double MagDefenseBoost {get; set;}
 
-        // OUTLINE (for Prep Phase repairs & Shop) if we decide to implement degradation of equipment during adventure pahse:
-        // - string Name (or ItemId)
-        // - int Durability / MaxDurability  (if Durability <= 0, item gives 0 boost until repaired in Prep)
-        // - bool IsBroken => Durability <= 0
-        // - Method: TakeWear(int amount) / Repair()
     }
     
     public class Battler : MonoBehaviour
@@ -102,7 +97,6 @@ namespace AutoBattler
 
         [SerializeField]
         protected ulong Level = 1;
-        // EXP for player only, not needed yet
 
         [SerializeField]
         protected double BaseDefense = 1;
@@ -120,28 +114,50 @@ namespace AutoBattler
         protected int SpellTurnInterval = 1;
 
 
-
         protected Equipment[] EquippedGear = new Equipment[Enum.GetValues(typeof(EquipmentSlots)).Length];
         protected Spell[] AllSpells = new Spell[Enum.GetValues(typeof(SpellName)).Length];
 
-        // --- Lifecycle / Events ---
+
         protected bool IsAlive = true;
         public bool CheckAlive => IsAlive;
 
-        // OUTLINE (Events for Battle / BattleManager / UI to listen to):
+        public double CurrentHealth => Health;
+        public double CurrentMaxHealth => MaxHealth;
+        public double CurrentMana => Mana;
+        public double CurrentMaxMana => MaxMana;
+        public ulong CurrentLevel => Level;
+
         public event Action<Battler> OnBattlerDied;
         public event Action<double, double> OnHealthChanged; //(double current, double max)
-        
-        // Start is called once before the first execution of Update after the MonoBehaviour is created
-        void Start()
+        public event Action<double, double> OnManaChanged;   //(double current, double max)
+
+        protected virtual void Awake()
         {
             PopulateAllSpells();
+        }
+
+        // Start is called once before the first execution of Update after the MonoBehaviour is created
+        protected virtual void Start()
+        {
+            if (AllSpells == null || AllSpells.Length == 0)
+            {
+                PopulateAllSpells();
+            }
         }
 
         // Update is called once per frame
         void Update()
         {
             
+        }
+
+        public void ResetVitals()
+        {
+            Health = MaxHealth;
+            Mana = MaxMana;
+            IsAlive = true;
+            OnHealthChanged?.Invoke(Health, MaxHealth);
+            OnManaChanged?.Invoke(Mana, MaxMana);
         }
 
         public double ChangeHealth(double Amount, DamageType InType)
@@ -151,16 +167,18 @@ namespace AutoBattler
                 double DamageDone = 0;
                 if (InType == DamageType.PHYSICAL)
                 {
-                    DamageDone = Math.Clamp(Amount + CalculateDefense(), double.MinValue, 0);
-                    Health += DamageDone;
+                    DamageDone = Math.Clamp(Amount + CalculateDefense(), double.MinValue, -1.0);
+                    Health = Math.Max(0, Health + DamageDone);
                 }
                 else if (InType == DamageType.MAGICAL)
                 {
-                    DamageDone = Math.Clamp(Amount + CalculateMagDefense(), double.MinValue, 0);
-                    Health += DamageDone;
+                    DamageDone = Math.Clamp(Amount + CalculateMagDefense(), double.MinValue, -1.0);
+                    Health = Math.Max(0, Health + DamageDone);
                 }
-                
-                if (Health <= 0)
+
+                OnHealthChanged?.Invoke(Health, MaxHealth);
+
+                if (Health <= 0 && IsAlive)
                 {
                     IsAlive = false;
                     OnDeath();
@@ -169,15 +187,18 @@ namespace AutoBattler
             }
             else
             {
+                double previousHealth = Health;
                 double Healing = Math.Clamp(Amount, 0, double.MaxValue);
                 Health = Math.Clamp(Health + Healing, 0, MaxHealth);
-                return Healing;
+                OnHealthChanged?.Invoke(Health, MaxHealth);
+                return Health - previousHealth;
             }
         }
 
         public void ChangeMana(double Amount)
         {
             Mana = Math.Clamp(Mana + Amount, 0, MaxMana);
+            OnManaChanged?.Invoke(Mana, MaxMana);
         }
 
         public bool HasManaForCast(double AmountNeeded)
@@ -197,7 +218,6 @@ namespace AutoBattler
             EquippedGear[(int)equipItem.EquipmentSlot] = equipItem;
         }
 
-        // --- Stat Calculations ---
         protected double CalculateDefense()
         {
             // Ensure no diminishing base defense by starting at 1
@@ -221,8 +241,7 @@ namespace AutoBattler
             return resultMagDef * BaseMagDefense;
         }
 
-        // OUTLINE (Missing Stat & Deterministic Combat Methods):
-        public double CalculateAttack()         // Same pattern as Defense, using BaseAttack & AttackBoost
+        public double CalculateAttack()
         {
             double resultDamage = 1.0;
             foreach (Equipment equip in EquippedGear)
@@ -233,7 +252,7 @@ namespace AutoBattler
             return resultDamage * BaseAttack;
         }
 
-        public double CalculateMagAttack(Spell AttackSpell)      // Same pattern as MagDefense, using BaseMagAttack & MagAttackBoost
+        public double CalculateMagAttack(Spell AttackSpell)
         {
             double resultMagDamage = 1.0;
             foreach (Equipment equip in EquippedGear)
@@ -244,7 +263,7 @@ namespace AutoBattler
             return resultMagDamage * BaseMagAttack * AttackSpell.DamageMultiplier;
         }
 
-        protected virtual (double damage, DamageType type, double manaCost) DecideAttack(int turnNumber)
+        protected virtual (double damage, DamageType type, double manaCost, SpellName? spellUsed) DecideAttack(int turnNumber)
         {
             if (SpellTurnInterval > 0 && turnNumber % SpellTurnInterval == 0)
             {
@@ -254,17 +273,17 @@ namespace AutoBattler
                     double magDamage = CalculateMagAttack(spell);
                     if (magDamage > CalculateAttack())
                     {
-                        return (magDamage, DamageType.MAGICAL, spell.ManaCost);
+                        return (magDamage, DamageType.MAGICAL, spell.ManaCost, spell.Name);
                     }
                 }
             }
 
-            return (CalculateAttack(), DamageType.PHYSICAL, 0.0);
+            return (CalculateAttack(), DamageType.PHYSICAL, 0.0, null);
         }
 
-        public (double damageDealt, DamageType type) PerformAttack(Battler target, int turnNumber)
+        public (double damageDealt, DamageType type, SpellName? spellUsed) PerformAttack(Battler target, int turnNumber)
         {
-            var (damage, type, manaCost) = DecideAttack(turnNumber);
+            var (damage, type, manaCost, spellUsed) = DecideAttack(turnNumber);
 
             if (type == DamageType.MAGICAL)
             {
@@ -272,7 +291,7 @@ namespace AutoBattler
             }
 
             double actualDamage = target.ChangeHealth(-damage, type);
-            return (actualDamage, type);
+            return (actualDamage, type, spellUsed);
         }
         protected virtual void OnDeath()
         {
@@ -281,6 +300,11 @@ namespace AutoBattler
 
         protected Spell? GetSpellToCast(int turnNumber)
         {
+            if (AllSpells == null || AllSpells.Length == 0)
+            {
+                PopulateAllSpells();
+            }
+
             List<Spell> ViableSpells = new List<Spell>();
             if (AllSpells.Length > 0)
             {
@@ -303,18 +327,18 @@ namespace AutoBattler
         {
             AllSpells = new Spell[]
             {
-                new Spell(SpellName.Fireball,     2,  3,  7),
-                new Spell(SpellName.Frost,        4,  4,  9),
-                new Spell(SpellName.Zap,          6,  5,  11),
-                new Spell(SpellName.Shock,        9,  7,  14),
-                new Spell(SpellName.MagicMissile, 11, 8,  17),
-                new Spell(SpellName.FireBlast,    14, 11, 21),
-                new Spell(SpellName.IceBlast,     16, 13, 25),
-                new Spell(SpellName.Electrocute,  19, 16, 30),
-                new Spell(SpellName.Meteor,       22, 19, 36),
-                new Spell(SpellName.Freeze,       25, 22, 42),
-                new Spell(SpellName.Disintigrate, 28, 26, 50),
-                new Spell(SpellName.ShadowBall,   30, 30, 58)
+                new Spell(SpellName.Fireball,     2,  3,  2),
+                new Spell(SpellName.Frost,        4,  4,  3),
+                new Spell(SpellName.Zap,          6,  5,  5),
+                new Spell(SpellName.Shock,        9,  7,  7),
+                new Spell(SpellName.MagicMissile, 11, 8,  8),
+                new Spell(SpellName.FireBlast,    14, 11, 9),
+                new Spell(SpellName.IceBlast,     16, 13, 10),
+                new Spell(SpellName.Electrocute,  19, 16, 11),
+                new Spell(SpellName.Meteor,       22, 19, 13),
+                new Spell(SpellName.Freeze,       25, 22, 14),
+                new Spell(SpellName.Disintigrate, 28, 26, 15),
+                new Spell(SpellName.ShadowBall,   30, 30, 19)
             };
         }
         
