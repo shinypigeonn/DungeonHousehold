@@ -513,6 +513,7 @@ GameObject:
   - component: {fileID: 455878447}
   - component: {fileID: 455878449}
   - component: {fileID: 455878448}
+  - component: {fileID: 455878450}
   m_Layer: 8
   m_Name: EnemyAnimImage
   m_TagString: EnemyImageAnimation
@@ -537,7 +538,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 100, y: 100}
+  m_SizeDelta: {x: 352, y: 192}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &455878448
 MonoBehaviour:
@@ -577,6 +578,28 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 455878446}
   m_CullTransparentMesh: 1
+--- !u!95 &455878450
+Animator:
+  serializedVersion: 7
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 455878446}
+  m_Enabled: 1
+  m_Avatar: {fileID: 0}
+  m_Controller: {fileID: 9100000, guid: e9a2077998be86349a0075351f98fc70, type: 2}
+  m_CullingMode: 0
+  m_UpdateMode: 0
+  m_ApplyRootMotion: 0
+  m_LinearVelocityBlending: 0
+  m_StabilizeFeet: 0
+  m_AnimatePhysics: 0
+  m_WarningMessage: 
+  m_HasTransformHierarchy: 1
+  m_AllowConstantClipSamplingOptimization: 1
+  m_KeepAnimatorStateOnDisable: 0
+  m_WriteDefaultValuesOnDisable: 0
 --- !u!1001 &567388115
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -763,6 +786,17 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 5124001936073651705, guid: 59b2f03a77a93de4197042266dbb7c04, type: 3}
   m_PrefabInstance: {fileID: 575185080}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &985041418 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: -2807862832794949837, guid: 59b2f03a77a93de4197042266dbb7c04, type: 3}
+  m_PrefabInstance: {fileID: 575185080}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c3b964078431d784ba08419894f17b49, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::AutoBattler.BattleManager
 --- !u!1 &1189485933
 GameObject:
   m_ObjectHideFlags: 0
@@ -799,7 +833,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: -289, y: -109}
-  m_SizeDelta: {x: 100, y: 100}
+  m_SizeDelta: {x: 352, y: 192}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1189485935
 MonoBehaviour:
@@ -851,6 +885,7 @@ GameObject:
   - component: {fileID: 1426526095}
   - component: {fileID: 1426526094}
   - component: {fileID: 1426526093}
+  - component: {fileID: 1426526097}
   m_Layer: 5
   m_Name: Canvas
   m_TagString: Untagged
@@ -943,6 +978,32 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0, y: 0}
+--- !u!114 &1426526097
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1426526092}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: dfabdfbfeadafc74b90622e42a9eee93, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::AutoBattler.BattleUI
+  BattleManager: {fileID: 985041418}
+  BackgroundImage: {fileID: 280916336}
+  StageBackgrounds:
+  - {fileID: 21300000, guid: ec3076084face4240aa36858b6545fcd, type: 3}
+  - {fileID: 21300000, guid: 52d185559e5613644bc90f0ba79e026d, type: 3}
+  - {fileID: 21300000, guid: e16ea477950ece5479bd9ee34785ca9e, type: 3}
+  - {fileID: 21300000, guid: 3e659167ba0674c46a011f9402c20f50, type: 3}
+  - {fileID: 21300000, guid: c303fc4f624fa4f42a9137fd5989a3c9, type: 3}
+  PlayerImage: {fileID: 1189485935}
+  PlayerAnimImage: {fileID: 2128363177}
+  EnemyImage: {fileID: 1614854339}
+  EnemyAnimImage: {fileID: 455878448}
+  FlashDuration: 0.25
+  DelayBetweenActions: 0.2
 --- !u!1 &1614854337
 GameObject:
   m_ObjectHideFlags: 0
@@ -979,7 +1040,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 310, y: -109}
-  m_SizeDelta: {x: 100, y: 100}
+  m_SizeDelta: {x: 352, y: 192}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1614854339
 MonoBehaviour:
@@ -1030,6 +1091,7 @@ GameObject:
   - component: {fileID: 2128363176}
   - component: {fileID: 2128363178}
   - component: {fileID: 2128363177}
+  - component: {fileID: 2128363179}
   m_Layer: 8
   m_Name: PlayerAnimImage
   m_TagString: PlayerImageAnimation
@@ -1054,7 +1116,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 100, y: 100}
+  m_SizeDelta: {x: 352, y: 192}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &2128363177
 MonoBehaviour:
@@ -1094,6 +1156,28 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2128363175}
   m_CullTransparentMesh: 1
+--- !u!95 &2128363179
+Animator:
+  serializedVersion: 7
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2128363175}
+  m_Enabled: 1
+  m_Avatar: {fileID: 0}
+  m_Controller: {fileID: 9100000, guid: e9a2077998be86349a0075351f98fc70, type: 2}
+  m_CullingMode: 0
+  m_UpdateMode: 0
+  m_ApplyRootMotion: 0
+  m_LinearVelocityBlending: 0
+  m_StabilizeFeet: 0
+  m_AnimatePhysics: 0
+  m_WarningMessage: 
+  m_HasTransformHierarchy: 1
+  m_AllowConstantClipSamplingOptimization: 1
+  m_KeepAnimatorStateOnDisable: 0
+  m_WriteDefaultValuesOnDisable: 0
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
