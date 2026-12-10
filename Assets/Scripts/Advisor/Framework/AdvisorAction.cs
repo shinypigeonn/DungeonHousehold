@@ -17,6 +17,11 @@ namespace DungeonHousehold.Advisor.Framework
         [Range(0f, 2f)]
         [SerializeField] private float baseWeight = 1.0f;
 
+        [Header("Specific Item Recommendation (Optional)")]
+        [Tooltip("If true, dynamically names the best affordable item in the shop.")]
+        [SerializeField] private bool targetsSpecificShopItem = false;
+        [SerializeField] private ShopItemCategory shopCategoryTarget = ShopItemCategory.GearEquipment;
+
         [Header("Considerations")]
         [SerializeField] private List<UtilityConsideration> considerations = new List<UtilityConsideration>();
 
@@ -24,9 +29,6 @@ namespace DungeonHousehold.Advisor.Framework
         public string ActionDescription => actionDescription;
         public IReadOnlyList<UtilityConsideration> Considerations => considerations;
 
-        /// <summary>
-        /// Evaluates all considerations and returns an audit report with the final utility score.
-        /// </summary>
         public virtual ActionEvaluationReport Evaluate(in AdvisorContext context)
         {
             var report = new ActionEvaluationReport
@@ -36,14 +38,60 @@ namespace DungeonHousehold.Advisor.Framework
                 isVetoed = false
             };
 
+            // Dynamic Specific Item Resolution
+            if (targetsSpecificShopItem)
+            {
+                var purchases = context.Shop.GetAvailablePurchases();
+                int currentGold = context.Economy.CurrentGold;
+                ShopItemInfo bestItem = default;
+                float bestValue = -1f;
+                bool found = false;
+
+                for (int i = 0; i < purchases.Count; i++)
+                {
+                    var item = purchases[i];
+                    if (item.category == shopCategoryTarget && item.goldCost <= currentGold)
+                    {
+                        float value = shopCategoryTarget == ShopItemCategory.GearEquipment ? item.estimatedStatBonus : item.estimatedNeedFulfillment;
+                        if (value > bestValue)
+                        {
+                            bestValue = value;
+                            bestItem = item;
+                            found = true;
+                        }
+                    }
+                }
+
+                if (found)
+                {
+                    report.targetItemId = bestItem.itemId;
+                    if (shopCategoryTarget == ShopItemCategory.GearEquipment)
+                    {
+                        report.actionName = $"Buy Gear: {bestItem.displayName} ({bestItem.goldCost}g)";
+                        report.description = $"Equip {bestItem.displayName} (+{bestItem.estimatedStatBonus:F0} Power) to prepare for upcoming dungeon tiers.";
+                    }
+                    else if (shopCategoryTarget == ShopItemCategory.HomeObject)
+                    {
+                        report.actionName = $"Install: {bestItem.displayName} ({bestItem.goldCost}g)";
+                        report.description = $"Place {bestItem.displayName} (+{bestItem.estimatedNeedFulfillment * 100:F0}% Comfort) to permanently accelerate recovery.";
+                    }
+                }
+                else
+                {
+                    // No affordable item in this category -> Veto
+                    report.isVetoed = true;
+                    report.finalUtilityScore = 0f;
+                    return report;
+                }
+            }
+
             if (considerations == null || considerations.Count == 0)
             {
                 report.finalUtilityScore = 0f;
                 return report;
             }
 
-            // Dave Mark Multiplicative Aggregation:
-            // FinalScore = (c1 * c2 * ... * cn) * compensationFactor * baseWeight
+            // Multiplicative aggregation
             float totalScore = 1.0f;
             int count = considerations.Count;
 
@@ -56,7 +104,6 @@ namespace DungeonHousehold.Advisor.Framework
 
                 totalScore *= cReport.finalContribution;
 
-                // Veto check: If any consideration drops to 0, entire action is vetoed
                 if (Mathf.Approximately(cReport.finalContribution, 0f))
                 {
                     report.isVetoed = true;
@@ -65,13 +112,7 @@ namespace DungeonHousehold.Advisor.Framework
                 }
             }
 
-            // Dave Mark Modification Factor / Compensation:
-            // Prevents actions with many considerations from being mathematically crushed vs actions with 1 consideration.
-            // Formula: ModFactor = 1.0 - (1.0 / count)
-            // CompensatedScore = totalScore + (1.0 - totalScore) * ModFactor (or geometric mean)
-            // Here I use Geometric Mean (score^(1/N)) which normalizes dimensionality perfectly to [0..1]
             float geometricScore = Mathf.Pow(totalScore, 1.0f / count);
-
             report.finalUtilityScore = Mathf.Clamp01(geometricScore * baseWeight);
             return report;
         }

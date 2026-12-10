@@ -9,16 +9,16 @@ MonoBehaviour:
   m_GameObject: {fileID: 0}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 7288fc0753f334144b038742af373379, type: 3}
-  m_Name: C_HighHealth
-  m_EditorClassIdentifier: Assembly-CSharp::DungeonHousehold.Advisor.Considerations.AdventurerMetricConsideration
-  considerationName: C_HighHealth
+  m_Script: {fileID: 11500000, guid: cea8cd4866ed64e4a843e73a6c84eee3, type: 3}
+  m_Name: C_GearDurability
+  m_EditorClassIdentifier: Assembly-CSharp::DungeonHousehold.Advisor.Considerations.UnifiedMetricConsideration
+  considerationName: C_GearDurability
   description: Explains why this consideration matters.
   responseCurve:
     serializedVersion: 2
     m_Curve:
     - serializedVersion: 3
-      time: 0.35
+      time: 0.3
       value: 0
       inSlope: 0
       outSlope: 0
@@ -39,4 +39,7 @@ MonoBehaviour:
     m_PostInfinity: 2
     m_RotationOrder: 4
   weight: 1
-  metricType: 0
+  metricType: 3
+  targetTierIndex: 1
+  targetCategory: 1
+  desiredGoldBuffer: 15

@@ -1,6 +1,6 @@
+using UnityEngine;
 using DungeonHousehold.Loop.Data;
 using DungeonHousehold.Loop.Interfaces;
-using UnityEngine;
 
 namespace DungeonHousehold.Loop.Services
 {
@@ -11,19 +11,17 @@ namespace DungeonHousehold.Loop.Services
             var snap = request.adventurerSnapshot;
             float totalPower = snap.attackPower + snap.defensePower;
 
-            // Prep supplies give a 20% effective power boost and halve energy drain
-            if (request.hasPrepSupplies)
-            {
-                totalPower *= 1.2f;
-            }
+            // Continuous prep buff: 0.0 prep = +0% power, 1.0 prep = +25% power buffer
+            float prepPowerMultiplier = 1.0f + (request.prepQualityNormalized * 0.25f);
+            totalPower *= prepPowerMultiplier;
 
-            // Power targets: Tier 1 = 12, Tier 2 = 25, Tier 3 = 50
+            // Power targets: Tier 1 = 15, Tier 2 = 28, Tier 3 = 52
             float targetPower = request.tierIndex switch
             {
-                1 => 12f,
-                2 => 25f,
-                3 => 50f,
-                _ => 15f
+                1 => 15f,
+                2 => 28f,
+                3 => 52f,
+                _ => 20f
             };
 
             float powerRatio = totalPower / targetPower;
@@ -31,7 +29,10 @@ namespace DungeonHousehold.Loop.Services
             var log = new System.Text.StringBuilder();
 
             log.AppendLine($"--- Embarking on Tier {request.tierIndex} (3 Rooms) ---");
-            if (request.hasPrepSupplies) log.AppendLine("[Prep Buff Active: Trail Rations Consumed]");
+            if (request.prepQualityNormalized > 0.05f)
+            {
+                log.AppendLine($"[Prep Provisions Active: Quality {request.prepQualityNormalized * 100:F0}% | Power Buff: +{(prepPowerMultiplier - 1f) * 100:F0}%]");
+            }
 
             int roomsCleared = 0;
             float accumulatedDamage = 0f;
@@ -39,23 +40,23 @@ namespace DungeonHousehold.Loop.Services
             // Simulate 3 rooms against 1 enemy per room
             for (int room = 1; room <= 3; room++)
             {
-                float roomDifficultyFactor = 0.8f + (room * 0.15f); // Room 1: 0.95x, Room 2: 1.1x, Room 3: 1.25x
+                float roomDifficultyFactor = 0.85f + (room * 0.15f); // Room 1: 1.0x, Room 2: 1.15x, Room 3: 1.30x
                 float winOdds = (powerRatio / roomDifficultyFactor) * snap.healthNormalized;
 
-                // Stat roll with slight randomness
+                // Roll with slight randomness
                 float roll = Random.Range(0.85f, 1.15f) * winOdds;
 
                 if (roll >= 0.75f)
                 {
                     roomsCleared++;
-                    float roomDamage = Mathf.Clamp(0.35f / powerRatio, 0.05f, 0.25f);
+                    float roomDamage = Mathf.Clamp(0.30f / powerRatio, 0.04f, 0.25f);
                     accumulatedDamage += roomDamage;
-                    log.AppendLine($"Room {room}: Defeated enemy! (Damage taken: -{roomDamage * 100:F0}%)");
+                    log.AppendLine($"Room {room}: Defeated enemy! (Damage: -{roomDamage * 100:F0}% HP)");
                 }
                 else
                 {
-                    accumulatedDamage += 0.4f;
-                    log.AppendLine($"Room {room}: Defeated by enemy! Retreated from dungeon.");
+                    accumulatedDamage += 0.35f;
+                    log.AppendLine($"Room {room}: Defeated! Forced to retreat.");
                     break;
                 }
             }
@@ -63,10 +64,13 @@ namespace DungeonHousehold.Loop.Services
             result.roomsCleared = roomsCleared;
             result.survived = roomsCleared > 0 && (snap.healthNormalized - accumulatedDamage > 0.01f);
             result.healthLost = accumulatedDamage;
-            result.energyConsumed = request.hasPrepSupplies ? 0.2f : 0.45f;
 
-            // Gear can break if combat was rough
-            result.gearDamaged = Random.value < 0.2f;
+            // Continuous energy drain: 0.0 prep = 45% drain, 1.0 prep = 20% drain
+            result.energyConsumed = Mathf.Lerp(0.45f, 0.20f, request.prepQualityNormalized);
+
+            // Continuous gear durability loss: rougher fights and lower prep cause more wear and tear
+            float wearAndTear = 0.12f + (accumulatedDamage * 0.35f) - (request.prepQualityNormalized * 0.06f);
+            result.durabilityLost = Mathf.Clamp(wearAndTear, 0.05f, 0.40f);
 
             if (result.survived && roomsCleared == 3)
             {

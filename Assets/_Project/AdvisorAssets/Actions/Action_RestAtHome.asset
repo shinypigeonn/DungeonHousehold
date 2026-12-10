@@ -14,6 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::DungeonHousehold.Advisor.Framework.AdvisorAction
   actionName: Rest and Recover
   actionDescription: Wait at home to satisfy needs and regain health/energy.
-  baseWeight: 1.3
+  baseWeight: 1.25
+  targetsSpecificShopItem: 0
+  shopCategoryTarget: 1
   considerations:
   - {fileID: 11400000, guid: f26b947dba46c3e4e931e084c9ec5bd0, type: 2}

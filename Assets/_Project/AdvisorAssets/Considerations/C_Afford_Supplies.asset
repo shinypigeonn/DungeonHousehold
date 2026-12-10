@@ -9,17 +9,17 @@ MonoBehaviour:
   m_GameObject: {fileID: 0}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 7288fc0753f334144b038742af373379, type: 3}
-  m_Name: C_HighEnergy
-  m_EditorClassIdentifier: Assembly-CSharp::DungeonHousehold.Advisor.Considerations.AdventurerMetricConsideration
-  considerationName: C_HighEnergy
+  m_Script: {fileID: 11500000, guid: cea8cd4866ed64e4a843e73a6c84eee3, type: 3}
+  m_Name: C_Afford_Supplies
+  m_EditorClassIdentifier: Assembly-CSharp::DungeonHousehold.Advisor.Considerations.UnifiedMetricConsideration
+  considerationName: C_Afford_Supplies
   description: Explains why this consideration matters.
   responseCurve:
     serializedVersion: 2
     m_Curve:
     - serializedVersion: 3
-      time: 0.3
-      value: 0
+      time: 0
+      value: 0.3
       inSlope: 0
       outSlope: 0
       tangentMode: 0
@@ -39,4 +39,7 @@ MonoBehaviour:
     m_PostInfinity: 2
     m_RotationOrder: 4
   weight: 1
-  metricType: 1
+  metricType: 7
+  targetTierIndex: 0
+  targetCategory: 2
+  desiredGoldBuffer: 15
