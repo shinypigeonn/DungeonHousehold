@@ -1,5 +1,4 @@
 using System;
-using System.Collections.Generic;
 using UnityEngine;
 
 namespace DungeonHousehold.Advisor.Data
@@ -7,12 +6,19 @@ namespace DungeonHousehold.Advisor.Data
     [Serializable]
     public struct AdventurerSnapshot
     {
-        [Range(0f, 1f)] public float healthNormalized; // 0.0 to 1.0
-        [Range(0f, 1f)] public float energyNormalized; // 0.0 to 1.0 
+        [Range(0f, 1f)] public float healthNormalized;          // 0.0 to 1.0
+        [Range(0f, 1f)] public float energyNormalized;          // 0.0 to 1.0
+        [Range(0f, 1f)] public float gearDurabilityNormalized;  // 1.0 = brand new, <= 0.1 = broken/critical
         public float attackPower;
         public float defensePower;
         public int currentGold;
-        public bool hasBrokenGear;
+    }
+
+    [Serializable]
+    public struct HomeQualitySnapshot
+    {
+        [Range(0f, 1f)] public float restQualityNormalized;     
+        [Range(0f, 1f)] public float maintenanceQualityNormalized; 
     }
 
     [Serializable]
@@ -22,15 +28,15 @@ namespace DungeonHousehold.Advisor.Data
         public string tierName;
         public float recommendedCombatPower;
         public int expectedGoldReward;
-        [Range(0f, 1f)] public float threatLevel; // Difficulty baseline
-        public bool isUnlocked;
+        [Range(0f, 1f)] public float threatLevel;
+        [Range(0f, 1f)] public float accessibilityNormalized; // 1.0 = unlocked, 0.0 = locked
     }
 
     public enum ShopItemCategory
     {
-        HomeObject,  
-        GearEquipment, 
-        Consumable   
+        HomeObject,
+        GearEquipment,
+        Consumable
     }
 
     [Serializable]
@@ -40,8 +46,7 @@ namespace DungeonHousehold.Advisor.Data
         public string displayName;
         public int goldCost;
         public ShopItemCategory category;
-        public float estimatedStatBonus;      // Projected combat increase
-        public float estimatedNeedFulfillment; // Projected need recovery increase
-        public bool isAffordable;
+        public float estimatedStatBonus;    
+        public float estimatedNeedFulfillment;
     }
 }

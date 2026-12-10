@@ -14,10 +14,12 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::DungeonHousehold.Advisor.Framework.AdvisorAction
   actionName: 'Embark: Crypt of Lich (Tier 3)'
   actionDescription: Final dungeon run! High danger, ultimate glory.
-  baseWeight: 1.1
+  baseWeight: 1.3
+  targetsSpecificShopItem: 0
+  shopCategoryTarget: 1
   considerations:
-  - {fileID: 11400000, guid: 5bfd4968cac45c147a66eb257c856c89, type: 2}
-  - {fileID: 11400000, guid: fa8120cb7ca986f42b72fd1404dc2e11, type: 2}
-  - {fileID: 11400000, guid: 8288659f0d71e6d43bfa5c38eafa07b8, type: 2}
+  - {fileID: 11400000, guid: 90639b1b9506f66439e0bcf7e9279be4, type: 2}
+  - {fileID: 11400000, guid: 46f161e678eb0d043bc6d9ba071396f2, type: 2}
+  - {fileID: 11400000, guid: 45d2c0c9739097d4386d80cebb7abf94, type: 2}
   - {fileID: 11400000, guid: 9658b953abab29746b181aeb4a1b9498, type: 2}
-  - {fileID: 11400000, guid: 923bbcccb0751f941b5af2d1bad0d544, type: 2}
+  - {fileID: 11400000, guid: 6ebd142e0bc7aee4990955a19f1e90ab, type: 2}

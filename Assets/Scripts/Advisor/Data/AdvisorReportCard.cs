@@ -26,7 +26,8 @@ namespace DungeonHousehold.Advisor.Data
         public string actionName;
         public string description;
         public float finalUtilityScore;
-        public bool isVetoed; // True if any critical consideration dropped score to 0
+        public bool isVetoed;
+        public string targetItemId; // Specific item ID recommended by the advisor
         public List<ConsiderationReport> considerationBreakdowns = new List<ConsiderationReport>();
 
         public override string ToString()

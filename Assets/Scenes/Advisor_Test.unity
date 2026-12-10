@@ -153,63 +153,86 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 0f8120eba90d92445bdcbb18197cd016, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::DungeonHousehold.AdvisorCore.Mocks.MockGameDataProvider
+  m_EditorClassIdentifier: Assembly-CSharp::DungeonHousehold.Advisor.Mocks.MockGameDataProvider
+  resourceManager: {fileID: 624043244}
   adventurer:
-    healthNormalized: 0.915
+    healthNormalized: 1
     energyNormalized: 1
+    gearDurabilityNormalized: 1
     attackPower: 10
     defensePower: 5
-    currentGold: 50
-    hasBrokenGear: 0
-  currentDayTick: 1
+    currentGold: 60
+  homeQuality:
+    restQualityNormalized: 0.35
+    maintenanceQualityNormalized: 0.2
   dungeonTiers:
   - tierIndex: 1
     tierName: Rat Cellar (Tier 1)
-    recommendedCombatPower: 12
-    expectedGoldReward: 30
+    recommendedCombatPower: 15
+    expectedGoldReward: 40
     threatLevel: 0.2
-    isUnlocked: 1
+    accessibilityNormalized: 1
   - tierIndex: 2
     tierName: Goblin Caves (Tier 2)
-    recommendedCombatPower: 25
-    expectedGoldReward: 75
+    recommendedCombatPower: 28
+    expectedGoldReward: 85
     threatLevel: 0.5
-    isUnlocked: 1
+    accessibilityNormalized: 0
   - tierIndex: 3
-    tierName: Crypt of the Lich (Tier 3)
-    recommendedCombatPower: 50
-    expectedGoldReward: 200
+    tierName: Crypt of Lich (Tier 3)
+    recommendedCombatPower: 52
+    expectedGoldReward: 220
     threatLevel: 0.85
-    isUnlocked: 0
+    accessibilityNormalized: 0
   shopCatalogue:
-  - itemId: bed_02
-    displayName: Comfortable Mattress
-    goldCost: 40
-    category: 0
-    estimatedStatBonus: 0
-    estimatedNeedFulfillment: 0.4
-    isAffordable: 1
   - itemId: sword_iron
     displayName: Iron Shortsword
     goldCost: 35
     category: 1
-    estimatedStatBonus: 8
+    estimatedStatBonus: 10
     estimatedNeedFulfillment: 0
-    isAffordable: 1
   - itemId: shield_wood
-    displayName: Reinforced Buckler
+    displayName: Oak Tower Shield
     goldCost: 25
     category: 1
-    estimatedStatBonus: 5
+    estimatedStatBonus: 8
     estimatedNeedFulfillment: 0
-    isAffordable: 1
-  - itemId: ration_pack
-    displayName: Trail Rations
-    goldCost: 10
-    category: 2
+  - itemId: armor_chain
+    displayName: Reinforced Chainmail
+    goldCost: 55
+    category: 1
+    estimatedStatBonus: 12
+    estimatedNeedFulfillment: 0
+  - itemId: sword_steel
+    displayName: Steel Broadsword
+    goldCost: 70
+    category: 1
+    estimatedStatBonus: 16
+    estimatedNeedFulfillment: 0
+  - itemId: armor_plate
+    displayName: Knight's Full Plate
+    goldCost: 110
+    category: 1
+    estimatedStatBonus: 22
+    estimatedNeedFulfillment: 0
+  - itemId: sword_runic
+    displayName: Runic Greatsword
+    goldCost: 125
+    category: 1
+    estimatedStatBonus: 26
+    estimatedNeedFulfillment: 0
+  - itemId: bed_comfort
+    displayName: Goose-Feather Bed
+    goldCost: 45
+    category: 0
     estimatedStatBonus: 0
-    estimatedNeedFulfillment: 0.25
-    isAffordable: 1
+    estimatedNeedFulfillment: 0.45
+  - itemId: workbench
+    displayName: Repair Workbench
+    goldCost: 30
+    category: 0
+    estimatedStatBonus: 0
+    estimatedNeedFulfillment: 0.4
 --- !u!4 &624043242
 Transform:
   m_ObjectHideFlags: 0
@@ -301,6 +324,7 @@ MonoBehaviour:
   actionCatalogue:
   - {fileID: 11400000, guid: 5b35a3dc8a9a60243b20780af4b2eaad, type: 2}
   - {fileID: 11400000, guid: 1adc965bd94f238439917f2544fb13bb, type: 2}
+  - {fileID: 11400000, guid: 39cc941e33ae79f489b005b4f9da0ebf, type: 2}
   - {fileID: 11400000, guid: 3f0c27e788023414e868af258c6fd2e4, type: 2}
   - {fileID: 11400000, guid: 4070653a42634e24c81a7dc01fe3f49b, type: 2}
   - {fileID: 11400000, guid: 7245b2149601e0d42945a916a1f5c86c, type: 2}
@@ -320,6 +344,7 @@ MonoBehaviour:
   loopCoordinator: {fileID: 0}
   mockData: {fileID: 0}
   resourceManager: {fileID: 0}
+  uiScaleMultiplier: 1.25
   showUI: 1
 --- !u!1 &671394070
 GameObject:
@@ -458,9 +483,89 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1636560856
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1636560859}
+  - component: {fileID: 1636560858}
+  - component: {fileID: 1636560857}
+  m_Layer: 0
+  m_Name: EventSystem
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1636560857
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1636560856}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 01614664b831546d2ae94a42149d80ac, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.InputSystem::UnityEngine.InputSystem.UI.InputSystemUIInputModule
+  m_SendPointerHoverToParent: 1
+  m_MoveRepeatDelay: 0.5
+  m_MoveRepeatRate: 0.1
+  m_XRTrackingOrigin: {fileID: 0}
+  m_ActionsAsset: {fileID: -944628639613478452, guid: ca9f5fa95ffab41fb9a615ab714db018, type: 3}
+  m_PointAction: {fileID: -1654692200621890270, guid: ca9f5fa95ffab41fb9a615ab714db018, type: 3}
+  m_MoveAction: {fileID: -8784545083839296357, guid: ca9f5fa95ffab41fb9a615ab714db018, type: 3}
+  m_SubmitAction: {fileID: 392368643174621059, guid: ca9f5fa95ffab41fb9a615ab714db018, type: 3}
+  m_CancelAction: {fileID: 7727032971491509709, guid: ca9f5fa95ffab41fb9a615ab714db018, type: 3}
+  m_LeftClickAction: {fileID: 3001919216989983466, guid: ca9f5fa95ffab41fb9a615ab714db018, type: 3}
+  m_MiddleClickAction: {fileID: -2185481485913320682, guid: ca9f5fa95ffab41fb9a615ab714db018, type: 3}
+  m_RightClickAction: {fileID: -4090225696740746782, guid: ca9f5fa95ffab41fb9a615ab714db018, type: 3}
+  m_ScrollWheelAction: {fileID: 6240969308177333660, guid: ca9f5fa95ffab41fb9a615ab714db018, type: 3}
+  m_TrackedDevicePositionAction: {fileID: 6564999863303420839, guid: ca9f5fa95ffab41fb9a615ab714db018, type: 3}
+  m_TrackedDeviceOrientationAction: {fileID: 7970375526676320489, guid: ca9f5fa95ffab41fb9a615ab714db018, type: 3}
+  m_DeselectOnBackgroundClick: 1
+  m_PointerBehavior: 0
+  m_CursorLockBehavior: 0
+  m_ScrollDeltaPerTick: 6
+--- !u!114 &1636560858
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1636560856}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 76c392e42b5098c458856cdf6ecaaaa1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.EventSystems.EventSystem
+  m_FirstSelected: {fileID: 0}
+  m_sendNavigationEvents: 1
+  m_DragThreshold: 10
+--- !u!4 &1636560859
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1636560856}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
   m_Roots:
   - {fileID: 624043242}
   - {fileID: 671394074}
+  - {fileID: 1636560859}

@@ -13,7 +13,10 @@ MonoBehaviour:
   m_Name: Action_Buy_Equipment
   m_EditorClassIdentifier: Assembly-CSharp::DungeonHousehold.Advisor.Framework.AdvisorAction
   actionName: Purchase Better Gear
-  actionDescription: Buy upgraded equipment to boost attack/defense stats.
-  baseWeight: 0.75
+  actionDescription: Buy upgraded equipment to permanently boost attack/defense stats.
+  baseWeight: 1.15
+  targetsSpecificShopItem: 1
+  shopCategoryTarget: 1
   considerations:
   - {fileID: 11400000, guid: 3c000248183790d40a595912b241b6e6, type: 2}
+  - {fileID: 11400000, guid: 384d09c15c4099e409b6e4e97e20d870, type: 2}

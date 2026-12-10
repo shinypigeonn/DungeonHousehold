@@ -9,9 +9,9 @@ MonoBehaviour:
   m_GameObject: {fileID: 0}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 7288fc0753f334144b038742af373379, type: 3}
+  m_Script: {fileID: 11500000, guid: cea8cd4866ed64e4a843e73a6c84eee3, type: 3}
   m_Name: C_VitalityDeficit
-  m_EditorClassIdentifier: Assembly-CSharp::DungeonHousehold.Advisor.Considerations.AdventurerMetricConsideration
+  m_EditorClassIdentifier: Assembly-CSharp::DungeonHousehold.Advisor.Considerations.UnifiedMetricConsideration
   considerationName: C_VitalityDeficit
   description: Explains why this consideration matters.
   responseCurve:
@@ -21,25 +21,34 @@ MonoBehaviour:
       time: 0
       value: 0
       inSlope: 0
-      outSlope: 0.5
+      outSlope: 0
       tangentMode: 0
       weightedMode: 0
       inWeight: 0
       outWeight: 0
     - serializedVersion: 3
-      time: 0.4
-      value: 0.2
-      inSlope: 0.8
-      outSlope: 1.2
+      time: 0.15
+      value: 0.05
+      inSlope: 0
+      outSlope: 0
       tangentMode: 0
       weightedMode: 0
       inWeight: 0
       outWeight: 0
     - serializedVersion: 3
-      time: 0.8
-      value: 0.85
-      inSlope: 1.8
-      outSlope: 1.5
+      time: 0.35
+      value: 0.5
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 0.6
+      value: 0.9
+      inSlope: 0
+      outSlope: 0
       tangentMode: 0
       weightedMode: 0
       inWeight: 0
@@ -47,7 +56,7 @@ MonoBehaviour:
     - serializedVersion: 3
       time: 1
       value: 1
-      inSlope: 0.5
+      inSlope: 0
       outSlope: 0
       tangentMode: 0
       weightedMode: 0
@@ -58,3 +67,6 @@ MonoBehaviour:
     m_RotationOrder: 4
   weight: 1
   metricType: 2
+  targetTierIndex: 1
+  targetCategory: 1
+  desiredGoldBuffer: 15

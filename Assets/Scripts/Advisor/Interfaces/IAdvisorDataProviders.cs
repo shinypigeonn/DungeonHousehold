@@ -8,6 +8,12 @@ namespace DungeonHousehold.Advisor.Interfaces
         AdventurerSnapshot GetAdventurerSnapshot();
     }
 
+    public interface IHomeStateProvider
+    {
+        HomeQualitySnapshot GetHomeSnapshot();
+        void PerformHomeRestCycle(ref AdventurerSnapshot adventurer);
+    }
+
     public interface IDungeonDataProvider
     {
         IReadOnlyList<DungeonTierInfo> GetAvailableDungeons();
