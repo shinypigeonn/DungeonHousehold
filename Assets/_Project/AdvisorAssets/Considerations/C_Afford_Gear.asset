@@ -9,9 +9,9 @@ MonoBehaviour:
   m_GameObject: {fileID: 0}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 357a8288acdf8184981532ba6c06ebcd, type: 3}
+  m_Script: {fileID: 11500000, guid: cea8cd4866ed64e4a843e73a6c84eee3, type: 3}
   m_Name: C_Afford_Gear
-  m_EditorClassIdentifier: Assembly-CSharp::DungeonHousehold.Advisor.Considerations.CategoryAffordabilityConsideration
+  m_EditorClassIdentifier: Assembly-CSharp::DungeonHousehold.Advisor.Considerations.UnifiedMetricConsideration
   considerationName: C_Afford_Gear
   description: Explains why this consideration matters.
   responseCurve:
@@ -19,7 +19,7 @@ MonoBehaviour:
     m_Curve:
     - serializedVersion: 3
       time: 0
-      value: 0
+      value: 0.2
       inSlope: 0
       outSlope: 0
       tangentMode: 0
@@ -39,5 +39,7 @@ MonoBehaviour:
     m_PostInfinity: 2
     m_RotationOrder: 4
   weight: 1
+  metricType: 7
+  targetTierIndex: 0
   targetCategory: 1
   desiredGoldBuffer: 15

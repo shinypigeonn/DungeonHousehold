@@ -13,7 +13,10 @@ MonoBehaviour:
   m_Name: Action_Buy_HomeObject
   m_EditorClassIdentifier: Assembly-CSharp::DungeonHousehold.Advisor.Framework.AdvisorAction
   actionName: Invest in Home Comfort
-  actionDescription: Buy new furniture/smart objects to accelerate need recovery.
-  baseWeight: 0.7
+  actionDescription: Buy new furniture to permanently accelerate sleep recovery.
+  baseWeight: 0.55
+  targetsSpecificShopItem: 1
+  shopCategoryTarget: 0
   considerations:
-  - {fileID: 11400000, guid: a00197fc594f39145b2dc34f3f7d7cfc, type: 2}
+  - {fileID: 11400000, guid: 85c522e8c4faa88488a281909ffb416b, type: 2}
+  - {fileID: 11400000, guid: fe3a882faec8dc3488f6cf7960a72580, type: 2}

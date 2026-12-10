@@ -5,7 +5,6 @@ using DungeonHousehold.Loop;
 using DungeonHousehold.Loop.Data;
 using DungeonHousehold.Loop.Services;
 
-
 #if ENABLE_INPUT_SYSTEM
 using UnityEngine.InputSystem;
 #endif
@@ -21,7 +20,7 @@ namespace DungeonHousehold.UI
 
         [Header("UI Scaling")]
         [Range(1.0f, 2.2f)]
-        [SerializeField] private float uiScaleMultiplier = 1.25f; // Crisp default for 1080p/1440p
+        [SerializeField] private float uiScaleMultiplier = 1.25f;
         [SerializeField] private bool showUI = true;
 
         private enum ControlTab { AdventurerAndGear, ShopMarket, DungeonsAndLoop, Scenarios }
@@ -43,15 +42,12 @@ namespace DungeonHousehold.UI
 
         private void Awake()
         {
-            var existingInstances = FindObjectsByType<AdvisorDebugUI>(FindObjectsSortMode.None);
+            var existingInstances = FindObjectsByType<AdvisorDebugUI>();
             if (existingInstances.Length > 1)
             {
                 for (int i = 0; i < existingInstances.Length; i++)
                 {
-                    if (existingInstances[i] != this)
-                    {
-                        Destroy(existingInstances[i]);
-                    }
+                    if (existingInstances[i] != this) Destroy(existingInstances[i]);
                 }
             }
 
@@ -62,33 +58,27 @@ namespace DungeonHousehold.UI
 
         private void OnEnable()
         {
-            if (loopCoordinator != null)
-                loopCoordinator.OnExpeditionCompleted += HandleExpeditionCompleted;
+            if (loopCoordinator != null) loopCoordinator.OnExpeditionCompleted += HandleExpeditionCompleted;
         }
 
         private void OnDisable()
         {
-            if (loopCoordinator != null)
-                loopCoordinator.OnExpeditionCompleted -= HandleExpeditionCompleted;
+            if (loopCoordinator != null) loopCoordinator.OnExpeditionCompleted -= HandleExpeditionCompleted;
         }
 
         private void HandleExpeditionCompleted(ExpeditionResult result)
         {
-            latestCombatSummary = $"Last Run: {(result.survived ? "<color=green>SURVIVED</color>" : "<color=red>FAILED</color>")} | Rooms: {result.roomsCleared}/3 | Gold: +{result.goldEarned}g | Dmg: -{result.healthLost * 100:F0}% HP";
+            latestCombatSummary = $"Last Run: {(result.survived ? "<color=green>SURVIVED</color>" : "<color=red>FAILED</color>")} | Rooms: {result.roomsCleared}/3 | Gold: +{result.goldEarned}g | Dmg: -{result.healthLost * 100:F0}% HP | Gear: -{result.durabilityLost * 100:F0}%";
         }
 
         private void Update()
         {
 #if ENABLE_INPUT_SYSTEM
             if (Keyboard.current != null && (Keyboard.current.tabKey.wasPressedThisFrame || Keyboard.current.f1Key.wasPressedThisFrame))
-            {
                 ToggleVisibility();
-            }
 #else
             if (Input.GetKeyDown(KeyCode.Tab) || Input.GetKeyDown(KeyCode.F1))
-            {
                 ToggleVisibility();
-            }
 #endif
         }
 
@@ -151,19 +141,14 @@ namespace DungeonHousehold.UI
         {
             UpdateDynamicStyles();
 
-            if (Event.current.isKey && Event.current.keyCode == KeyCode.Tab)
-            {
-                Event.current.Use();
-            }
+            if (Event.current.isKey && Event.current.keyCode == KeyCode.Tab) Event.current.Use();
 
             float topBtnWidth = 180 * (Screen.height / 1080f * uiScaleMultiplier);
             float topBtnHeight = 30 * (Screen.height / 1080f * uiScaleMultiplier);
             string buttonText = showUI ? "Hide HUD [TAB/F1]" : "Show HUD [TAB/F1]";
 
             if (GUI.Button(new Rect(Screen.width - topBtnWidth - 16, 10, topBtnWidth, topBtnHeight), buttonText, buttonStyle))
-            {
                 ToggleVisibility();
-            }
 
             if (!showUI) return;
 
@@ -171,8 +156,7 @@ namespace DungeonHousehold.UI
             GUILayout.BeginArea(new Rect(padding, padding, Screen.width - (padding * 2), Screen.height - (padding * 2)));
             GUILayout.BeginHorizontal();
 
-            // Dynamic Left Column Width: ~34% of screen width
-            float leftColWidth = Mathf.Clamp(Screen.width * 0.34f, 420f, 650f);
+            float leftColWidth = Mathf.Clamp(Screen.width * 0.35f, 440f, 660f);
             GUILayout.BeginVertical(boxStyle, GUILayout.Width(leftColWidth), GUILayout.ExpandHeight(true));
             DrawSandboxHeader();
             DrawTabSelector();
@@ -186,10 +170,8 @@ namespace DungeonHousehold.UI
             }
 
             GUILayout.EndVertical();
-
             GUILayout.Space(12);
 
-            // Dynamic Right Column (Advisor)
             GUILayout.BeginVertical(boxStyle, GUILayout.ExpandWidth(true), GUILayout.ExpandHeight(true));
             DrawAdvisorAudit();
             GUILayout.EndVertical();
@@ -202,10 +184,10 @@ namespace DungeonHousehold.UI
         {
             GUILayout.Label("DUNGEON HOUSEHOLD - LAB", headerStyle);
             var snap = mockData.GetAdventurerSnapshot();
+            var home = mockData.GetHomeSnapshot();
             GUILayout.Label($"Phase: <b>{loopCoordinator.CurrentPhase}</b> | Day: <b>{resourceManager.CurrentDayOrTimeTick}</b> | Gold: <b>{resourceManager.CurrentGold}g</b>", subHeaderStyle);
-            GUILayout.Label($"Adventurer Power: <b>{(snap.attackPower + snap.defensePower):F0}</b> (Atk: {snap.attackPower:F0}, Def: {snap.defensePower:F0})", metricLabelStyle);
+            GUILayout.Label($"Adventurer Power: <b>{(snap.attackPower + snap.defensePower):F0}</b> | Bed Rest Efficiency: <b>{home.restQualityNormalized * 100:F0}%</b>", metricLabelStyle);
 
-            // Scale slider
             GUILayout.BeginHorizontal();
             GUILayout.Label($"UI Scale: {uiScaleMultiplier:F2}x", metricLabelStyle, GUILayout.Width(110));
             uiScaleMultiplier = GUILayout.HorizontalSlider(uiScaleMultiplier, 1.0f, 2.0f);
@@ -227,58 +209,42 @@ namespace DungeonHousehold.UI
         private void DrawAdventurerTab()
         {
             var snap = mockData.GetAdventurerSnapshot();
-
-            GUILayout.Label("--- Vitality & Stats ---", subHeaderStyle);
+            GUILayout.Label("--- Vitality & Durability (Continuous 0-1) ---", subHeaderStyle);
 
             GUILayout.BeginHorizontal();
             GUILayout.Label($"Health: {snap.healthNormalized * 100:F0}%", metricLabelStyle, GUILayout.Width(110));
             float newHp = GUILayout.HorizontalSlider(snap.healthNormalized, 0f, 1f);
-            if (!Mathf.Approximately(newHp, snap.healthNormalized))
-            {
-                mockData.SetHealth(newHp);
-                loopCoordinator.RunAdvisorPlanning();
-            }
+            if (!Mathf.Approximately(newHp, snap.healthNormalized)) { mockData.SetHealth(newHp); loopCoordinator.RunAdvisorPlanning(); }
             GUILayout.EndHorizontal();
 
             GUILayout.BeginHorizontal();
             GUILayout.Label($"Energy: {snap.energyNormalized * 100:F0}%", metricLabelStyle, GUILayout.Width(110));
             float newEn = GUILayout.HorizontalSlider(snap.energyNormalized, 0f, 1f);
-            if (!Mathf.Approximately(newEn, snap.energyNormalized))
-            {
-                mockData.SetEnergy(newEn);
-                loopCoordinator.RunAdvisorPlanning();
-            }
+            if (!Mathf.Approximately(newEn, snap.energyNormalized)) { mockData.SetEnergy(newEn); loopCoordinator.RunAdvisorPlanning(); }
             GUILayout.EndHorizontal();
+
+            GUILayout.BeginHorizontal();
+            GUILayout.Label($"Gear Condition: {snap.gearDurabilityNormalized * 100:F0}%", metricLabelStyle, GUILayout.Width(110));
+            float newDur = GUILayout.HorizontalSlider(snap.gearDurabilityNormalized, 0f, 1f);
+            if (!Mathf.Approximately(newDur, snap.gearDurabilityNormalized)) { mockData.SetDurability(newDur); loopCoordinator.RunAdvisorPlanning(); }
+            GUILayout.EndHorizontal();
+
+            GUILayout.Space(6);
+            GUILayout.Label("--- Combat Attributes ---", subHeaderStyle);
 
             GUILayout.BeginHorizontal();
             GUILayout.Label($"Attack: {snap.attackPower:F0}", metricLabelStyle, GUILayout.Width(110));
             float newAtk = GUILayout.HorizontalSlider(snap.attackPower, 5f, 60f);
-            if (!Mathf.Approximately(newAtk, snap.attackPower))
-            {
-                mockData.SetAttackPower(newAtk);
-                loopCoordinator.RunAdvisorPlanning();
-            }
+            if (!Mathf.Approximately(newAtk, snap.attackPower)) { mockData.SetAttackPower(newAtk); loopCoordinator.RunAdvisorPlanning(); }
             GUILayout.EndHorizontal();
 
             GUILayout.BeginHorizontal();
             GUILayout.Label($"Defense: {snap.defensePower:F0}", metricLabelStyle, GUILayout.Width(110));
             float newDef = GUILayout.HorizontalSlider(snap.defensePower, 0f, 40f);
-            if (!Mathf.Approximately(newDef, snap.defensePower))
-            {
-                mockData.SetDefensePower(newDef);
-                loopCoordinator.RunAdvisorPlanning();
-            }
+            if (!Mathf.Approximately(newDef, snap.defensePower)) { mockData.SetDefensePower(newDef); loopCoordinator.RunAdvisorPlanning(); }
             GUILayout.EndHorizontal();
 
-            GUILayout.Space(6);
-            bool brokenToggle = GUILayout.Toggle(snap.hasBrokenGear, " Gear Broken (Forces Need for Repairs)");
-            if (brokenToggle != snap.hasBrokenGear)
-            {
-                mockData.SetBrokenGear(brokenToggle);
-                loopCoordinator.RunAdvisorPlanning();
-            }
-
-            GUILayout.Space(10);
+            GUILayout.Space(8);
             GUILayout.Label("--- Economy Adjusters ---", subHeaderStyle);
             GUILayout.BeginHorizontal();
             if (GUILayout.Button("+30 Gold", buttonStyle)) { resourceManager.AddGold(30); loopCoordinator.RunAdvisorPlanning(); }
@@ -289,25 +255,51 @@ namespace DungeonHousehold.UI
 
         private void DrawShopTab()
         {
-            GUILayout.Label("--- Market Purchases ---", subHeaderStyle);
+            var home = mockData.GetHomeSnapshot();
+            GUILayout.Label($"--- Market Purchases (Bed Quality: {home.restQualityNormalized * 100:F0}%) ---", subHeaderStyle);
             var purchases = mockData.GetAvailablePurchases();
+
+            // Check if the advisor's top recommendation is pointing to a specific item
+            string recommendedItemId = loopCoordinator.LatestAdvisorReport?.bestAction?.targetItemId;
 
             for (int i = 0; i < purchases.Count; i++)
             {
                 var item = purchases[i];
+                bool isAdvisorPick = !string.IsNullOrEmpty(recommendedItemId) && item.itemId == recommendedItemId;
+
+                // Highlight Advisor's Pick with a glowing green banner
+                if (isAdvisorPick)
+                {
+                    GUI.color = new Color(0.2f, 1f, 0.4f, 0.25f);
+                    GUILayout.BeginVertical(boxStyle);
+                    GUI.color = Color.white;
+                    GUILayout.Label("★ RECOMMENDED BY ADVISOR ★", rankWonStyle);
+                }
+
                 GUILayout.BeginHorizontal();
-                GUILayout.Label($"{item.displayName} ({item.goldCost}g)", metricLabelStyle, GUILayout.Width(220));
+
+                string itemLabel = isAdvisorPick ? $"<b>{item.displayName}</b> ({item.goldCost}g)" : $"{item.displayName} ({item.goldCost}g)";
+                GUILayout.Label(itemLabel, isAdvisorPick ? rankWonStyle : metricLabelStyle, GUILayout.Width(220));
 
                 GUI.enabled = resourceManager.CanAfford(item.goldCost);
+
+                Color oldBtnColor = GUI.backgroundColor;
+                if (isAdvisorPick) GUI.backgroundColor = new Color(0.3f, 1f, 0.4f);
+
                 if (GUILayout.Button($"Buy [{item.category}]", buttonStyle))
                 {
-                    if (mockData.PurchaseShopItem(item))
-                    {
-                        loopCoordinator.RunAdvisorPlanning();
-                    }
+                    if (mockData.PurchaseShopItem(item)) loopCoordinator.RunAdvisorPlanning();
                 }
+
+                GUI.backgroundColor = oldBtnColor;
                 GUI.enabled = true;
                 GUILayout.EndHorizontal();
+
+                if (isAdvisorPick)
+                {
+                    GUILayout.EndVertical();
+                    GUILayout.Space(4);
+                }
             }
 
             GUILayout.Space(12);
@@ -315,10 +307,9 @@ namespace DungeonHousehold.UI
             if (!resourceManager.HasPrepSupplies)
             {
                 GUI.enabled = resourceManager.CanAfford(resourceManager.SupplyCost);
-                if (GUILayout.Button($"Buy Trail Rations ({resourceManager.SupplyCost}g) [+20% Run Buffer]", buttonStyle))
+                if (GUILayout.Button($"Buy Trail Rations ({resourceManager.SupplyCost}g) [+20% Power Buffer]", buttonStyle))
                 {
-                    if (resourceManager.TryBuyPrepSupplies())
-                        loopCoordinator.RunAdvisorPlanning();
+                    if (resourceManager.TryBuyPrepSupplies()) loopCoordinator.RunAdvisorPlanning();
                 }
                 GUI.enabled = true;
             }
@@ -334,15 +325,15 @@ namespace DungeonHousehold.UI
             var t2 = mockData.GetTier(2);
             var t3 = mockData.GetTier(3);
 
-            bool unlockT2 = GUILayout.Toggle(t2.isUnlocked, " Unlock Tier 2 (Goblin Caves)");
-            if (unlockT2 != t2.isUnlocked) { mockData.SetTierUnlocked(2, unlockT2); loopCoordinator.RunAdvisorPlanning(); }
+            bool unlockT2 = GUILayout.Toggle(t2.accessibilityNormalized > 0.5f, " Unlock Tier 2 (Goblin Caves)");
+            if (unlockT2 != (t2.accessibilityNormalized > 0.5f)) { mockData.SetTierAccessibility(2, unlockT2 ? 1f : 0f); loopCoordinator.RunAdvisorPlanning(); }
 
-            bool unlockT3 = GUILayout.Toggle(t3.isUnlocked, " Unlock Tier 3 (Crypt of Lich)");
-            if (unlockT3 != t3.isUnlocked) { mockData.SetTierUnlocked(3, unlockT3); loopCoordinator.RunAdvisorPlanning(); }
+            bool unlockT3 = GUILayout.Toggle(t3.accessibilityNormalized > 0.5f, " Unlock Tier 3 (Crypt of Lich)");
+            if (unlockT3 != (t3.accessibilityNormalized > 0.5f)) { mockData.SetTierAccessibility(3, unlockT3 ? 1f : 0f); loopCoordinator.RunAdvisorPlanning(); }
 
             GUILayout.Space(10);
             GUILayout.Label("--- Step Loop Actions ---", subHeaderStyle);
-            if (GUILayout.Button("Action: Rest at Home (Advance Day, Heal Vitality)", buttonStyle))
+            if (GUILayout.Button("Action: Rest at Home (Advance Day, Uses Bed & Home Objects)", buttonStyle))
             {
                 loopCoordinator.ExecuteRest();
             }
@@ -351,9 +342,9 @@ namespace DungeonHousehold.UI
             GUILayout.Label("Embark on Dungeon:", metricLabelStyle);
             GUILayout.BeginHorizontal();
             if (GUILayout.Button("Run Tier 1", buttonStyle)) loopCoordinator.ExecuteEmbark(1);
-            GUI.enabled = t2.isUnlocked;
+            GUI.enabled = t2.accessibilityNormalized > 0.5f;
             if (GUILayout.Button("Run Tier 2", buttonStyle)) loopCoordinator.ExecuteEmbark(2);
-            GUI.enabled = t3.isUnlocked;
+            GUI.enabled = t3.accessibilityNormalized > 0.5f;
             if (GUILayout.Button("Run Tier 3", buttonStyle)) loopCoordinator.ExecuteEmbark(3);
             GUI.enabled = true;
             GUILayout.EndHorizontal();
@@ -371,15 +362,14 @@ namespace DungeonHousehold.UI
             {
                 mockData.SetHealth(0.05f);
                 mockData.SetEnergy(0.8f);
-                mockData.SetBrokenGear(false);
                 loopCoordinator.RunAdvisorPlanning();
             }
 
-            if (GUILayout.Button("Scenario 2: Broken Gear Veto", buttonStyle))
+            if (GUILayout.Button("Scenario 2: Gear Degraded to 10% (Vetoes Run)", buttonStyle))
             {
                 mockData.SetHealth(0.9f);
                 mockData.SetEnergy(0.9f);
-                mockData.SetBrokenGear(true);
+                mockData.SetDurability(0.10f);
                 loopCoordinator.RunAdvisorPlanning();
             }
 
@@ -387,7 +377,7 @@ namespace DungeonHousehold.UI
             {
                 mockData.SetHealth(1f);
                 mockData.SetEnergy(1f);
-                mockData.SetBrokenGear(false);
+                mockData.SetDurability(1f);
                 mockData.SetAttackPower(10f);
                 mockData.SetDefensePower(5f);
                 loopCoordinator.RunAdvisorPlanning();
@@ -397,8 +387,8 @@ namespace DungeonHousehold.UI
             {
                 mockData.SetHealth(1f);
                 mockData.SetEnergy(1f);
-                mockData.SetBrokenGear(false);
-                mockData.SetTierUnlocked(3, true);
+                mockData.SetDurability(1f);
+                mockData.SetTierAccessibility(3, 1f);
                 mockData.SetAttackPower(35f);
                 mockData.SetDefensePower(25f);
                 loopCoordinator.RunAdvisorPlanning();
@@ -407,7 +397,7 @@ namespace DungeonHousehold.UI
             if (GUILayout.Button("Scenario 5: Defeat (0g + Broken)", buttonStyle))
             {
                 mockData.SetHealth(0.02f);
-                mockData.SetBrokenGear(true);
+                mockData.SetDurability(0.0f);
                 resourceManager.TrySpendGold(resourceManager.CurrentGold);
                 loopCoordinator.RunAdvisorPlanning();
             }
@@ -445,7 +435,6 @@ namespace DungeonHousehold.UI
 
             GUILayout.BeginHorizontal();
 
-            // Action Ranking
             float rankingWidth = Mathf.Clamp(Screen.width * 0.22f, 260f, 380f);
             GUILayout.BeginVertical(GUILayout.Width(rankingWidth));
             GUILayout.Label("Ranked Catalogue:", subHeaderStyle);
@@ -461,16 +450,13 @@ namespace DungeonHousehold.UI
                 GUIStyle styleToUse = action.isVetoed ? rankVetoStyle : (i == 0 ? rankWonStyle : buttonStyle);
 
                 if (GUILayout.Button($"{prefix}{action.actionName} ({action.finalUtilityScore:F2}){vetoTag}", styleToUse))
-                {
                     selectedActionIndex = i;
-                }
             }
             GUILayout.EndScrollView();
             GUILayout.EndVertical();
 
             GUILayout.Space(8);
 
-            // Considerations Breakdown Table
             GUILayout.BeginVertical(GUILayout.ExpandWidth(true));
             if (selectedActionIndex >= 0 && selectedActionIndex < report.rankedActions.Count)
             {
@@ -482,7 +468,6 @@ namespace DungeonHousehold.UI
                 float colW = 60f * (Screen.height / 1080f * uiScaleMultiplier);
                 float nameW = 160f * (Screen.height / 1080f * uiScaleMultiplier);
 
-                // Table Header
                 GUILayout.BeginHorizontal();
                 GUILayout.Label("Consideration", subHeaderStyle, GUILayout.Width(nameW));
                 GUILayout.Label("Raw", subHeaderStyle, GUILayout.Width(colW));

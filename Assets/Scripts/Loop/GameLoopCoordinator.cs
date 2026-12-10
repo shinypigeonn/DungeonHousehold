@@ -1,11 +1,11 @@
+using System;
+using UnityEngine;
 using DungeonHousehold.Advisor.Data;
 using DungeonHousehold.Advisor.Framework;
 using DungeonHousehold.Advisor.Interfaces;
 using DungeonHousehold.Loop.Data;
 using DungeonHousehold.Loop.Interfaces;
 using DungeonHousehold.Loop.Services;
-using System;
-using UnityEngine;
 
 namespace DungeonHousehold.Loop
 {
@@ -14,11 +14,7 @@ namespace DungeonHousehold.Loop
         [Header("System Dependencies")]
         [SerializeField] private AdvisorBrain advisorBrain;
         [SerializeField] private ResourceManager resourceManager;
-
-        [Tooltip("The GameObject holding the IDungeonCombatService component (defaults to this GameObject if empty)")]
         [SerializeField] private GameObject combatServiceSource;
-
-        [Tooltip("The GameObject holding Adventurer, Dungeon, and Shop data providers (defaults to this GameObject if empty)")]
         [SerializeField] private GameObject dataProviderSource;
 
         [Header("Loop State")]
@@ -34,30 +30,28 @@ namespace DungeonHousehold.Loop
 
         private IDungeonCombatService combatService;
         private IAdventurerDataProvider adventurerData;
+        private IHomeStateProvider homeState;
         private IDungeonDataProvider dungeonData;
         private IShopDataProvider shopData;
 
         private void Awake()
         {
-            // Auto-fallback to this GameObject if fields were left unassigned
             if (combatServiceSource == null) combatServiceSource = gameObject;
             if (dataProviderSource == null) dataProviderSource = gameObject;
             if (advisorBrain == null) advisorBrain = GetComponent<AdvisorBrain>();
             if (resourceManager == null) resourceManager = GetComponent<ResourceManager>();
 
-            // Resolve interfaces from GameObjects
             combatService = combatServiceSource.GetComponent<IDungeonCombatService>();
             adventurerData = dataProviderSource.GetComponent<IAdventurerDataProvider>();
+            homeState = dataProviderSource.GetComponent<IHomeStateProvider>();
             dungeonData = dataProviderSource.GetComponent<IDungeonDataProvider>();
             shopData = dataProviderSource.GetComponent<IShopDataProvider>();
 
             bool missingAny = false;
-            if (combatService == null) { Debug.LogError($"[GameLoopCoordinator] No component on '{combatServiceSource.name}' implements IDungeonCombatService!"); missingAny = true; }
-            if (adventurerData == null) { Debug.LogError($"[GameLoopCoordinator] No component on '{dataProviderSource.name}' implements IAdventurerDataProvider!"); missingAny = true; }
-            if (dungeonData == null) { Debug.LogError($"[GameLoopCoordinator] No component on '{dataProviderSource.name}' implements IDungeonDataProvider!"); missingAny = true; }
-            if (shopData == null) { Debug.LogError($"[GameLoopCoordinator] No component on '{dataProviderSource.name}' implements IShopDataProvider!"); missingAny = true; }
-            if (advisorBrain == null) { Debug.LogError($"[GameLoopCoordinator] AdvisorBrain reference is missing!"); missingAny = true; }
-            if (resourceManager == null) { Debug.LogError($"[GameLoopCoordinator] ResourceManager reference is missing!"); missingAny = true; }
+            if (combatService == null) { Debug.LogError("[GameLoopCoordinator] Missing IDungeonCombatService!"); missingAny = true; }
+            if (adventurerData == null) { Debug.LogError("[GameLoopCoordinator] Missing IAdventurerDataProvider!"); missingAny = true; }
+            if (dungeonData == null) { Debug.LogError("[GameLoopCoordinator] Missing IDungeonDataProvider!"); missingAny = true; }
+            if (shopData == null) { Debug.LogError("[GameLoopCoordinator] Missing IShopDataProvider!"); missingAny = true; }
 
             if (missingAny)
             {
@@ -65,13 +59,10 @@ namespace DungeonHousehold.Loop
                 return;
             }
 
-            Debug.Log("<color=green>[GameLoopCoordinator] All interfaces successfully bound and verified!</color>");
+            Debug.Log("<color=green>[GameLoopCoordinator] All interfaces cleanly connected!</color>");
         }
 
-        private void Start()
-        {
-            TransitionToPhase(GamePhase.ExpeditionPlanning);
-        }
+        private void Start() => TransitionToPhase(GamePhase.ExpeditionPlanning);
 
         public void TransitionToPhase(GamePhase newPhase)
         {
@@ -83,13 +74,11 @@ namespace DungeonHousehold.Loop
                 case GamePhase.ExpeditionPlanning:
                     RunAdvisorPlanning();
                     break;
-
                 case GamePhase.GameOverVictory:
-                    Debug.Log("<color=green>====== VICTORY! Dungeon Tier 3 Cleared! ======</color>");
+                    Debug.Log("<color=green>====== VICTORY! Tier 3 Cleared! ======</color>");
                     break;
-
                 case GamePhase.GameOverDefeat:
-                    Debug.Log("<color=red>====== GAME OVER! Out of gold with a broken adventurer! ======</color>");
+                    Debug.Log("<color=red>====== GAME OVER! Out of gold with broken gear/vitality! ======</color>");
                     break;
             }
         }
@@ -100,33 +89,25 @@ namespace DungeonHousehold.Loop
             var context = new AdvisorContext(adventurerData, dungeonData, shopData, resourceManager);
             LatestAdvisorReport = advisorBrain.EvaluateAll(context);
             OnAdvisorUpdated?.Invoke(LatestAdvisorReport);
-
-            if (LatestAdvisorReport.bestAction != null)
-            {
-                Debug.Log($"<color=cyan>[Expedition Planning]</color> Advisor recommends: <b>{LatestAdvisorReport.bestAction.actionName}</b> (Utility: {LatestAdvisorReport.bestAction.finalUtilityScore:F2})");
-            }
         }
 
-        // Action: Rest at home for a time tick
+        // Action: Rest at home utilizing Home Objects
         [ContextMenu("Action: Rest at Home")]
         public void ExecuteRest()
         {
             resourceManager.AdvanceTime(1);
 
-            // Resting restores 50% health and 60% energy (Applied to mock provider)
-            if (adventurerData is DungeonHousehold.Advisor.Mocks.MockGameDataProvider mock)
+            if (homeState != null)
             {
                 var snap = adventurerData.GetAdventurerSnapshot();
-                mock.SetHealth(snap.healthNormalized + 0.5f);
-                mock.SetEnergy(snap.energyNormalized + 0.6f);
-                mock.SetBrokenGear(false);
+                homeState.PerformHomeRestCycle(ref snap);
+                Debug.Log($"<color=yellow>[Home Rest]</color> Recovered vitality via smart objects! HP: {snap.healthNormalized * 100:F0}%, Energy: {snap.energyNormalized * 100:F0}%, Gear: {snap.gearDurabilityNormalized * 100:F0}%");
             }
 
-            Debug.Log("<color=yellow>[Home Phase]</color> Adventurer rested and recovered vitality.");
             TransitionToPhase(GamePhase.ExpeditionPlanning);
         }
 
-        // Action: Embark on a Dungeon Tier
+        // Action: Embark on Dungeon Run
         public void ExecuteEmbark(int tierIndex)
         {
             TransitionToPhase(GamePhase.DungeonRun);
@@ -135,41 +116,48 @@ namespace DungeonHousehold.Loop
             {
                 tierIndex = tierIndex,
                 adventurerSnapshot = adventurerData.GetAdventurerSnapshot(),
-                hasPrepSupplies = resourceManager.HasPrepSupplies
+                prepQualityNormalized = resourceManager.HasPrepSupplies ? 1.0f : 0.0f
             };
 
-            // Combat resolution
             ExpeditionResult result = combatService.ExecuteExpedition(request);
-            resourceManager.ConsumePrepSupplies(); // Rations consumed
-
-            // Apply resolution outcomes
+            resourceManager.ConsumePrepSupplies();
             resourceManager.AddGold(result.goldEarned);
             resourceManager.AdvanceTime(1);
 
-            // Apply damage and energy consumption
+            // Apply combat results
             if (adventurerData is DungeonHousehold.Advisor.Mocks.MockGameDataProvider mock)
             {
                 var snap = adventurerData.GetAdventurerSnapshot();
                 mock.SetHealth(snap.healthNormalized - result.healthLost);
                 mock.SetEnergy(snap.energyNormalized - result.energyConsumed);
-                if (result.gearDamaged) mock.SetBrokenGear(true);
+                mock.SetDurability(snap.gearDurabilityNormalized - result.durabilityLost);
             }
 
-            if (result.survived && result.roomsCleared == 3 && tierIndex > highestTierCleared)
+            if (result.survived && result.roomsCleared == 3)
             {
-                highestTierCleared = tierIndex;
+                if (tierIndex > highestTierCleared)
+                {
+                    highestTierCleared = tierIndex;
+                }
+
+                int nextTier = tierIndex + 1;
+                if (nextTier <= 3 && adventurerData is DungeonHousehold.Advisor.Mocks.MockGameDataProvider mockProvider)
+                {
+                    mockProvider.SetTierAccessibility(nextTier, 1.0f);
+                    Debug.Log($"<color=cyan>====== PROGRESSION: Unlocked Dungeon Tier {nextTier}! ======</color>");
+                }
             }
 
             Debug.Log(result.combatLog);
             OnExpeditionCompleted?.Invoke(result);
 
-            // Check Win / Loss conditions
+            // Win / Defeat check
             var currentSnap = adventurerData.GetAdventurerSnapshot();
             if (resourceManager.CheckVictoryCondition(highestTierCleared))
             {
                 TransitionToPhase(GamePhase.GameOverVictory);
             }
-            else if (resourceManager.CheckDefeatCondition(currentSnap.healthNormalized, currentSnap.hasBrokenGear))
+            else if (resourceManager.CheckDefeatCondition(currentSnap.healthNormalized, currentSnap.gearDurabilityNormalized <= 0.05f))
             {
                 TransitionToPhase(GamePhase.GameOverDefeat);
             }
@@ -178,9 +166,5 @@ namespace DungeonHousehold.Loop
                 TransitionToPhase(GamePhase.ExpeditionPlanning);
             }
         }
-
-        [ContextMenu("Embark: Tier 1")] public void EmbarkTier1() => ExecuteEmbark(1);
-        [ContextMenu("Embark: Tier 2")] public void EmbarkTier2() => ExecuteEmbark(2);
-        [ContextMenu("Embark: Tier 3")] public void EmbarkTier3() => ExecuteEmbark(3);
     }
 }
