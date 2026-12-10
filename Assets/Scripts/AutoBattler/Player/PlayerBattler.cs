@@ -53,6 +53,9 @@ namespace AutoBattler
         [SerializeField, Range(0f, 1f)]
         private double AutoUseManaPotionThreshold = 0.25;
 
+        [SerializeField]
+        Sprite PlayerIcon;
+        public Sprite Icon => PlayerIcon;
         public int CurrentHealthPotions => HealthPotions;
         public int CurrentManaPotions => ManaPotions;
 

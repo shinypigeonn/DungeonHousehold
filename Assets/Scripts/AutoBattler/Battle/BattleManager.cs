@@ -74,6 +74,7 @@ namespace AutoBattler
         private bool isPlayingBack = false;
         private float turnTimer = 0f;
 
+        public PlayerBattler CurrentPlayer => Player;
         public GamePhase Phase => CurrentPhase;
         public bool IsPlayingBack => isPlayingBack;
         public AdventureSummary LastAdventureSummary => lastAdventureSummary;

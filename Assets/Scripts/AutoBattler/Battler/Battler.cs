@@ -252,6 +252,16 @@ namespace AutoBattler
             return resultDamage * BaseAttack;
         }
 
+        public double GetSpellManaCost(Spell spell)
+        {
+            return spell.ManaCost * (Level / 2);
+        }
+
+        public double GetSpellDamageMultiplier(Spell spell)
+        {
+            return spell.DamageMultiplier * Level;
+        }
+
         public double CalculateMagAttack(Spell AttackSpell)
         {
             double resultMagDamage = 1.0;
@@ -260,7 +270,7 @@ namespace AutoBattler
                 resultMagDamage += equip.MagAttackBoost;
             }
 
-            return resultMagDamage * BaseMagAttack * AttackSpell.DamageMultiplier;
+            return resultMagDamage * BaseMagAttack * GetSpellDamageMultiplier(AttackSpell);
         }
 
         protected virtual (double damage, DamageType type, double manaCost, SpellName? spellUsed) DecideAttack(int turnNumber)
@@ -268,12 +278,16 @@ namespace AutoBattler
             if (SpellTurnInterval > 0 && turnNumber % SpellTurnInterval == 0)
             {
                 Spell? spellToCast = GetSpellToCast(turnNumber);
-                if (spellToCast is Spell spell && HasManaForCast(spell.ManaCost))
+                if (spellToCast is Spell spell)
                 {
-                    double magDamage = CalculateMagAttack(spell);
-                    if (magDamage > CalculateAttack())
+                    double scaledManaCost = GetSpellManaCost(spell);
+                    if (HasManaForCast(scaledManaCost))
                     {
-                        return (magDamage, DamageType.MAGICAL, spell.ManaCost, spell.Name);
+                        double magDamage = CalculateMagAttack(spell);
+                        if (magDamage > CalculateAttack())
+                        {
+                            return (magDamage, DamageType.MAGICAL, scaledManaCost, spell.Name);
+                        }
                     }
                 }
             }
