@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f6f6dd8096df9e84796051de72d7748a, type: 3}
+  m_Name: Action_Embark_Tier1
+  m_EditorClassIdentifier: Assembly-CSharp::DungeonHousehold.Advisor.Framework.AdvisorAction
+  actionName: 'Embark: Rat Cellar (Tier 1)'
+  actionDescription: Enter dungeon tier 1 for quick gold and low risk.
+  baseWeight: 0.85
+  targetsSpecificShopItem: 0
+  shopCategoryTarget: 1
+  considerations:
+  - {fileID: 11400000, guid: 90639b1b9506f66439e0bcf7e9279be4, type: 2}
+  - {fileID: 11400000, guid: 46f161e678eb0d043bc6d9ba071396f2, type: 2}
+  - {fileID: 11400000, guid: 45d2c0c9739097d4386d80cebb7abf94, type: 2}
+  - {fileID: 11400000, guid: a1ddd23eba69d874e9e0713d5645c3df, type: 2}
+  - {fileID: 11400000, guid: a4ddef759df88784daa7677e9f12a627, type: 2}
