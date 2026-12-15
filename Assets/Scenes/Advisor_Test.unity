@@ -128,13 +128,12 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 624043242}
-  - component: {fileID: 624043241}
   - component: {fileID: 624043247}
-  - component: {fileID: 624043246}
-  - component: {fileID: 624043245}
   - component: {fileID: 624043244}
   - component: {fileID: 624043243}
-  - component: {fileID: 624043248}
+  - component: {fileID: 624043249}
+  - component: {fileID: 624043250}
+  - component: {fileID: 624043251}
   m_Layer: 0
   m_Name: Mock_Data
   m_TagString: Untagged
@@ -142,97 +141,6 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!114 &624043241
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 624043240}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 0f8120eba90d92445bdcbb18197cd016, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::DungeonHousehold.Advisor.Mocks.MockGameDataProvider
-  resourceManager: {fileID: 624043244}
-  adventurer:
-    healthNormalized: 1
-    energyNormalized: 1
-    gearDurabilityNormalized: 1
-    attackPower: 10
-    defensePower: 5
-    currentGold: 60
-  homeQuality:
-    restQualityNormalized: 0.35
-    maintenanceQualityNormalized: 0.2
-  dungeonTiers:
-  - tierIndex: 1
-    tierName: Rat Cellar (Tier 1)
-    recommendedCombatPower: 15
-    expectedGoldReward: 40
-    threatLevel: 0.2
-    accessibilityNormalized: 1
-  - tierIndex: 2
-    tierName: Goblin Caves (Tier 2)
-    recommendedCombatPower: 28
-    expectedGoldReward: 85
-    threatLevel: 0.5
-    accessibilityNormalized: 0
-  - tierIndex: 3
-    tierName: Crypt of Lich (Tier 3)
-    recommendedCombatPower: 52
-    expectedGoldReward: 220
-    threatLevel: 0.85
-    accessibilityNormalized: 0
-  shopCatalogue:
-  - itemId: sword_iron
-    displayName: Iron Shortsword
-    goldCost: 35
-    category: 1
-    estimatedStatBonus: 10
-    estimatedNeedFulfillment: 0
-  - itemId: shield_wood
-    displayName: Oak Tower Shield
-    goldCost: 25
-    category: 1
-    estimatedStatBonus: 8
-    estimatedNeedFulfillment: 0
-  - itemId: armor_chain
-    displayName: Reinforced Chainmail
-    goldCost: 55
-    category: 1
-    estimatedStatBonus: 12
-    estimatedNeedFulfillment: 0
-  - itemId: sword_steel
-    displayName: Steel Broadsword
-    goldCost: 70
-    category: 1
-    estimatedStatBonus: 16
-    estimatedNeedFulfillment: 0
-  - itemId: armor_plate
-    displayName: Knight's Full Plate
-    goldCost: 110
-    category: 1
-    estimatedStatBonus: 22
-    estimatedNeedFulfillment: 0
-  - itemId: sword_runic
-    displayName: Runic Greatsword
-    goldCost: 125
-    category: 1
-    estimatedStatBonus: 26
-    estimatedNeedFulfillment: 0
-  - itemId: bed_comfort
-    displayName: Goose-Feather Bed
-    goldCost: 45
-    category: 0
-    estimatedStatBonus: 0
-    estimatedNeedFulfillment: 0.45
-  - itemId: workbench
-    displayName: Repair Workbench
-    goldCost: 30
-    category: 0
-    estimatedStatBonus: 0
-    estimatedNeedFulfillment: 0.4
 --- !u!4 &624043242
 Transform:
   m_ObjectHideFlags: 0
@@ -264,6 +172,10 @@ MonoBehaviour:
   resourceManager: {fileID: 624043244}
   combatServiceSource: {fileID: 0}
   dataProviderSource: {fileID: 0}
+  dungeonRunSeconds: 0
+  payoutSeconds: 0
+  logAdvisorReasoning: 0
+  logActions: 1
   currentPhase: 0
   highestTierCleared: 0
 --- !u!114 &624043244
@@ -280,35 +192,17 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::DungeonHousehold.Loop.Services.ResourceManager
   startingGold: 60
   supplyCost: 15
+  dailyUpkeep: 5
+  reserveDays: 3
+  unpaidRecoveryMultiplier: 0.25
+  finalTier: 3
+  brokenThreshold: 0.25
+  defeatUnpaidStreak: 2
   currentGold: 0
   currentDay: 1
   hasPrepSupplies: 0
---- !u!114 &624043245
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 624043240}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 0417a7b0e371317409dd31b451b842c3, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::DungeonHousehold.Loop.Services.MockDungeonCombatService
---- !u!114 &624043246
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 624043240}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: e4dd8ce791b636c4790cab5c8053522e, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::DungeonHousehold.Advisor.Mocks.AdvisorTestRunner
-  mockData: {fileID: 624043241}
-  advisorBrain: {fileID: 624043247}
+  unpaidStreak: 0
+  lastUpkeepPaid: 1
 --- !u!114 &624043247
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -321,15 +215,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0a2f0396d01cc22419e307039c7334de, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DungeonHousehold.Advisor.Framework.AdvisorBrain
-  actionCatalogue:
-  - {fileID: 11400000, guid: 5b35a3dc8a9a60243b20780af4b2eaad, type: 2}
-  - {fileID: 11400000, guid: 1adc965bd94f238439917f2544fb13bb, type: 2}
-  - {fileID: 11400000, guid: 39cc941e33ae79f489b005b4f9da0ebf, type: 2}
-  - {fileID: 11400000, guid: 3f0c27e788023414e868af258c6fd2e4, type: 2}
-  - {fileID: 11400000, guid: 4070653a42634e24c81a7dc01fe3f49b, type: 2}
-  - {fileID: 11400000, guid: 7245b2149601e0d42945a916a1f5c86c, type: 2}
-  - {fileID: 11400000, guid: 7d13d73a910a6ea4c8514aaf886e6175, type: 2}
---- !u!114 &624043248
+  catalogue: {fileID: 11400000, guid: 419e6e12ee0544c4ab8330fa4761a261, type: 2}
+  extraActions: []
+--- !u!114 &624043249
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -338,12 +226,123 @@ MonoBehaviour:
   m_GameObject: {fileID: 624043240}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 191092d013560094c970688157916ab0, type: 3}
+  m_Script: {fileID: 11500000, guid: 1f90ce3b5ddaccc43aa0f7c3d721f2fe, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DungeonHousehold.Mocks.MockGameDataProvider
+  resourceManager: {fileID: 624043244}
+  adventurer:
+    healthNormalized: 1
+    energyNormalized: 1
+    gearDurabilityNormalized: 1
+    attackPower: 10
+    defensePower: 5
+  homeQuality:
+    restQualityNormalized: 0.35
+    maintenanceQualityNormalized: 0.2
+  dungeonTiers:
+  - tierIndex: 1
+    tierName: Rat Cellar (Tier 1)
+    recommendedCombatPower: 15
+    expectedGoldReward: 40
+    threatLevel: 0.2
+    accessibilityNormalized: 1
+  - tierIndex: 2
+    tierName: Goblin Caves (Tier 2)
+    recommendedCombatPower: 28
+    expectedGoldReward: 85
+    threatLevel: 0.5
+    accessibilityNormalized: 0
+  - tierIndex: 3
+    tierName: Crypt of Lich (Tier 3)
+    recommendedCombatPower: 52
+    expectedGoldReward: 220
+    threatLevel: 0.85
+    accessibilityNormalized: 0
+  shopCatalogue:
+  - itemId: sword_iron
+    displayName: Iron Shortsword
+    goldCost: 35
+    category: 1
+    estimatedStatBonus: 10
+    estimatedNeedFulfillment: 0
+    homeNeedTarget: 0
+  - itemId: shield_wood
+    displayName: Oak Tower Shield
+    goldCost: 25
+    category: 1
+    estimatedStatBonus: 8
+    estimatedNeedFulfillment: 0
+    homeNeedTarget: 0
+  - itemId: armor_chain
+    displayName: Reinforced Chainmail
+    goldCost: 55
+    category: 1
+    estimatedStatBonus: 12
+    estimatedNeedFulfillment: 0
+    homeNeedTarget: 0
+  - itemId: sword_steel
+    displayName: Steel Broadsword
+    goldCost: 70
+    category: 1
+    estimatedStatBonus: 16
+    estimatedNeedFulfillment: 0
+    homeNeedTarget: 0
+  - itemId: armor_plate
+    displayName: Knight's Full Plate
+    goldCost: 110
+    category: 1
+    estimatedStatBonus: 22
+    estimatedNeedFulfillment: 0
+    homeNeedTarget: 0
+  - itemId: sword_runic
+    displayName: Runic Greatsword
+    goldCost: 125
+    category: 1
+    estimatedStatBonus: 26
+    estimatedNeedFulfillment: 0
+    homeNeedTarget: 0
+  - itemId: bed_comfort
+    displayName: Goose-Feather Bed
+    goldCost: 45
+    category: 0
+    estimatedStatBonus: 0
+    estimatedNeedFulfillment: 0.45
+    homeNeedTarget: 1
+  - itemId: workbench
+    displayName: Repair Workbench
+    goldCost: 30
+    category: 0
+    estimatedStatBonus: 0
+    estimatedNeedFulfillment: 0.4
+    homeNeedTarget: 2
+--- !u!114 &624043250
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 624043240}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 42c1c4f3a32ddfc43a83c11f5d515925, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DungeonHousehold.Mocks.MockDungeonCombatService
+--- !u!114 &624043251
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 624043240}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 46b7d056e607a25408d07b2ac3a02715, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DungeonHousehold.UI.AdvisorDebugUI
   loopCoordinator: {fileID: 0}
   mockData: {fileID: 0}
   resourceManager: {fileID: 0}
+  autopilot: {fileID: 0}
   uiScaleMultiplier: 1.25
   showUI: 1
 --- !u!1 &671394070

@@ -13,10 +13,12 @@ MonoBehaviour:
   m_Name: Action_Buy_Supplies
   m_EditorClassIdentifier: Assembly-CSharp::DungeonHousehold.Advisor.Framework.AdvisorAction
   actionName: Stock Trail Rations
-  actionDescription: Purchase provisions to gain +25% combat buffer and halve energy drain.
+  actionDescription: 'Purchase provisions: +25% combat power and far less energy drain on the next run.'
+  actionType: 4
+  targetTierIndex: 0
+  timeCostDays: 0
+  isFallbackAction: 0
   baseWeight: 1.05
-  targetsSpecificShopItem: 0
-  shopCategoryTarget: 2
   considerations:
   - {fileID: 11400000, guid: ef9ee1aa34cc8fe43b41f875cfc31486, type: 2}
   - {fileID: 11400000, guid: de675d0c7a59b5c498b7bfc6a7ea7710, type: 2}

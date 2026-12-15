@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e78444e986f393a429439c0c3ab2d341, type: 3}
+  m_Name: AdvisorCatalogue
+  m_EditorClassIdentifier: Assembly-CSharp::DungeonHousehold.Advisor.Framework.AdvisorCatalogue
+  actions:
+  - {fileID: 11400000, guid: 7d13d73a910a6ea4c8514aaf886e6175, type: 2}
+  - {fileID: 11400000, guid: 5b35a3dc8a9a60243b20780af4b2eaad, type: 2}
+  - {fileID: 11400000, guid: 1adc965bd94f238439917f2544fb13bb, type: 2}
+  - {fileID: 11400000, guid: 3f0c27e788023414e868af258c6fd2e4, type: 2}
+  - {fileID: 11400000, guid: 4070653a42634e24c81a7dc01fe3f49b, type: 2}
+  - {fileID: 11400000, guid: 7245b2149601e0d42945a916a1f5c86c, type: 2}
+  - {fileID: 11400000, guid: 39cc941e33ae79f489b005b4f9da0ebf, type: 2}

@@ -14,12 +14,15 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::DungeonHousehold.Advisor.Framework.AdvisorAction
   actionName: 'Embark: Goblin Caves (Tier 2)'
   actionDescription: Enter dungeon tier 2 for moderate risk and solid loot.
+  actionType: 1
+  targetTierIndex: 2
+  timeCostDays: 1
+  isFallbackAction: 0
   baseWeight: 1.1
-  targetsSpecificShopItem: 0
-  shopCategoryTarget: 1
   considerations:
   - {fileID: 11400000, guid: 90639b1b9506f66439e0bcf7e9279be4, type: 2}
   - {fileID: 11400000, guid: 46f161e678eb0d043bc6d9ba071396f2, type: 2}
   - {fileID: 11400000, guid: 45d2c0c9739097d4386d80cebb7abf94, type: 2}
   - {fileID: 11400000, guid: 131ab1e9c034dd540a91c2eeb8b7074b, type: 2}
   - {fileID: 11400000, guid: 0b03ff5a63e1f0a489fa06942e11dd5a, type: 2}
+  - {fileID: 11400000, guid: acb0b579822395c4a994d4fe99df7b47, type: 2}

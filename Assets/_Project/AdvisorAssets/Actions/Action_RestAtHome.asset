@@ -13,9 +13,11 @@ MonoBehaviour:
   m_Name: Action_RestAtHome
   m_EditorClassIdentifier: Assembly-CSharp::DungeonHousehold.Advisor.Framework.AdvisorAction
   actionName: Rest and Recover
-  actionDescription: Wait at home to satisfy needs and regain health/energy.
+  actionDescription: 'Sleep until morning: recover health, energy and gear condition. Costs a day of upkeep.'
+  actionType: 0
+  targetTierIndex: 0
+  timeCostDays: 1
+  isFallbackAction: 1
   baseWeight: 1.25
-  targetsSpecificShopItem: 0
-  shopCategoryTarget: 1
   considerations:
-  - {fileID: 11400000, guid: f26b947dba46c3e4e931e084c9ec5bd0, type: 2}
+  - {fileID: 11400000, guid: 8a55ab62617e30546aaff6196e45f941, type: 2}

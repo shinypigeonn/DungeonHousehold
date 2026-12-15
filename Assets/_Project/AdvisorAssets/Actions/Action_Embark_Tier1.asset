@@ -14,12 +14,15 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::DungeonHousehold.Advisor.Framework.AdvisorAction
   actionName: 'Embark: Rat Cellar (Tier 1)'
   actionDescription: Enter dungeon tier 1 for quick gold and low risk.
+  actionType: 1
+  targetTierIndex: 1
+  timeCostDays: 1
+  isFallbackAction: 0
   baseWeight: 0.85
-  targetsSpecificShopItem: 0
-  shopCategoryTarget: 1
   considerations:
   - {fileID: 11400000, guid: 90639b1b9506f66439e0bcf7e9279be4, type: 2}
   - {fileID: 11400000, guid: 46f161e678eb0d043bc6d9ba071396f2, type: 2}
   - {fileID: 11400000, guid: 45d2c0c9739097d4386d80cebb7abf94, type: 2}
   - {fileID: 11400000, guid: a1ddd23eba69d874e9e0713d5645c3df, type: 2}
   - {fileID: 11400000, guid: a4ddef759df88784daa7677e9f12a627, type: 2}
+  - {fileID: 11400000, guid: acb0b579822395c4a994d4fe99df7b47, type: 2}

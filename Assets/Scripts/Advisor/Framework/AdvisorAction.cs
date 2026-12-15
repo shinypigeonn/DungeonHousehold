@@ -1,7 +1,6 @@
-using DungeonHousehold.Advisor.Data;
-using DungeonHousehold.Advisor.Framework;
 using System.Collections.Generic;
 using UnityEngine;
+using DungeonHousehold.Advisor.Data;
 
 namespace DungeonHousehold.Advisor.Framework
 {
@@ -13,108 +12,145 @@ namespace DungeonHousehold.Advisor.Framework
         [TextArea(2, 3)]
         [SerializeField] private string actionDescription = "Description of what this recommendation will achieve.";
 
+        [Header("What This Action Does")]
+        [Tooltip("The loop executes the recommendation based on this - no string matching.")]
+        [SerializeField] private AdvisorActionType actionType = AdvisorActionType.Rest;
+        [Tooltip("Embark actions only: which dungeon tier to run.")]
+        [SerializeField] private int targetTierIndex = 1;
+        [Tooltip("In-game days this action consumes. Every day costs upkeep.")]
+        [SerializeField, Min(0)] private int timeCostDays = 0;
+        [Tooltip("If EVERY action is vetoed, the advisor falls back to this one (e.g. Rest).")]
+        [SerializeField] private bool isFallbackAction = false;
+
         [Header("Scoring Tuning")]
+        [Tooltip("Priority multiplier applied after the geometric mean. Scores are NOT clamped to 1, so ordering is preserved.")]
         [Range(0f, 2f)]
         [SerializeField] private float baseWeight = 1.0f;
-
-        [Header("Specific Item Recommendation (Optional)")]
-        [Tooltip("If true, dynamically names the best affordable item in the shop.")]
-        [SerializeField] private bool targetsSpecificShopItem = false;
-        [SerializeField] private ShopItemCategory shopCategoryTarget = ShopItemCategory.GearEquipment;
 
         [Header("Considerations")]
         [SerializeField] private List<UtilityConsideration> considerations = new List<UtilityConsideration>();
 
         public string ActionName => actionName;
         public string ActionDescription => actionDescription;
+        public AdvisorActionType ActionType => actionType;
+        public int TargetTierIndex => targetTierIndex;
+        public bool IsFallbackAction => isFallbackAction;
         public IReadOnlyList<UtilityConsideration> Considerations => considerations;
+
+        private bool RequiresShopItem => actionType == AdvisorActionType.BuyGear || actionType == AdvisorActionType.BuyHomeObject;
 
         public virtual ActionEvaluationReport Evaluate(in AdvisorContext context)
         {
             var report = new ActionEvaluationReport
             {
+                actionId = name,
                 actionName = string.IsNullOrEmpty(actionName) ? name : actionName,
                 description = actionDescription,
+                actionType = actionType,
+                targetTierIndex = actionType == AdvisorActionType.Embark ? targetTierIndex : 0,
+                timeCostDays = timeCostDays,
+                isFallback = isFallbackAction,
                 isVetoed = false
             };
 
-            // Dynamic Specific Item Resolution
-            if (targetsSpecificShopItem)
+            // Resolve the specific item this action points at (gear / furniture) 
+            if (RequiresShopItem)
             {
-                var purchases = context.Shop.GetAvailablePurchases();
-                int currentGold = context.Economy.CurrentGold;
-                ShopItemInfo bestItem = default;
-                float bestValue = -1f;
-                bool found = false;
+                ShopItemCategory category = actionType == AdvisorActionType.BuyGear
+                    ? ShopItemCategory.GearEquipment
+                    : ShopItemCategory.HomeObject;
 
-                for (int i = 0; i < purchases.Count; i++)
+                if (ShopItemPicker.TryPickBest(category, context, out ShopItemInfo item, out string failReason))
                 {
-                    var item = purchases[i];
-                    if (item.category == shopCategoryTarget && item.goldCost <= currentGold)
-                    {
-                        float value = shopCategoryTarget == ShopItemCategory.GearEquipment ? item.estimatedStatBonus : item.estimatedNeedFulfillment;
-                        if (value > bestValue)
-                        {
-                            bestValue = value;
-                            bestItem = item;
-                            found = true;
-                        }
-                    }
-                }
+                    report.targetItemId = item.itemId;
+                    report.goldCost = item.goldCost;
 
-                if (found)
-                {
-                    report.targetItemId = bestItem.itemId;
-                    if (shopCategoryTarget == ShopItemCategory.GearEquipment)
+                    if (category == ShopItemCategory.GearEquipment)
                     {
-                        report.actionName = $"Buy Gear: {bestItem.displayName} ({bestItem.goldCost}g)";
-                        report.description = $"Equip {bestItem.displayName} (+{bestItem.estimatedStatBonus:F0} Power) to prepare for upcoming dungeon tiers.";
+                        report.actionName = $"Buy Gear: {item.displayName} ({item.goldCost}g)";
+                        report.description = $"Equip {item.displayName} (+{item.estimatedStatBonus:F0} Power) to prepare for upcoming dungeon tiers.";
                     }
-                    else if (shopCategoryTarget == ShopItemCategory.HomeObject)
+                    else
                     {
-                        report.actionName = $"Install: {bestItem.displayName} ({bestItem.goldCost}g)";
-                        report.description = $"Place {bestItem.displayName} (+{bestItem.estimatedNeedFulfillment * 100:F0}% Comfort) to permanently accelerate recovery.";
+                        report.actionName = $"Install: {item.displayName} ({item.goldCost}g)";
+                        report.description = $"Place {item.displayName} (+{item.estimatedNeedFulfillment * 100:F0}% {item.homeNeedTarget}) to permanently improve recovery at home.";
                     }
                 }
                 else
                 {
-                    // No affordable item in this category -> Veto
                     report.isVetoed = true;
-                    report.finalUtilityScore = 0f;
-                    return report;
+                    report.vetoedBy = "Shop";
+                    report.vetoReason = failReason;
                 }
             }
-
-            if (considerations == null || considerations.Count == 0)
+            else if (actionType == AdvisorActionType.BuySupplies && context.Supplies != null)
             {
-                report.finalUtilityScore = 0f;
-                return report;
+                report.goldCost = context.Supplies.SupplyCost;
             }
 
-            // Multiplicative aggregation
-            float totalScore = 1.0f;
-            int count = considerations.Count;
+            // Evaluate EVERY consideration (even after a veto) so the audit shows the full picture 
+            float product = 1f;
+            int evaluated = 0;
 
-            for (int i = 0; i < count; i++)
+            for (int i = 0; i < considerations.Count; i++)
             {
-                if (considerations[i] == null) continue;
+                UtilityConsideration consideration = considerations[i];
+                if (consideration == null) continue;
 
-                ConsiderationReport cReport = considerations[i].Evaluate(context);
+                ConsiderationReport cReport = consideration.Evaluate(context);
                 report.considerationBreakdowns.Add(cReport);
+                evaluated++;
+                product *= cReport.finalContribution;
 
-                totalScore *= cReport.finalContribution;
-
-                if (Mathf.Approximately(cReport.finalContribution, 0f))
+                bool isVeto = cReport.isHardVeto || cReport.finalContribution <= UtilityConsideration.VetoEpsilon;
+                if (isVeto && !report.isVetoed)
                 {
                     report.isVetoed = true;
-                    report.finalUtilityScore = 0f;
-                    return report;
+                    report.vetoedBy = cReport.considerationName;
+                    report.vetoReason = cReport.isHardVeto
+                        ? cReport.vetoReason
+                        : $"{cReport.considerationName} is too low (input {cReport.normalizedInput:F2} -> score {cReport.finalContribution:F2})";
                 }
             }
 
-            float geometricScore = Mathf.Pow(totalScore, 1.0f / count);
-            report.finalUtilityScore = Mathf.Clamp01(geometricScore * baseWeight);
+            // Aggregate: geometric mean of contributions x priority weight
+            if (report.isVetoed)
+            {
+                report.finalUtilityScore = 0f;
+            }
+            else if (evaluated == 0)
+            {
+                report.finalUtilityScore = baseWeight;
+            }
+            else
+            {
+                float geometric = Mathf.Pow(product, 1.0f / evaluated);
+                report.finalUtilityScore = geometric * baseWeight;
+            }
+
+            report.explanation = BuildExplanation(report);
             return report;
+        }
+
+        private static string BuildExplanation(ActionEvaluationReport report)
+        {
+            if (report.isVetoed)
+                return $"Not available: {report.vetoReason}";
+
+            var list = report.considerationBreakdowns;
+            if (list.Count == 0) return "Always available.";
+            if (list.Count == 1) return $"Driven entirely by {list[0].considerationName} ({list[0].finalContribution:F2}).";
+
+            ConsiderationReport strongest = list[0];
+            ConsiderationReport weakest = list[0];
+            for (int i = 1; i < list.Count; i++)
+            {
+                if (list[i].finalContribution > strongest.finalContribution) strongest = list[i];
+                if (list[i].finalContribution < weakest.finalContribution) weakest = list[i];
+            }
+
+            return $"Strongest factor: {strongest.considerationName} ({strongest.finalContribution:F2}). " +
+                   $"Held back by: {weakest.considerationName} ({weakest.finalContribution:F2}).";
         }
     }
 }

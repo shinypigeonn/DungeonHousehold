@@ -39,7 +39,7 @@ MonoBehaviour:
     m_PostInfinity: 2
     m_RotationOrder: 4
   weight: 1
-  metricType: 7
-  targetTierIndex: 0
-  targetCategory: 2
-  desiredGoldBuffer: 15
+  metricType: 10
+  targetTierIndex: 1
+  targetCategory: 1
+  comfortableRunwayDays: 10

@@ -69,4 +69,4 @@ MonoBehaviour:
   metricType: 9
   targetTierIndex: 2
   targetCategory: 1
-  desiredGoldBuffer: 15
+  comfortableRunwayDays: 10
