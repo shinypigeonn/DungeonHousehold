@@ -200,7 +200,7 @@ namespace AutoBattler
             }
             else if (action.Type == ActionType.MagicalAttack)
             {
-                string trigger = action.HasSpell ? action.SpellUsed.ToString() : "MagicalHit";
+                string trigger = action.HasSpell ? GetSpellTriggerName(action.SpellUsed) : "MagicalHit";
                 Color spellColor = action.HasSpell ? GetSpellFallbackColor(action.SpellUsed) : new Color(0.75f, 0.3f, 1f, 0.7f);
                 TriggerOverlay(targetIsPlayer, trigger, spellColor, tintTarget: true);
             }
@@ -263,6 +263,31 @@ namespace AutoBattler
             }
 
             return false;
+        }
+
+        private string GetSpellTriggerName(SpellName spell)
+        {
+            switch (spell)
+            {
+                case SpellName.Fireball:
+                case SpellName.FireBlast:
+                case SpellName.Meteor:
+                    return "SpellFire";
+                case SpellName.Frost:
+                case SpellName.IceBlast:
+                case SpellName.Freeze:
+                    return "SpellIce";
+                case SpellName.Zap:
+                case SpellName.Shock:
+                case SpellName.Electrocute:
+                    return "SpellElectric";
+                case SpellName.Disintigrate:
+                    return "SpellDisintigrate";
+                case SpellName.ShadowBall:
+                    return "SpellShadow";
+                default:
+                    return "SpellMM";
+            }
         }
 
         private Color GetSpellFallbackColor(SpellName spell)
