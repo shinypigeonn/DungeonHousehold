@@ -5,7 +5,7 @@ using UnityEngine.AI;
 [RequireComponent(typeof(HeroSim), typeof(SimBrain))]
 public class SimController : MonoBehaviour
 {
-    enum State { Idle, Moving, Performing }
+    enum State { Meditation, Moving, Performing }
 
     public float emergency = 15f;
     public float idleMinutes = 10f;
@@ -45,7 +45,9 @@ public class SimController : MonoBehaviour
 
         switch (state)
         {
-            case State.Idle:
+            case State.Meditation:
+                Debug.Log($"Meditating for {minutesInState} minutes");
+
                 if (minutesInState >= idleMinutes) Pick();
                 break;
             case State.Moving:
@@ -117,7 +119,7 @@ public class SimController : MonoBehaviour
 
         if (next == null)
         {
-            Enter(State.Idle);
+            Enter(State.Meditation);
             return;
         }
 
