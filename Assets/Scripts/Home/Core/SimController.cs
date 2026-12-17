@@ -48,8 +48,7 @@ public class SimController : MonoBehaviour
         switch (state)
         {
             case State.Meditation:
-                Debug.Log($"Meditating for {minutesInState} minutes");
-                // add XP here
+
                 if (minutesInState >= idleMinutes) Pick();
                 break;
             case State.Moving:
