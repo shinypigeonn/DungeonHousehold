@@ -5,13 +5,21 @@ public class NeedType : ScriptableObject
 {
     public float startValue = 60f;
     public float decayPerMinute = 0.15f;
-    public AnimationCurve urgencyCurve;
+    public UrgencyCurve urgencyCurve = UrgencyCurve.Linear;
 
     public float Urgency(float value)
     {
         float lack = Mathf.Clamp01(value / 100f);
 
-        return urgencyCurve.Evaluate(lack);
+        switch (urgencyCurve)
+        {
+            case UrgencyCurve.Linear:
+                return lack;
+            case UrgencyCurve.Quadratic:
+                return lack * lack;
+            default:
+                return lack;
+        }
     }
 }
 
