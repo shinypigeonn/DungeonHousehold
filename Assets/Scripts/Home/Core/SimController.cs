@@ -13,6 +13,8 @@ public class SimController : MonoBehaviour
     public float arriveRadius = 1.5f;
     public float commitMinutes = 10f;
 
+    public SmartObject idleObject;
+
     HeroSim sim;
     SimBrain brain;
 
@@ -47,7 +49,7 @@ public class SimController : MonoBehaviour
         {
             case State.Meditation:
                 Debug.Log($"Meditating for {minutesInState} minutes");
-
+                // add XP here
                 if (minutesInState >= idleMinutes) Pick();
                 break;
             case State.Moving:
