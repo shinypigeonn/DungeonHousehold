@@ -12,6 +12,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ed0adab9d607bc94e8336edb3003ad4f, type: 3}
   m_Name: Satiation
   m_EditorClassIdentifier: Assembly-CSharp::NeedType
-  startValue: 60
+  startValue: 100
   decayPerMinute: 0.15
   urgencyCurve: 0
