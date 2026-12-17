@@ -34,11 +34,19 @@ namespace AutoBattler
         [SerializeField]
         private Image PlayerHealthBar;
         [SerializeField]
+        private TMP_Text PlayerHealthText;
+        [SerializeField]
         private Image PlayerManaBar;
+        [SerializeField]
+        private TMP_Text PlayerManaText;
         [SerializeField]
         private Image EnemyHealthBar;
         [SerializeField]
+        private TMP_Text EnemyHealthText;
+        [SerializeField]
         private Image EnemyManaBar;
+        [SerializeField]
+        private TMP_Text EnemyManaText;
         [SerializeField]
         private float BarLerpSpeed = 10f;
 
@@ -181,6 +189,8 @@ namespace AutoBattler
         {
             SetBarImmediate(PlayerHealthBar, ref targetPlayerHPFill, SafeRatio(startHP, startMaxHP));
             SetBarImmediate(PlayerManaBar, ref targetPlayerMPFill, SafeRatio(startMP, startMaxMP));
+            UpdateStatText(PlayerHealthText, startHP, startMaxHP);
+            UpdateStatText(PlayerManaText, startMP, startMaxMP);
 
             if (AdventureNumberText != null && BattleManager != null)
             {
@@ -248,7 +258,15 @@ namespace AutoBattler
                 {
                     targetEnemyMPFill = SafeRatio(activeRound.EnemyAction.ActorManaAfter, activeRound.EnemyAction.ActorMaxMana);
                     targetPlayerHPFill = SafeRatio(activeRound.EnemyAction.TargetHealthAfter, activeRound.EnemyAction.TargetMaxHealth);
+                    UpdateStatText(EnemyManaText, activeRound.EnemyAction.ActorManaAfter, activeRound.EnemyAction.ActorMaxMana);
+                    UpdateStatText(PlayerHealthText, activeRound.EnemyAction.TargetHealthAfter, activeRound.EnemyAction.TargetMaxHealth);
                 }
+            }
+
+            if (round.TurnNumber == 1)
+            {
+                UpdateStatText(EnemyHealthText, round.EnemyMaxHealth, round.EnemyMaxHealth);
+                UpdateStatText(EnemyManaText, round.EnemyMaxMana, round.EnemyMaxMana);
             }
 
             activeRound = round;
@@ -283,6 +301,7 @@ namespace AutoBattler
             if (round.PlayerPotionAction.Type == ActionType.HealthPotion)
             {
                 targetPlayerHPFill = SafeRatio(round.PlayerPotionAction.ActorHealthAfter, round.PlayerPotionAction.ActorMaxHealth);
+                UpdateStatText(PlayerHealthText, round.PlayerPotionAction.ActorHealthAfter, round.PlayerPotionAction.ActorMaxHealth);
                 SpawnFloatingNumber(PlayerImage, $"+{Mathf.RoundToInt((float)round.PlayerPotionAction.Amount)}", HealNumberColor);
                 TriggerOverlay(onPlayer: true, triggerName: "HealthPotion", fallbackColor: new Color(0.2f, 1f, 0.3f, 0.7f), tintTarget: false);
                 yield return new WaitForSeconds(stepDelay);
@@ -290,6 +309,7 @@ namespace AutoBattler
             else if (round.PlayerPotionAction.Type == ActionType.ManaPotion)
             {
                 targetPlayerMPFill = SafeRatio(round.PlayerPotionAction.ActorManaAfter, round.PlayerPotionAction.ActorMaxMana);
+                UpdateStatText(PlayerManaText, round.PlayerPotionAction.ActorManaAfter, round.PlayerPotionAction.ActorMaxMana);
                 SpawnFloatingNumber(PlayerImage, $"+{Mathf.RoundToInt((float)round.PlayerPotionAction.Amount)} MP", ManaNumberColor);
                 TriggerOverlay(onPlayer: true, triggerName: "ManaPotion", fallbackColor: new Color(0.2f, 0.55f, 1f, 0.7f), tintTarget: false);
                 yield return new WaitForSeconds(stepDelay);
@@ -300,6 +320,8 @@ namespace AutoBattler
             {
                 targetPlayerMPFill = SafeRatio(round.PlayerAction.ActorManaAfter, round.PlayerAction.ActorMaxMana);
                 targetEnemyHPFill = SafeRatio(round.PlayerAction.TargetHealthAfter, round.PlayerAction.TargetMaxHealth);
+                UpdateStatText(PlayerManaText, round.PlayerAction.ActorManaAfter, round.PlayerAction.ActorMaxMana);
+                UpdateStatText(EnemyHealthText, round.PlayerAction.TargetHealthAfter, round.PlayerAction.TargetMaxHealth);
                 SpawnFloatingNumber(EnemyImage, $"-{Mathf.RoundToInt((float)round.PlayerAction.Amount)}", DamageNumberColor);
                 PlayAttackOverlay(round.PlayerAction, targetIsPlayer: false);
                 if (round.PlayerAction.KilledTarget && EnemyImage != null)
@@ -319,6 +341,8 @@ namespace AutoBattler
                 hasPendingEnemyAction = false;
                 targetEnemyMPFill = SafeRatio(round.EnemyAction.ActorManaAfter, round.EnemyAction.ActorMaxMana);
                 targetPlayerHPFill = SafeRatio(round.EnemyAction.TargetHealthAfter, round.EnemyAction.TargetMaxHealth);
+                UpdateStatText(EnemyManaText, round.EnemyAction.ActorManaAfter, round.EnemyAction.ActorMaxMana);
+                UpdateStatText(PlayerHealthText, round.EnemyAction.TargetHealthAfter, round.EnemyAction.TargetMaxHealth);
                 SpawnFloatingNumber(PlayerImage, $"-{Mathf.RoundToInt((float)round.EnemyAction.Amount)}", DamageNumberColor);
                 PlayAttackOverlay(round.EnemyAction, targetIsPlayer: true);
                 if (round.EnemyAction.KilledTarget && PlayerImage != null)
@@ -475,6 +499,12 @@ namespace AutoBattler
             {
                 bar.fillAmount = targetFill;
             }
+        }
+
+        private void UpdateStatText(TMP_Text label, double current, double max)
+        {
+            if (label == null) return;
+            label.text = $"{Mathf.RoundToInt((float)current)}/{Mathf.RoundToInt((float)max)}";
         }
 
         private void LerpBar(Image bar, float targetFill, float step)

@@ -254,12 +254,12 @@ namespace AutoBattler
 
         public double GetSpellManaCost(Spell spell)
         {
-            return spell.ManaCost * (Level / 2);
+            return spell.ManaCost;
         }
 
         public double GetSpellDamageMultiplier(Spell spell)
         {
-            return spell.DamageMultiplier * Level;
+            return spell.DamageMultiplier;
         }
 
         public double CalculateMagAttack(Spell AttackSpell)
@@ -341,18 +341,19 @@ namespace AutoBattler
         {
             AllSpells = new Spell[]
             {
-                new Spell(SpellName.Fireball,     2,  3,  2),
-                new Spell(SpellName.Frost,        4,  4,  3),
-                new Spell(SpellName.Zap,          6,  5,  5),
-                new Spell(SpellName.Shock,        9,  7,  7),
-                new Spell(SpellName.MagicMissile, 11, 8,  8),
-                new Spell(SpellName.FireBlast,    14, 11, 9),
-                new Spell(SpellName.IceBlast,     16, 13, 10),
-                new Spell(SpellName.Electrocute,  19, 16, 11),
-                new Spell(SpellName.Meteor,       22, 19, 13),
-                new Spell(SpellName.Freeze,       25, 22, 14),
-                new Spell(SpellName.Disintigrate, 28, 26, 15),
-                new Spell(SpellName.ShadowBall,   30, 30, 19)
+                //                       Name,       MinLv, Mana, DmgMult (1.25x -> 2.0x)
+                new Spell(SpellName.Fireball,     2,  3,  1.25),
+                new Spell(SpellName.Frost,        4,  4,  1.32),
+                new Spell(SpellName.Zap,          6,  5,  1.39),
+                new Spell(SpellName.Shock,        9,  7,  1.45),
+                new Spell(SpellName.MagicMissile, 11, 8,  1.52),
+                new Spell(SpellName.FireBlast,    14, 11, 1.59),
+                new Spell(SpellName.IceBlast,     16, 13, 1.66),
+                new Spell(SpellName.Electrocute,  19, 16, 1.72),
+                new Spell(SpellName.Meteor,       22, 19, 1.79),
+                new Spell(SpellName.Freeze,       25, 22, 1.86),
+                new Spell(SpellName.Disintigrate, 28, 26, 1.93),
+                new Spell(SpellName.ShadowBall,   30, 30, 2.00)
             };
         }
         

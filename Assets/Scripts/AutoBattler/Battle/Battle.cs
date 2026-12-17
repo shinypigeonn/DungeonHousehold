@@ -42,6 +42,8 @@ namespace AutoBattler
             public int StageNumber;
             public string EnemyName;
             public Sprite EnemyIcon;
+            public double EnemyMaxHealth;
+            public double EnemyMaxMana;
             public int TurnNumber;
             public TurnAction PlayerPotionAction;
             public TurnAction PlayerAction;
@@ -101,6 +103,8 @@ namespace AutoBattler
                 StageNumber = StageNumber,
                 EnemyName = BattleEnemy.EnemyName,
                 EnemyIcon = BattleEnemy.Icon,
+                EnemyMaxHealth = BattleEnemy.CurrentMaxHealth,
+                EnemyMaxMana = BattleEnemy.CurrentMaxMana,
                 TurnNumber = TurnNumber,
                 PlayerPotionAction = new TurnAction { Type = ActionType.None },
                 PlayerAction = new TurnAction { Type = ActionType.None },
