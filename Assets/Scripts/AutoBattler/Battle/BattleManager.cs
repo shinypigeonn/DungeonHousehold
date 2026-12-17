@@ -67,7 +67,7 @@ namespace AutoBattler
         [SerializeField]
         private bool LogPlaybackToConsole = true;
 
-        [Header("Runtime State (Inspector View)")]
+        [Header("Runtime State")]
         [SerializeField]
         private GamePhase CurrentPhase = GamePhase.Preperation;
         [SerializeField]

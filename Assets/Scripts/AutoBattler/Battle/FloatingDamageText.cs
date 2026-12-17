@@ -4,8 +4,7 @@ using UnityEngine;
 namespace AutoBattler
 {
     /*
-     * FloatingDamageText: Spawns over a battler, pops upward in a small arc, fades out, and destroys itself.
-     * Attach to a UI TextMeshPro prefab (bold + outline recommended for 16-bit pixel art readability).
+     * FloatingBattleText: Spawns over a battler, pops upward in a small arc, fades out, and destroys itself
      */
     [RequireComponent(typeof(TMP_Text))]
     public class FloatingBattleText : MonoBehaviour

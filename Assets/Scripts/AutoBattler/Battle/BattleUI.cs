@@ -20,7 +20,7 @@ namespace AutoBattler
         [SerializeField]
         private Sprite[] StageBackgrounds;
 
-        [Header("UI Images (Auto-found by Tag if left empty)")]
+        [Header("UI Images")]
         [SerializeField]
         private Image PlayerImage;
         [SerializeField]
@@ -30,7 +30,7 @@ namespace AutoBattler
         [SerializeField]
         private Image EnemyAnimImage;
 
-        [Header("Health & Mana Bars (Image Type = Filled, Horizontal)")]
+        [Header("Health & Mana Bars")]
         [SerializeField]
         private Image PlayerHealthBar;
         [SerializeField]
@@ -60,7 +60,7 @@ namespace AutoBattler
         [SerializeField]
         private TMP_Text PauseButtonLabel;
 
-        [Header("Floating Damage / Heal Numbers")]
+        [Header("Floating Battle Numbers")]
         [SerializeField]
         private FloatingBattleText FloatingNumberPrefab;
         [SerializeField]
@@ -278,9 +278,10 @@ namespace AutoBattler
         {
             // Let the final round's PlayRoundSequence & PlayOverlayRoutine finish naturally
             // so the winning or defeating hit animation and floating number stay visible.
+            // TODO: hand off to next phase of game
         }
 
-        // --- Round Visual Playback ---
+        // Round Visual Playback
 
         private IEnumerator PlayRoundSequence(Battle.BattleRound round)
         {
