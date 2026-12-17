@@ -729,6 +729,58 @@ PrefabInstance:
       propertyPath: AutoStartOnPlay
       value: 1
       objectReference: {fileID: 0}
+    - target: {fileID: -2807862832794949837, guid: 59b2f03a77a93de4197042266dbb7c04, type: 3}
+      propertyPath: EnemySos.Array.size
+      value: 16
+      objectReference: {fileID: 0}
+    - target: {fileID: -2807862832794949837, guid: 59b2f03a77a93de4197042266dbb7c04, type: 3}
+      propertyPath: 'EnemySos.Array.data[4]'
+      value: 
+      objectReference: {fileID: 11400000, guid: b6c7d4f696a59b2418eda57acc3ebd8b, type: 2}
+    - target: {fileID: -2807862832794949837, guid: 59b2f03a77a93de4197042266dbb7c04, type: 3}
+      propertyPath: 'EnemySos.Array.data[5]'
+      value: 
+      objectReference: {fileID: 11400000, guid: 45c445015bebe28419eef3b3de9ec752, type: 2}
+    - target: {fileID: -2807862832794949837, guid: 59b2f03a77a93de4197042266dbb7c04, type: 3}
+      propertyPath: 'EnemySos.Array.data[6]'
+      value: 
+      objectReference: {fileID: 11400000, guid: ea78d44ad126210409254f6628502149, type: 2}
+    - target: {fileID: -2807862832794949837, guid: 59b2f03a77a93de4197042266dbb7c04, type: 3}
+      propertyPath: 'EnemySos.Array.data[7]'
+      value: 
+      objectReference: {fileID: 11400000, guid: a75b136d78af64b40be716038e84d13b, type: 2}
+    - target: {fileID: -2807862832794949837, guid: 59b2f03a77a93de4197042266dbb7c04, type: 3}
+      propertyPath: 'EnemySos.Array.data[8]'
+      value: 
+      objectReference: {fileID: 11400000, guid: 7cb2ac63716e7254ea4faad0c91e5853, type: 2}
+    - target: {fileID: -2807862832794949837, guid: 59b2f03a77a93de4197042266dbb7c04, type: 3}
+      propertyPath: 'EnemySos.Array.data[9]'
+      value: 
+      objectReference: {fileID: 11400000, guid: f44d4168a0e85d74393e979777283cdb, type: 2}
+    - target: {fileID: -2807862832794949837, guid: 59b2f03a77a93de4197042266dbb7c04, type: 3}
+      propertyPath: 'EnemySos.Array.data[10]'
+      value: 
+      objectReference: {fileID: 11400000, guid: 2f5a9ec72f0d59548b44fb71475721be, type: 2}
+    - target: {fileID: -2807862832794949837, guid: 59b2f03a77a93de4197042266dbb7c04, type: 3}
+      propertyPath: 'EnemySos.Array.data[11]'
+      value: 
+      objectReference: {fileID: 11400000, guid: 66f791266be38684e98f751d4d568fd6, type: 2}
+    - target: {fileID: -2807862832794949837, guid: 59b2f03a77a93de4197042266dbb7c04, type: 3}
+      propertyPath: 'EnemySos.Array.data[12]'
+      value: 
+      objectReference: {fileID: 11400000, guid: 036a1c4b2dbb18b4cb7c6d568adb95da, type: 2}
+    - target: {fileID: -2807862832794949837, guid: 59b2f03a77a93de4197042266dbb7c04, type: 3}
+      propertyPath: 'EnemySos.Array.data[13]'
+      value: 
+      objectReference: {fileID: 11400000, guid: 7d210db75f6b6554e9734bd12c3ba6da, type: 2}
+    - target: {fileID: -2807862832794949837, guid: 59b2f03a77a93de4197042266dbb7c04, type: 3}
+      propertyPath: 'EnemySos.Array.data[14]'
+      value: 
+      objectReference: {fileID: 11400000, guid: b738c72c4bcb52d4f938caf57ae641c9, type: 2}
+    - target: {fileID: -2807862832794949837, guid: 59b2f03a77a93de4197042266dbb7c04, type: 3}
+      propertyPath: 'EnemySos.Array.data[15]'
+      value: 
+      objectReference: {fileID: 11400000, guid: c4f5672086ec8894a95f49d231ab5d5a, type: 2}
     - target: {fileID: 2539582548242019006, guid: 59b2f03a77a93de4197042266dbb7c04, type: 3}
       propertyPath: m_Name
       value: ABBattleManager

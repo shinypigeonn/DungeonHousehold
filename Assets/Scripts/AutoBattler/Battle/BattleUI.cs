@@ -1,4 +1,5 @@
 using System.Collections;
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -29,6 +30,40 @@ namespace AutoBattler
         [SerializeField]
         private Image EnemyAnimImage;
 
+        [Header("Health & Mana Bars (Image Type = Filled, Horizontal)")]
+        [SerializeField]
+        private Image PlayerHealthBar;
+        [SerializeField]
+        private Image PlayerManaBar;
+        [SerializeField]
+        private Image EnemyHealthBar;
+        [SerializeField]
+        private Image EnemyManaBar;
+        [SerializeField]
+        private float BarLerpSpeed = 10f;
+
+        [Header("HUD Text")]
+        [SerializeField]
+        private TMP_Text StageText;
+        [SerializeField]
+        private TMP_Text AdventureNumberText;
+        [SerializeField]
+        private TMP_Text EnemyNameText;
+        [SerializeField]
+        private TMP_Text PauseButtonLabel;
+
+        [Header("Floating Damage / Heal Numbers")]
+        [SerializeField]
+        private FloatingBattleText FloatingNumberPrefab;
+        [SerializeField]
+        private Vector2 FloatingNumberOffset = new Vector2(0f, 35f);
+        [SerializeField]
+        private Color DamageNumberColor = new Color(1f, 0.25f, 0.25f, 1f);
+        [SerializeField]
+        private Color HealNumberColor = new Color(0.25f, 1f, 0.35f, 1f);
+        [SerializeField]
+        private Color ManaNumberColor = new Color(0.3f, 0.75f, 1f, 1f);
+
         [Header("Overlay Visual Timing")]
         [SerializeField]
         private float FlashDuration = 0.25f;
@@ -40,6 +75,13 @@ namespace AutoBattler
         private Coroutine roundVisualRoutine;
         private Coroutine playerOverlayRoutine;
         private Coroutine enemyOverlayRoutine;
+
+        private float targetPlayerHPFill = 1f;
+        private float targetPlayerMPFill = 1f;
+        private float targetEnemyHPFill = 1f;
+        private float targetEnemyMPFill = 1f;
+        private Battle.BattleRound activeRound;
+        private bool hasPendingEnemyAction = false;
 
         private const string PlayerImageTag = "PlayerImage";
         private const string PlayerAnimTag = "PlayerImageAnimation";
@@ -75,25 +117,50 @@ namespace AutoBattler
         {
             if (BattleManager == null) return;
 
+            BattleManager.OnAdventurePlaybackStarted += HandleAdventurePlaybackStarted;
             BattleManager.OnStageStarted += HandleStageStarted;
             BattleManager.OnEnemyVisualChanged += HandleEnemyVisualChanged;
             BattleManager.OnRoundPlayed += HandleRoundPlayed;
             BattleManager.OnAdventureEnded += HandleAdventureEnded;
+            BattleManager.OnPauseChanged += HandlePauseChanged;
         }
 
         void OnDisable()
         {
             if (BattleManager == null) return;
 
+            BattleManager.OnAdventurePlaybackStarted -= HandleAdventurePlaybackStarted;
             BattleManager.OnStageStarted -= HandleStageStarted;
             BattleManager.OnEnemyVisualChanged -= HandleEnemyVisualChanged;
             BattleManager.OnRoundPlayed -= HandleRoundPlayed;
             BattleManager.OnAdventureEnded -= HandleAdventureEnded;
+            BattleManager.OnPauseChanged -= HandlePauseChanged;
         }
 
         void Start()
         {
             RefreshPlayerSprite();
+            HandlePauseChanged(BattleManager != null && BattleManager.IsPaused);
+        }
+
+        void Update()
+        {
+            float step = BarLerpSpeed * Time.deltaTime;
+            LerpBar(PlayerHealthBar, targetPlayerHPFill, step);
+            LerpBar(PlayerManaBar, targetPlayerMPFill, step);
+            LerpBar(EnemyHealthBar, targetEnemyHPFill, step);
+            LerpBar(EnemyManaBar, targetEnemyMPFill, step);
+        }
+
+        // --- HUD Button Hooks ---
+        public void OnPauseButtonClicked()
+        {
+            if (BattleManager != null) BattleManager.TogglePause();
+        }
+
+        public void OnSkipButtonClicked()
+        {
+            if (BattleManager != null) BattleManager.FastForwardToFinalBattle();
         }
 
         public void RefreshPlayerSprite()
@@ -110,9 +177,26 @@ namespace AutoBattler
 
         // --- Event Handlers ---
 
+        private void HandleAdventurePlaybackStarted(double startHP, double startMaxHP, double startMP, double startMaxMP)
+        {
+            SetBarImmediate(PlayerHealthBar, ref targetPlayerHPFill, SafeRatio(startHP, startMaxHP));
+            SetBarImmediate(PlayerManaBar, ref targetPlayerMPFill, SafeRatio(startMP, startMaxMP));
+
+            if (AdventureNumberText != null && BattleManager != null)
+            {
+                AdventureNumberText.text = $"Adventure #{BattleManager.AdventureNumber}";
+            }
+        }
+
         private void HandleStageStarted(int stageNumber)
         {
             RefreshPlayerSprite();
+
+            if (StageText != null)
+            {
+                int maxStages = BattleManager != null ? BattleManager.MaxStages : 50;
+                StageText.text = $"Stage {stageNumber} / {maxStages}";
+            }
 
             if (BackgroundImage != null && StageBackgrounds != null && StageBackgrounds.Length > 0)
             {
@@ -126,6 +210,14 @@ namespace AutoBattler
 
         private void HandleEnemyVisualChanged(string enemyName, Sprite enemyIcon)
         {
+            if (EnemyNameText != null)
+            {
+                EnemyNameText.text = enemyName;
+            }
+
+            SetBarImmediate(EnemyHealthBar, ref targetEnemyHPFill, 1f);
+            SetBarImmediate(EnemyManaBar, ref targetEnemyMPFill, 1f);
+
             if (EnemyImage == null) return;
 
             if (enemyIcon != null)
@@ -137,59 +229,105 @@ namespace AutoBattler
             EnemyImage.color = Color.white;
         }
 
+        private void HandlePauseChanged(bool paused)
+        {
+            if (PauseButtonLabel != null)
+            {
+                PauseButtonLabel.text = paused ? "Resume" : "Pause";
+            }
+        }
+
         private void HandleRoundPlayed(Battle.BattleRound round)
         {
             if (roundVisualRoutine != null)
             {
                 StopCoroutine(roundVisualRoutine);
+
+                // If a previous round was cut short (e.g. Fast Forward), flush its EnemyAction bar state
+                if (hasPendingEnemyAction && activeRound.EnemyAction.Type != ActionType.None)
+                {
+                    targetEnemyMPFill = SafeRatio(activeRound.EnemyAction.ActorManaAfter, activeRound.EnemyAction.ActorMaxMana);
+                    targetPlayerHPFill = SafeRatio(activeRound.EnemyAction.TargetHealthAfter, activeRound.EnemyAction.TargetMaxHealth);
+                }
             }
 
+            activeRound = round;
+            hasPendingEnemyAction = round.EnemyAction.Type != ActionType.None;
             roundVisualRoutine = StartCoroutine(PlayRoundSequence(round));
         }
 
         private void HandleAdventureEnded(AdventureSummary summary)
         {
-            SetOverlayVisible(PlayerAnimImage, false);
-            SetOverlayVisible(EnemyAnimImage, false);
+            // Let the final round's PlayRoundSequence & PlayOverlayRoutine finish naturally
+            // so the winning or defeating hit animation and floating number stay visible.
         }
 
         // --- Round Visual Playback ---
 
         private IEnumerator PlayRoundSequence(Battle.BattleRound round)
         {
-            // 1. Player Potion Overlay (on Player)
+            // Scale delay to always fit inside BattleManager.TurnDuration so EnemyAction is never cut off
+            int subSteps = 0;
+            if (round.PlayerPotionAction.Type != ActionType.None) subSteps++;
+            if (round.PlayerAction.Type != ActionType.None) subSteps++;
+            if (round.EnemyAction.Type != ActionType.None) subSteps++;
+
+            float stepDelay = DelayBetweenActions;
+            if (BattleManager != null && subSteps > 1)
+            {
+                float maxSafeDelay = (BattleManager.TurnDuration * 0.8f) / subSteps;
+                stepDelay = Mathf.Min(DelayBetweenActions, maxSafeDelay);
+            }
+
+            // Player Potion Overlay (on Player)
             if (round.PlayerPotionAction.Type == ActionType.HealthPotion)
             {
+                targetPlayerHPFill = SafeRatio(round.PlayerPotionAction.ActorHealthAfter, round.PlayerPotionAction.ActorMaxHealth);
+                SpawnFloatingNumber(PlayerImage, $"+{Mathf.RoundToInt((float)round.PlayerPotionAction.Amount)}", HealNumberColor);
                 TriggerOverlay(onPlayer: true, triggerName: "HealthPotion", fallbackColor: new Color(0.2f, 1f, 0.3f, 0.7f), tintTarget: false);
-                yield return new WaitForSeconds(DelayBetweenActions);
+                yield return new WaitForSeconds(stepDelay);
             }
             else if (round.PlayerPotionAction.Type == ActionType.ManaPotion)
             {
+                targetPlayerMPFill = SafeRatio(round.PlayerPotionAction.ActorManaAfter, round.PlayerPotionAction.ActorMaxMana);
+                SpawnFloatingNumber(PlayerImage, $"+{Mathf.RoundToInt((float)round.PlayerPotionAction.Amount)} MP", ManaNumberColor);
                 TriggerOverlay(onPlayer: true, triggerName: "ManaPotion", fallbackColor: new Color(0.2f, 0.55f, 1f, 0.7f), tintTarget: false);
-                yield return new WaitForSeconds(DelayBetweenActions);
+                yield return new WaitForSeconds(stepDelay);
             }
 
-            // 2. Player Attack Overlay (on Enemy)
+            // Player Attack Overlay (on Enemy)
             if (round.PlayerAction.Type != ActionType.None)
             {
+                targetPlayerMPFill = SafeRatio(round.PlayerAction.ActorManaAfter, round.PlayerAction.ActorMaxMana);
+                targetEnemyHPFill = SafeRatio(round.PlayerAction.TargetHealthAfter, round.PlayerAction.TargetMaxHealth);
+                SpawnFloatingNumber(EnemyImage, $"-{Mathf.RoundToInt((float)round.PlayerAction.Amount)}", DamageNumberColor);
                 PlayAttackOverlay(round.PlayerAction, targetIsPlayer: false);
                 if (round.PlayerAction.KilledTarget && EnemyImage != null)
                 {
                     EnemyImage.color = new Color(1f, 0.3f, 0.3f, 0.35f);
                 }
 
-                yield return new WaitForSeconds(DelayBetweenActions);
+                if (round.EnemyAction.Type != ActionType.None)
+                {
+                    yield return new WaitForSeconds(stepDelay);
+                }
             }
 
-            // 3. Enemy Attack Overlay (on Player)
+            // Enemy Attack Overlay (on Player)
             if (round.EnemyAction.Type != ActionType.None)
             {
+                hasPendingEnemyAction = false;
+                targetEnemyMPFill = SafeRatio(round.EnemyAction.ActorManaAfter, round.EnemyAction.ActorMaxMana);
+                targetPlayerHPFill = SafeRatio(round.EnemyAction.TargetHealthAfter, round.EnemyAction.TargetMaxHealth);
+                SpawnFloatingNumber(PlayerImage, $"-{Mathf.RoundToInt((float)round.EnemyAction.Amount)}", DamageNumberColor);
                 PlayAttackOverlay(round.EnemyAction, targetIsPlayer: true);
                 if (round.EnemyAction.KilledTarget && PlayerImage != null)
                 {
                     PlayerImage.color = new Color(1f, 0.3f, 0.3f, 0.35f);
                 }
             }
+
+            roundVisualRoutine = null;
         }
 
         private void PlayAttackOverlay(TurnAction action, bool targetIsPlayer)
@@ -297,18 +435,52 @@ namespace AutoBattler
                 case SpellName.Fireball:
                 case SpellName.FireBlast:
                 case SpellName.Meteor:
-                    return new Color(1f, 0.45f, 0.1f, 0.75f); // Flame orange
+                    return new Color(1f, 0.45f, 0.1f, 0.75f); // Flame: orange
                 case SpellName.Frost:
                 case SpellName.IceBlast:
                 case SpellName.Freeze:
-                    return new Color(0.3f, 0.85f, 1f, 0.75f); // Ice cyan
+                    return new Color(0.3f, 0.85f, 1f, 0.75f); // Ice: cyan
                 case SpellName.Zap:
                 case SpellName.Shock:
                 case SpellName.Electrocute:
-                    return new Color(1f, 0.95f, 0.2f, 0.75f); // Lightning yellow
+                    return new Color(1f, 0.95f, 0.2f, 0.75f); // Lightning: yellow
                 default:
-                    return new Color(0.7f, 0.3f, 1f, 0.75f);  // Arcane purple
+                    return new Color(0.7f, 0.3f, 1f, 0.75f);  // Arcane: purple
             }
+        }
+
+        private void SpawnFloatingNumber(Image targetImage, string text, Color color)
+        {
+            if (FloatingNumberPrefab == null || targetImage == null) return;
+
+            FloatingBattleText instance = Instantiate(FloatingNumberPrefab, targetImage.rectTransform);
+            RectTransform rt = instance.GetComponent<RectTransform>();
+            if (rt != null)
+            {
+                rt.anchoredPosition = FloatingNumberOffset;
+            }
+            instance.Initialize(text, color);
+        }
+
+        private float SafeRatio(double current, double max)
+        {
+            if (max <= 0.0) return 0f;
+            return Mathf.Clamp01((float)(current / max));
+        }
+
+        private void SetBarImmediate(Image bar, ref float targetFill, float value)
+        {
+            targetFill = Mathf.Clamp01(value);
+            if (bar != null)
+            {
+                bar.fillAmount = targetFill;
+            }
+        }
+
+        private void LerpBar(Image bar, float targetFill, float step)
+        {
+            if (bar == null) return;
+            bar.fillAmount = Mathf.MoveTowards(bar.fillAmount, targetFill, step);
         }
 
         private void SetOverlayVisible(Image overlay, bool visible)

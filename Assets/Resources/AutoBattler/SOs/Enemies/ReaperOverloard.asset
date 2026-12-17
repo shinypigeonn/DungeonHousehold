@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2cb004ae9b771de7db374cb5b8742157, type: 3}
+  m_Name: ReaperOverloard
+  m_EditorClassIdentifier: Assembly-CSharp::AutoBattler.EnemyData
+  EnemyName: Reaper Overlord
+  Icon: {fileID: 21300000, guid: 82d1a2529b9a77444b06a425e5b937f1, type: 3}
+  MinStage: 48
+  BaseHealth: 360
+  BaseMana: 230
+  BaseAttack: 42
+  BaseMagAttack: 72
+  BaseDefense: 30
+  BaseMagDefense: 42
+  PreferredDamageType: 1
+  SpellTurnInterval: 1
+  XPReward: 2400
+  GoldReward: 650
