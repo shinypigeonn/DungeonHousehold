@@ -218,7 +218,7 @@ namespace AutoBattler
             EquippedGear[(int)equipItem.EquipmentSlot] = equipItem;
         }
 
-        protected double CalculateDefense()
+        protected virtual double CalculateDefense()
         {
             // Ensure no diminishing base defense by starting at 1
             double resultDef = 1.0;
@@ -230,7 +230,7 @@ namespace AutoBattler
             return resultDef * BaseDefense;
         }
 
-        protected double CalculateMagDefense()
+        protected virtual double CalculateMagDefense()
         {
             double resultMagDef = 1.0;
             foreach (Equipment equip in EquippedGear)
@@ -252,6 +252,16 @@ namespace AutoBattler
             return resultDamage * BaseAttack;
         }
 
+        public double GetSpellManaCost(Spell spell)
+        {
+            return spell.ManaCost;
+        }
+
+        public double GetSpellDamageMultiplier(Spell spell)
+        {
+            return spell.DamageMultiplier;
+        }
+
         public double CalculateMagAttack(Spell AttackSpell)
         {
             double resultMagDamage = 1.0;
@@ -260,7 +270,7 @@ namespace AutoBattler
                 resultMagDamage += equip.MagAttackBoost;
             }
 
-            return resultMagDamage * BaseMagAttack * AttackSpell.DamageMultiplier;
+            return resultMagDamage * BaseMagAttack * GetSpellDamageMultiplier(AttackSpell);
         }
 
         protected virtual (double damage, DamageType type, double manaCost, SpellName? spellUsed) DecideAttack(int turnNumber)
@@ -268,12 +278,16 @@ namespace AutoBattler
             if (SpellTurnInterval > 0 && turnNumber % SpellTurnInterval == 0)
             {
                 Spell? spellToCast = GetSpellToCast(turnNumber);
-                if (spellToCast is Spell spell && HasManaForCast(spell.ManaCost))
+                if (spellToCast is Spell spell)
                 {
-                    double magDamage = CalculateMagAttack(spell);
-                    if (magDamage > CalculateAttack())
+                    double scaledManaCost = GetSpellManaCost(spell);
+                    if (HasManaForCast(scaledManaCost))
                     {
-                        return (magDamage, DamageType.MAGICAL, spell.ManaCost, spell.Name);
+                        double magDamage = CalculateMagAttack(spell);
+                        if (magDamage > CalculateAttack())
+                        {
+                            return (magDamage, DamageType.MAGICAL, scaledManaCost, spell.Name);
+                        }
                     }
                 }
             }
@@ -327,18 +341,19 @@ namespace AutoBattler
         {
             AllSpells = new Spell[]
             {
-                new Spell(SpellName.Fireball,     2,  3,  2),
-                new Spell(SpellName.Frost,        4,  4,  3),
-                new Spell(SpellName.Zap,          6,  5,  5),
-                new Spell(SpellName.Shock,        9,  7,  7),
-                new Spell(SpellName.MagicMissile, 11, 8,  8),
-                new Spell(SpellName.FireBlast,    14, 11, 9),
-                new Spell(SpellName.IceBlast,     16, 13, 10),
-                new Spell(SpellName.Electrocute,  19, 16, 11),
-                new Spell(SpellName.Meteor,       22, 19, 13),
-                new Spell(SpellName.Freeze,       25, 22, 14),
-                new Spell(SpellName.Disintigrate, 28, 26, 15),
-                new Spell(SpellName.ShadowBall,   30, 30, 19)
+                //                       Name,       MinLv, Mana, DmgMult (1.25x -> 2.0x)
+                new Spell(SpellName.Fireball,     2,  3,  1.25),
+                new Spell(SpellName.Frost,        4,  4,  1.32),
+                new Spell(SpellName.Zap,          6,  5,  1.39),
+                new Spell(SpellName.Shock,        9,  7,  1.45),
+                new Spell(SpellName.MagicMissile, 11, 8,  1.52),
+                new Spell(SpellName.FireBlast,    14, 11, 1.59),
+                new Spell(SpellName.IceBlast,     16, 13, 1.66),
+                new Spell(SpellName.Electrocute,  19, 16, 1.72),
+                new Spell(SpellName.Meteor,       22, 19, 1.79),
+                new Spell(SpellName.Freeze,       25, 22, 1.86),
+                new Spell(SpellName.Disintigrate, 28, 26, 1.93),
+                new Spell(SpellName.ShadowBall,   30, 30, 2.00)
             };
         }
         

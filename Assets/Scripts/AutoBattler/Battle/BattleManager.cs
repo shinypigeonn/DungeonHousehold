@@ -24,6 +24,7 @@ namespace AutoBattler
         public int TotalPotionsUsed;
         public double FinalPlayerHealth;
         public double FinalPlayerMaxHealth;
+        public int FinalArmorHealthPercent;
     }
 
     /*
@@ -44,9 +45,16 @@ namespace AutoBattler
 
         [Header("Adventure Configuration")]
         [SerializeField, Min(1)]
-        private int StagesPerAdventure = 5;
+        private int StagesPerAdventure = 50;
+        [SerializeField, Min(1)]
+        [Tooltip("How many of the most recently unlocked enemy tiers can randomly appear on a stage.")]
+        private int MaxRecentEnemyTiers = 4;
         [SerializeField]
-        private AnimationCurve DifficultyCurve = AnimationCurve.Linear(1f, 1f, 10f, 3f);
+        [Tooltip("Maps stage progress to scaling. Supports both 0..1 Ease-In presets and 1..50 stage curves.")]
+        private AnimationCurve DifficultyCurve = AnimationCurve.EaseInOut(0f, 0f, 1f, 1f);
+        [SerializeField]
+        [Tooltip("Max scale multiplier at the final stage when DifficultyCurve is a 0..1 normalized preset.")]
+        private double MaxNormalizedCurveMultiplier = 3.5;
         [SerializeField]
         private float SecondsPerTurn = 0.75f;
         [SerializeField, Min(1)]
@@ -57,8 +65,13 @@ namespace AutoBattler
         private bool AutoStartOnPlay = false;
         [SerializeField]
         private bool LogPlaybackToConsole = true;
+        [SerializeField]
+        [Tooltip("When checked, uses CurrentExpeditionSeed from the Inspector for repeatable testing/balancing. When unchecked, rolls a random seed at startup and after each expedition.")]
+        private bool UseCustomSeed = true;
+        [SerializeField]
+        private int CurrentExpeditionSeed = 1;
 
-        [Header("Runtime State (Inspector View)")]
+        [Header("Runtime State")]
         [SerializeField]
         private GamePhase CurrentPhase = GamePhase.Preperation;
         [SerializeField]
@@ -68,22 +81,40 @@ namespace AutoBattler
         private AdventureSummary lastAdventureSummary;
 
         private int HighestStageReached = 0;
+        private int adventureNumber = 0;
         private int playbackIndex = 0;
         private int lastPlayedStage = -1;
         private int playedBattleIndex = 0;
         private bool isPlayingBack = false;
+        private bool isPaused = false;
         private float turnTimer = 0f;
 
+        public PlayerBattler CurrentPlayer => Player;
         public GamePhase Phase => CurrentPhase;
         public bool IsPlayingBack => isPlayingBack;
+        public bool IsPaused => isPaused;
+        public int AdventureNumber => adventureNumber;
+        public int ExpeditionSeed => CurrentExpeditionSeed;
+        public int MaxStages => StagesPerAdventure;
+        public float TurnDuration => SecondsPerTurn;
         public AdventureSummary LastAdventureSummary => lastAdventureSummary;
 
-        // --- Events for UI, Sprite Animations, and Teammates' Phase Managers ---
+        // Events for UI, Sprite Animations, and Teammates' Phase Managers
+        public event Action<double, double, double, double> OnAdventurePlaybackStarted;
         public event Action<int> OnStageStarted;
         public event Action<string, Sprite> OnEnemyVisualChanged;
         public event Action<Battle.BattleRound> OnRoundPlayed;
         public event Action<Battle.BattleResult> OnBattleFinished;
         public event Action<AdventureSummary> OnAdventureEnded;
+        public event Action<bool> OnPauseChanged;
+
+        void Awake()
+        {
+            if (!UseCustomSeed)
+            {
+                RollRandomSeed();
+            }
+        }
 
         void Start()
         {
@@ -95,7 +126,7 @@ namespace AutoBattler
 
         void Update()
         {
-            if (!isPlayingBack) return;
+            if (!isPlayingBack || isPaused) return;
 
             turnTimer += Time.deltaTime;
             if (turnTimer >= SecondsPerTurn)
@@ -105,7 +136,24 @@ namespace AutoBattler
             }
         }
 
-        // --- Adventure Flow (Pre-Compute + Playback) ---
+        public void TogglePause()
+        {
+            SetPaused(!isPaused);
+        }
+
+        public void SetPaused(bool paused)
+        {
+            if (isPaused == paused) return;
+            isPaused = paused;
+            OnPauseChanged?.Invoke(isPaused);
+
+            if (LogPlaybackToConsole)
+            {
+                Debug.Log(isPaused ? "[BattleManager] Playback paused." : "[BattleManager] Playback resumed.");
+            }
+        }
+
+        // Adventure Flow (Pre-Compute + Playback)
 
         [ContextMenu("Test Start Adventure")]
         public void StartAdventure()
@@ -121,11 +169,20 @@ namespace AutoBattler
                 Player.RestAtBase();
             }
 
+            adventureNumber++;
+            SetPaused(false);
             CurrentPhase = GamePhase.Adventuring;
             AdventureHistory.Clear();
             battleResults.Clear();
 
-            // 1. Pre-compute the entire adventure immediately
+            // Capture starting vitals before simulation mutates Player so UI bars start accurately
+            double startHP = Player.CurrentHealth;
+            double startMaxHP = Player.CurrentMaxHealth;
+            double startMP = Player.CurrentMana;
+            double startMaxMP = Player.CurrentMaxMana;
+            int startArmor = Player.CurrentArmorIntegrity;
+
+            // Pre-compute the entire adventure immediately
             lastAdventureSummary = RunAdventureSimulation(recordHistory: true);
 
             if (lastAdventureSummary.HighestStageReached > HighestStageReached)
@@ -135,16 +192,19 @@ namespace AutoBattler
 
             if (LogPlaybackToConsole)
             {
-                Debug.Log($"[BattleManager] Adventure pre-computed: {battleResults.Count} battle(s), " +
-                          $"{AdventureHistory.Count} total round(s). Cleared all: {lastAdventureSummary.ClearedAllStages}");
+                Debug.Log($"[BattleManager] Adventure #{adventureNumber} (Seed: {CurrentExpeditionSeed}) pre-computed: {battleResults.Count} battle(s), " +
+                          $"{AdventureHistory.Count} total round(s). Cleared all: {lastAdventureSummary.ClearedAllStages}, " +
+                          $"Armor: {startArmor}% -> {lastAdventureSummary.FinalArmorHealthPercent}%");
             }
 
-            // 2. Start playing back the recorded history from round 0
+            // Start playing back the recorded history from round 0
             playbackIndex = 0;
             lastPlayedStage = -1;
             playedBattleIndex = 0;
             turnTimer = SecondsPerTurn; // Play first round immediately on next frame
             isPlayingBack = AdventureHistory.Count > 0;
+
+            OnAdventurePlaybackStarted?.Invoke(startHP, startMaxHP, startMP, startMaxMP);
 
             if (!isPlayingBack)
             {
@@ -159,7 +219,7 @@ namespace AutoBattler
         [ContextMenu("Test Fast Forward")]
         public void FastForwardToFinalBattle()
         {
-            if (!isPlayingBack || AdventureHistory.Count == 0) return;
+            if (!isPlayingBack || isPaused || AdventureHistory.Count == 0) return;
 
             int finalStage = AdventureHistory[AdventureHistory.Count - 1].StageNumber;
 
@@ -232,8 +292,8 @@ namespace AutoBattler
                 highestReachedThisRun = stage;
                 totalBattles++;
 
-                EnemyData data = PickEnemyDataForStage(stage);
-                double multiplier = EvaluateDifficultyMultiplier(stage);
+                EnemyData data = PickEnemyDataForStage(stage, CurrentExpeditionSeed);
+                double multiplier = EvaluateDifficultyMultiplier(stage, data);
                 CurrentEnemy.InitializeForStage(data, stage, multiplier);
 
                 Battle battle = new Battle(Player, CurrentEnemy, stage);
@@ -261,6 +321,15 @@ namespace AutoBattler
                 }
             }
 
+            // Calculate armor degradation deterministically (seeded per expedition + stages cleared)
+            float progress = Mathf.Clamp01((float)stagesCleared / StagesPerAdventure);
+            float baseIntegrity = Mathf.Lerp(70.0f, 5.0f, progress);
+            System.Random armorRng = new System.Random(CurrentExpeditionSeed * 48271 + stagesCleared * 97);
+            float jitter = (float)(armorRng.NextDouble() * 14.0 - 7.0);
+            int rolledArmor = Mathf.RoundToInt(Mathf.Clamp(baseIntegrity + jitter, 5.0f, 70.0f));
+            int finalArmorPercent = Math.Min(Player.CurrentArmorIntegrity, rolledArmor);
+            Player.SetArmorIntegrity(finalArmorPercent);
+
             return new AdventureSummary
             {
                 ClearedAllStages = stagesCleared >= StagesPerAdventure,
@@ -271,7 +340,8 @@ namespace AutoBattler
                 TotalGoldEarned = totalGold,
                 TotalPotionsUsed = totalPotions,
                 FinalPlayerHealth = Player.CurrentHealth,
-                FinalPlayerMaxHealth = Player.CurrentMaxHealth
+                FinalPlayerMaxHealth = Player.CurrentMaxHealth,
+                FinalArmorHealthPercent = finalArmorPercent
             };
         }
 
@@ -317,7 +387,6 @@ namespace AutoBattler
 
                 if (LogPlaybackToConsole)
                 {
-                    // TODO: Animate round actions
                     string outcome = round.PlayerWon ? $"Player defeated {round.EnemyName}!" : $"Player was defeated by {round.EnemyName}!";
                     Debug.Log($"--- Stage {round.StageNumber} Complete: {outcome} ---");
                 }
@@ -332,7 +401,9 @@ namespace AutoBattler
         private void FinishPlayback()
         {
             isPlayingBack = false;
+            SetPaused(false);
             CurrentPhase = GamePhase.ReturningToPrep;
+            AdvanceExpeditionSeed(); // Roll a fresh enemy mix for the next expedition
 
             if (LogPlaybackToConsole)
             {
@@ -341,6 +412,23 @@ namespace AutoBattler
             }
 
             OnAdventureEnded?.Invoke(lastAdventureSummary);
+        }
+
+        private void AdvanceExpeditionSeed()
+        {
+            if (UseCustomSeed)
+            {
+                CurrentExpeditionSeed++;
+            }
+            else
+            {
+                RollRandomSeed();
+            }
+        }
+
+        private void RollRandomSeed()
+        {
+            CurrentExpeditionSeed = Guid.NewGuid().GetHashCode();
         }
 
         private void EnsureEnemyInstance()
@@ -353,33 +441,84 @@ namespace AutoBattler
             }
         }
 
-        private EnemyData PickEnemyDataForStage(int stage)
+        private EnemyData PickEnemyDataForStage(int stage, int seed)
         {
-            if (EnemySos == null || EnemySos.Length == 0) return null;
+            if (EnemySos == null || EnemySos.Length == 0)
+            {
+                EnemySos = Resources.LoadAll<EnemyData>("AutoBattler/SOs/Enemies");
+                if (EnemySos == null || EnemySos.Length == 0) return null;
+            }
 
             List<EnemyData> eligible = new List<EnemyData>();
+            List<EnemyData> debutEnemies = new List<EnemyData>();
+
             foreach (EnemyData data in EnemySos)
             {
-                if (data != null && data.MinStage <= stage)
+                if (data == null || data.MinStage > stage) continue;
+
+                eligible.Add(data);
+                if (data.MinStage == stage)
                 {
-                    eligible.Add(data);
+                    debutEnemies.Add(data);
                 }
             }
 
             if (eligible.Count == 0) return EnemySos[0];
 
-            // Deterministic pick based on stage number
-            return eligible[(stage - 1) % eligible.Count];
+            // Seeded RNG per expedition + stage so SimulateAdventure() and StartAdventure() stay deterministic
+            System.Random rng = new System.Random(seed * 31337 + stage * 7919);
+
+            // Showcase newly unlocked enemies on their exact MinStage (guarantees Blue Slime on Stage 1!)
+            if (debutEnemies.Count > 0)
+            {
+                return debutEnemies[rng.Next(debutEnemies.Count)];
+            }
+
+            // Sort by MinStage ascending and pick randomly from the most recent unlocked tiers
+            eligible.Sort((a, b) => a.MinStage.CompareTo(b.MinStage));
+            int windowStart = Math.Max(0, eligible.Count - MaxRecentEnemyTiers);
+            int pickedIndex = rng.Next(windowStart, eligible.Count);
+            return eligible[pickedIndex];
         }
 
-        private double EvaluateDifficultyMultiplier(int stage)
+        private double EvaluateDifficultyMultiplier(int stage, EnemyData data)
+        {
+            // When an enemy appears at its own MinStage, use its exact SO stats (1.0x)
+            if (data != null && stage <= data.MinStage)
+            {
+                return 1.0;
+            }
+
+            double stageCurve = EvaluateRawCurve(stage);
+            if (data == null)
+            {
+                return stageCurve;
+            }
+
+            // Scale earlier enemies smoothly up from their MinStage to the current stage
+            double minStageCurve = Math.Max(0.1, EvaluateRawCurve(data.MinStage));
+            return Math.Max(1.0, stageCurve / minStageCurve);
+        }
+
+        private double EvaluateRawCurve(int stage)
         {
             if (DifficultyCurve != null && DifficultyCurve.length > 0)
             {
+                float maxKeyTime = DifficultyCurve.keys[DifficultyCurve.length - 1].time;
+
+                // Handle Unity's built-in 0..1 Ease-In / Ease-In-Out presets cleanly across Stages 1..StagesPerAdventure
+                if (maxKeyTime <= 1.01f)
+                {
+                    float denom = Math.Max(1, StagesPerAdventure - 1);
+                    float normalizedStage = Mathf.Clamp01((stage - 1) / denom);
+                    float curveValue = Mathf.Clamp01(DifficultyCurve.Evaluate(normalizedStage));
+                    return 1.0 + curveValue * (MaxNormalizedCurveMultiplier - 1.0);
+                }
+
                 return Math.Max(0.1, DifficultyCurve.Evaluate(stage));
             }
 
-            // Fallback curve if no AnimationCurve
+            // Fallback curve if no AnimationCurve keys exist
             return Math.Pow(stage, 1.2);
         }
 

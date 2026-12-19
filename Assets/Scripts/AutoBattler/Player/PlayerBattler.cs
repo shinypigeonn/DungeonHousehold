@@ -27,6 +27,7 @@ namespace AutoBattler
             public int ManaPotions;
             public bool IsAlive;
             public Equipment[] EquippedGearCopy;
+            public int ArmorIntegrity;
         }
 
         [Header("Progression")]
@@ -38,6 +39,32 @@ namespace AutoBattler
         public double CurrentXP => XP;
         public double XPToNextLevel => Math.Round(15.0 * Math.Pow(Level, 1.5));
         public int CurrentGold => Gold;
+
+        [Header("Equipment / Armor")]
+        [SerializeField, Range(0, 100)]
+        private int ArmorIntegrity = 100;
+
+        public int CurrentArmorIntegrity => ArmorIntegrity;
+
+        public void SetArmorIntegrity(int percent)
+        {
+            ArmorIntegrity = Mathf.Clamp(percent, 0, 100);
+        }
+
+        public void RepairArmor(int percent = 100)
+        {
+            ArmorIntegrity = Mathf.Clamp(percent, 0, 100);
+        }
+
+        protected override double CalculateDefense()
+        {
+            return base.CalculateDefense() * (ArmorIntegrity / 100.0);
+        }
+
+        protected override double CalculateMagDefense()
+        {
+            return base.CalculateMagDefense() * (ArmorIntegrity / 100.0);
+        }
 
         [Header("Consumables")]
         [SerializeField]
@@ -53,6 +80,9 @@ namespace AutoBattler
         [SerializeField, Range(0f, 1f)]
         private double AutoUseManaPotionThreshold = 0.25;
 
+        [SerializeField]
+        Sprite PlayerIcon;
+        public Sprite Icon => PlayerIcon;
         public int CurrentHealthPotions => HealthPotions;
         public int CurrentManaPotions => ManaPotions;
 
@@ -181,7 +211,8 @@ namespace AutoBattler
                 HealthPotions = HealthPotions,
                 ManaPotions = ManaPotions,
                 IsAlive = IsAlive,
-                EquippedGearCopy = gearCopy
+                EquippedGearCopy = gearCopy,
+                ArmorIntegrity = ArmorIntegrity
             };
         }
 
@@ -201,6 +232,7 @@ namespace AutoBattler
             HealthPotions = snapshot.HealthPotions;
             ManaPotions = snapshot.ManaPotions;
             IsAlive = snapshot.IsAlive;
+            ArmorIntegrity = snapshot.ArmorIntegrity;
 
             if (snapshot.EquippedGearCopy != null && snapshot.EquippedGearCopy.Length == EquippedGear.Length)
             {
