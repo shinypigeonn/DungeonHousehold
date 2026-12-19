@@ -24,6 +24,7 @@ namespace AutoBattler
         public int TotalPotionsUsed;
         public double FinalPlayerHealth;
         public double FinalPlayerMaxHealth;
+        public int FinalArmorHealthPercent;
     }
 
     /*
@@ -55,8 +56,6 @@ namespace AutoBattler
         [Tooltip("Max scale multiplier at the final stage when DifficultyCurve is a 0..1 normalized preset.")]
         private double MaxNormalizedCurveMultiplier = 3.5;
         [SerializeField]
-        private int CurrentExpeditionSeed = 1;
-        [SerializeField]
         private float SecondsPerTurn = 0.75f;
         [SerializeField, Min(1)]
         private int FastForwardRemainingRounds = 2;
@@ -66,6 +65,11 @@ namespace AutoBattler
         private bool AutoStartOnPlay = false;
         [SerializeField]
         private bool LogPlaybackToConsole = true;
+        [SerializeField]
+        [Tooltip("When checked, uses CurrentExpeditionSeed from the Inspector for repeatable testing/balancing. When unchecked, rolls a random seed at startup and after each expedition.")]
+        private bool UseCustomSeed = true;
+        [SerializeField]
+        private int CurrentExpeditionSeed = 1;
 
         [Header("Runtime State")]
         [SerializeField]
@@ -90,6 +94,7 @@ namespace AutoBattler
         public bool IsPlayingBack => isPlayingBack;
         public bool IsPaused => isPaused;
         public int AdventureNumber => adventureNumber;
+        public int ExpeditionSeed => CurrentExpeditionSeed;
         public int MaxStages => StagesPerAdventure;
         public float TurnDuration => SecondsPerTurn;
         public AdventureSummary LastAdventureSummary => lastAdventureSummary;
@@ -102,6 +107,14 @@ namespace AutoBattler
         public event Action<Battle.BattleResult> OnBattleFinished;
         public event Action<AdventureSummary> OnAdventureEnded;
         public event Action<bool> OnPauseChanged;
+
+        void Awake()
+        {
+            if (!UseCustomSeed)
+            {
+                RollRandomSeed();
+            }
+        }
 
         void Start()
         {
@@ -167,6 +180,7 @@ namespace AutoBattler
             double startMaxHP = Player.CurrentMaxHealth;
             double startMP = Player.CurrentMana;
             double startMaxMP = Player.CurrentMaxMana;
+            int startArmor = Player.CurrentArmorIntegrity;
 
             // Pre-compute the entire adventure immediately
             lastAdventureSummary = RunAdventureSimulation(recordHistory: true);
@@ -178,8 +192,9 @@ namespace AutoBattler
 
             if (LogPlaybackToConsole)
             {
-                Debug.Log($"[BattleManager] Adventure #{adventureNumber} pre-computed: {battleResults.Count} battle(s), " +
-                          $"{AdventureHistory.Count} total round(s). Cleared all: {lastAdventureSummary.ClearedAllStages}");
+                Debug.Log($"[BattleManager] Adventure #{adventureNumber} (Seed: {CurrentExpeditionSeed}) pre-computed: {battleResults.Count} battle(s), " +
+                          $"{AdventureHistory.Count} total round(s). Cleared all: {lastAdventureSummary.ClearedAllStages}, " +
+                          $"Armor: {startArmor}% -> {lastAdventureSummary.FinalArmorHealthPercent}%");
             }
 
             // Start playing back the recorded history from round 0
@@ -204,7 +219,7 @@ namespace AutoBattler
         [ContextMenu("Test Fast Forward")]
         public void FastForwardToFinalBattle()
         {
-            if (!isPlayingBack || AdventureHistory.Count == 0) return;
+            if (!isPlayingBack || isPaused || AdventureHistory.Count == 0) return;
 
             int finalStage = AdventureHistory[AdventureHistory.Count - 1].StageNumber;
 
@@ -306,6 +321,15 @@ namespace AutoBattler
                 }
             }
 
+            // Calculate armor degradation deterministically (seeded per expedition + stages cleared)
+            float progress = Mathf.Clamp01((float)stagesCleared / StagesPerAdventure);
+            float baseIntegrity = Mathf.Lerp(70.0f, 5.0f, progress);
+            System.Random armorRng = new System.Random(CurrentExpeditionSeed * 48271 + stagesCleared * 97);
+            float jitter = (float)(armorRng.NextDouble() * 14.0 - 7.0);
+            int rolledArmor = Mathf.RoundToInt(Mathf.Clamp(baseIntegrity + jitter, 5.0f, 70.0f));
+            int finalArmorPercent = Math.Min(Player.CurrentArmorIntegrity, rolledArmor);
+            Player.SetArmorIntegrity(finalArmorPercent);
+
             return new AdventureSummary
             {
                 ClearedAllStages = stagesCleared >= StagesPerAdventure,
@@ -316,7 +340,8 @@ namespace AutoBattler
                 TotalGoldEarned = totalGold,
                 TotalPotionsUsed = totalPotions,
                 FinalPlayerHealth = Player.CurrentHealth,
-                FinalPlayerMaxHealth = Player.CurrentMaxHealth
+                FinalPlayerMaxHealth = Player.CurrentMaxHealth,
+                FinalArmorHealthPercent = finalArmorPercent
             };
         }
 
@@ -378,7 +403,7 @@ namespace AutoBattler
             isPlayingBack = false;
             SetPaused(false);
             CurrentPhase = GamePhase.ReturningToPrep;
-            CurrentExpeditionSeed++; // Roll a fresh random enemy mix for the next expedition
+            AdvanceExpeditionSeed(); // Roll a fresh enemy mix for the next expedition
 
             if (LogPlaybackToConsole)
             {
@@ -387,6 +412,23 @@ namespace AutoBattler
             }
 
             OnAdventureEnded?.Invoke(lastAdventureSummary);
+        }
+
+        private void AdvanceExpeditionSeed()
+        {
+            if (UseCustomSeed)
+            {
+                CurrentExpeditionSeed++;
+            }
+            else
+            {
+                RollRandomSeed();
+            }
+        }
+
+        private void RollRandomSeed()
+        {
+            CurrentExpeditionSeed = Guid.NewGuid().GetHashCode();
         }
 
         private void EnsureEnemyInstance()

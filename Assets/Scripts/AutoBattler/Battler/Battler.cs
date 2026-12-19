@@ -218,7 +218,7 @@ namespace AutoBattler
             EquippedGear[(int)equipItem.EquipmentSlot] = equipItem;
         }
 
-        protected double CalculateDefense()
+        protected virtual double CalculateDefense()
         {
             // Ensure no diminishing base defense by starting at 1
             double resultDef = 1.0;
@@ -230,7 +230,7 @@ namespace AutoBattler
             return resultDef * BaseDefense;
         }
 
-        protected double CalculateMagDefense()
+        protected virtual double CalculateMagDefense()
         {
             double resultMagDef = 1.0;
             foreach (Equipment equip in EquippedGear)

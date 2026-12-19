@@ -59,6 +59,10 @@ namespace AutoBattler
         private TMP_Text EnemyNameText;
         [SerializeField]
         private TMP_Text PauseButtonLabel;
+        [SerializeField]
+        private Button PauseButton;
+        [SerializeField]
+        private Button SkipButton;
 
         [Header("Floating Battle Numbers")]
         [SerializeField]
@@ -90,6 +94,7 @@ namespace AutoBattler
         private float targetEnemyMPFill = 1f;
         private Battle.BattleRound activeRound;
         private bool hasPendingEnemyAction = false;
+        private bool skipUsedThisAdventure = false;
 
         private const string PlayerImageTag = "PlayerImage";
         private const string PlayerAnimTag = "PlayerImageAnimation";
@@ -131,6 +136,14 @@ namespace AutoBattler
             BattleManager.OnRoundPlayed += HandleRoundPlayed;
             BattleManager.OnAdventureEnded += HandleAdventureEnded;
             BattleManager.OnPauseChanged += HandlePauseChanged;
+            if (PauseButton != null)
+            {
+                PauseButton.onClick.AddListener(OnPauseButtonClicked);
+            }
+            if (SkipButton != null)
+            {
+                SkipButton.onClick.AddListener(OnSkipButtonClicked);
+            }
         }
 
         void OnDisable()
@@ -143,12 +156,21 @@ namespace AutoBattler
             BattleManager.OnRoundPlayed -= HandleRoundPlayed;
             BattleManager.OnAdventureEnded -= HandleAdventureEnded;
             BattleManager.OnPauseChanged -= HandlePauseChanged;
+            if (PauseButton != null)
+            {
+                PauseButton.onClick.RemoveListener(OnPauseButtonClicked);
+            }
+            if (SkipButton != null)
+            {
+                SkipButton.onClick.RemoveListener(OnSkipButtonClicked);
+            }
         }
 
         void Start()
         {
             RefreshPlayerSprite();
             HandlePauseChanged(BattleManager != null && BattleManager.IsPaused);
+            UpdateSkipButtonInteractable();
         }
 
         void Update()
@@ -160,7 +182,7 @@ namespace AutoBattler
             LerpBar(EnemyManaBar, targetEnemyMPFill, step);
         }
 
-        // --- HUD Button Hooks ---
+        // HUD Button Hooks
         public void OnPauseButtonClicked()
         {
             if (BattleManager != null) BattleManager.TogglePause();
@@ -168,7 +190,14 @@ namespace AutoBattler
 
         public void OnSkipButtonClicked()
         {
-            if (BattleManager != null) BattleManager.FastForwardToFinalBattle();
+            if (BattleManager == null || BattleManager.IsPaused || !BattleManager.IsPlayingBack || skipUsedThisAdventure)
+            {
+                return;
+            }
+
+            skipUsedThisAdventure = true;
+            UpdateSkipButtonInteractable();
+            BattleManager.FastForwardToFinalBattle();
         }
 
         public void RefreshPlayerSprite()
@@ -183,10 +212,13 @@ namespace AutoBattler
             }
         }
 
-        // --- Event Handlers ---
+        // Event Handlers
 
         private void HandleAdventurePlaybackStarted(double startHP, double startMaxHP, double startMP, double startMaxMP)
         {
+            skipUsedThisAdventure = false;
+            UpdateSkipButtonInteractable();
+
             SetBarImmediate(PlayerHealthBar, ref targetPlayerHPFill, SafeRatio(startHP, startMaxHP));
             SetBarImmediate(PlayerManaBar, ref targetPlayerMPFill, SafeRatio(startMP, startMaxMP));
             UpdateStatText(PlayerHealthText, startHP, startMaxHP);
@@ -245,6 +277,8 @@ namespace AutoBattler
             {
                 PauseButtonLabel.text = paused ? "Resume" : "Pause";
             }
+
+            UpdateSkipButtonInteractable();
         }
 
         private void HandleRoundPlayed(Battle.BattleRound round)
@@ -276,9 +310,23 @@ namespace AutoBattler
 
         private void HandleAdventureEnded(AdventureSummary summary)
         {
+            UpdateSkipButtonInteractable();
+
             // Let the final round's PlayRoundSequence & PlayOverlayRoutine finish naturally
             // so the winning or defeating hit animation and floating number stay visible.
             // TODO: hand off to next phase of game
+        }
+
+        private void UpdateSkipButtonInteractable()
+        {
+            if (SkipButton == null) return;
+
+            bool canSkip = BattleManager != null
+                && BattleManager.IsPlayingBack
+                && !BattleManager.IsPaused
+                && !skipUsedThisAdventure;
+
+            SkipButton.interactable = canSkip;
         }
 
         // Round Visual Playback
