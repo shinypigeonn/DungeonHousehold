@@ -10,7 +10,8 @@ using DungeonHousehold.Loop.Services;
 namespace DungeonHousehold.Mocks
 {
     /// <summary>
-    /// TEMPORARY sandbox stand-in
+    /// TEMPORARY sandbox stand-in for the systems (stats, home/smart objects, shop, dungeons).
+    /// Delete it once the real components implement the same interfaces (see INTEGRATION.md).
     /// </summary>
     public class MockGameDataProvider : MonoBehaviour,
         IAdventurerDataProvider,
@@ -77,6 +78,12 @@ namespace DungeonHousehold.Mocks
             new ShopItemInfo { itemId = "workbench", displayName = "Repair Workbench", goldCost = 30, category = ShopItemCategory.HomeObject, estimatedNeedFulfillment = 0.40f, homeNeedTarget = HomeNeedType.Maintenance }
         };
 
+        [Header("Shop Participation (switch off what a real system now provides)")]
+        [Tooltip("Turn OFF when a real gear shop (e.g. AutoBattlerGearShop) is connected.")]
+        [SerializeField] private bool sellGear = true;
+        [Tooltip("Turn OFF when the smart-object system provides real home upgrades.")]
+        [SerializeField] private bool sellHomeObjects = true;
+
         // Runtime-only state
         private readonly HashSet<string> ownedItemIds = new HashSet<string>();
         private readonly List<ShopItemInfo> availableCache = new List<ShopItemInfo>();
@@ -91,15 +98,22 @@ namespace DungeonHousehold.Mocks
 
         private void OnValidate() => cacheDirty = true;
 
+        private bool IsSold(ShopItemCategory category)
+        {
+            if (category == ShopItemCategory.GearEquipment) return sellGear;
+            if (category == ShopItemCategory.HomeObject) return sellHomeObjects;
+            return true;
+        }
+
         private void NotifyChanged() => OnStateChanged?.Invoke();
 
-        // IAdventurerDataProvider
+        // ------------------------------------------------------------ IAdventurerDataProvider
         public AdventurerSnapshot GetAdventurerSnapshot() => adventurer;
 
-        //  IHomeStateProvider
+        // ------------------------------------------------------------ IHomeStateProvider
         public HomeQualitySnapshot GetHomeSnapshot() => homeQuality;
 
-        // IHomeSimulation
+        // ------------------------------------------------------------ IHomeSimulation
         public void SleepUntilMorning(float recoveryMultiplier)
         {
             float mult = Mathf.Clamp01(recoveryMultiplier);
@@ -113,7 +127,7 @@ namespace DungeonHousehold.Mocks
             NotifyChanged();
         }
 
-        // IAdventurerStateWriter
+        // ------------------------------------------------------------ IAdventurerStateWriter
         public void ApplyExpeditionResult(in ExpeditionResult result)
         {
             adventurer.healthNormalized = Mathf.Clamp01(adventurer.healthNormalized - result.healthLost);
@@ -122,13 +136,13 @@ namespace DungeonHousehold.Mocks
             NotifyChanged();
         }
 
-        // IDungeonDataProvider / IDungeonProgression
+        // ------------------------------------------------------------ IDungeonDataProvider / IDungeonProgression
         public IReadOnlyList<DungeonTierInfo> GetAvailableDungeons() => dungeonTiers;
         public DungeonTierInfo GetTier(int tierIndex) => dungeonTiers.Find(d => d.tierIndex == tierIndex);
 
         public void UnlockTier(int tierIndex) => SetTierAccessibility(tierIndex, 1f);
 
-        // IShopDataProvider / IShopPurchaseService
+        // ------------------------------------------------------------ IShopDataProvider / IShopPurchaseService
         public IReadOnlyList<ShopItemInfo> GetAvailablePurchases()
         {
             if (cacheDirty)
@@ -136,7 +150,7 @@ namespace DungeonHousehold.Mocks
                 availableCache.Clear();
                 for (int i = 0; i < shopCatalogue.Count; i++)
                 {
-                    if (!ownedItemIds.Contains(shopCatalogue[i].itemId))
+                    if (!ownedItemIds.Contains(shopCatalogue[i].itemId) && IsSold(shopCatalogue[i].category))
                         availableCache.Add(shopCatalogue[i]);
                 }
                 cacheDirty = false;
@@ -152,6 +166,7 @@ namespace DungeonHousehold.Mocks
             if (index < 0) return false;
 
             ShopItemInfo item = shopCatalogue[index];
+            if (!IsSold(item.category)) return false;
             if (resourceManager == null || !resourceManager.TrySpendGold(item.goldCost)) return false;
 
             ownedItemIds.Add(item.itemId);
@@ -182,7 +197,7 @@ namespace DungeonHousehold.Mocks
             return true;
         }
 
-        // Sandbox setters (debug UI only)
+        // ------------------------------------------------------------ Sandbox setters (debug UI only)
         public void SetHealth(float health) { adventurer.healthNormalized = Mathf.Clamp01(health); NotifyChanged(); }
         public void SetEnergy(float energy) { adventurer.energyNormalized = Mathf.Clamp01(energy); NotifyChanged(); }
         public void SetDurability(float durability) { adventurer.gearDurabilityNormalized = Mathf.Clamp01(durability); NotifyChanged(); }
@@ -203,7 +218,7 @@ namespace DungeonHousehold.Mocks
             NotifyChanged();
         }
 
-        // IResettable
+        // ------------------------------------------------------------ IResettable
         public void ResetState()
         {
             adventurer.healthNormalized = 1f;

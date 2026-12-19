@@ -12,13 +12,15 @@ using UnityEngine.InputSystem;
 namespace DungeonHousehold.UI
 {
     /// <summary>
-    /// Sandbox lab for the debug scene (mock-only controls on the left, reusable advisor audit on the right).
-    /// The advisor re-evaluates itself automatically when state changes, so nothing here calls RunAdvisorPlanning().
+    /// Debug lab. Works with the mock OR the real adapters: everything it shows comes from the coordinator.
+    /// Mock-only sliders/scenarios appear only while the mock is the active adventurer provider.
+    /// The advisor re-evaluates itself automatically when state changes.
     /// </summary>
     public class AdvisorDebugUI : MonoBehaviour
     {
-        [Header("System References")]
+        [Header("System References (auto-found if empty)")]
         [SerializeField] private GameLoopCoordinator loopCoordinator;
+        [Tooltip("Optional. Only needed for the mock sandbox controls.")]
         [SerializeField] private MockGameDataProvider mockData;
         [SerializeField] private ResourceManager resourceManager;
         [SerializeField] private AdvisorAutopilot autopilot;
@@ -37,9 +39,12 @@ namespace DungeonHousehold.UI
         private string latestCombatSummary = "No combat run yet.";
         private string statusMessage = "";
 
+        /// <summary>True while the mock (not a real adapter) provides the adventurer, so its sliders are meaningful.</summary>
+        private bool MockIsActive => mockData != null && ReferenceEquals(loopCoordinator.ActiveAdventurerProvider, mockData);
+
         private void Awake()
         {
-            var existing = FindObjectsByType<AdvisorDebugUI>();
+            var existing = FindObjectsByType<AdvisorDebugUI>(FindObjectsSortMode.None);
             for (int i = 0; i < existing.Length; i++)
             {
                 if (existing[i] != this) Destroy(existing[i]);
@@ -47,6 +52,7 @@ namespace DungeonHousehold.UI
 
             if (loopCoordinator == null) loopCoordinator = FindAnyObjectByType<GameLoopCoordinator>();
             if (mockData == null) mockData = FindAnyObjectByType<MockGameDataProvider>();
+            if (resourceManager == null && loopCoordinator != null) resourceManager = loopCoordinator.Resources;
             if (resourceManager == null) resourceManager = FindAnyObjectByType<ResourceManager>();
             if (autopilot == null) autopilot = FindAnyObjectByType<AdvisorAutopilot>();
         }
@@ -63,7 +69,7 @@ namespace DungeonHousehold.UI
 
         private void HandleExpeditionCompleted(ExpeditionResult result)
         {
-            latestCombatSummary = $"Last Run: {(result.survived ? "<color=green>SURVIVED</color>" : "<color=red>FAILED</color>")} | Rooms: {result.roomsCleared}/3 | Gold: +{result.goldEarned}g | Dmg: -{result.healthLost * 100:F0}% HP | Gear: -{result.durabilityLost * 100:F0}%";
+            latestCombatSummary = $"Last Run: {(result.survived ? "<color=green>CLEARED</color>" : "<color=red>FAILED</color>")} | Rooms: {result.roomsCleared}/3 | Gold: +{result.goldEarned}g | XP: +{result.xpEarned:F0} | Dmg: -{result.healthLost * 100:F0}% HP | Gear: -{result.durabilityLost * 100:F0}%";
         }
 
         private void Update()
@@ -81,9 +87,9 @@ namespace DungeonHousehold.UI
 
         private void OnGUI()
         {
-            if (loopCoordinator == null || mockData == null || resourceManager == null)
+            if (loopCoordinator == null || resourceManager == null)
             {
-                GUI.Label(new Rect(16, 16, 700, 30), "AdvisorDebugUI: assign the Loop Coordinator, Mock Data and Resource Manager references.");
+                GUI.Label(new Rect(16, 16, 700, 30), "AdvisorDebugUI: assign the Loop Coordinator and Resource Manager references.");
                 return;
             }
 
@@ -105,7 +111,7 @@ namespace DungeonHousehold.UI
 
             float leftColWidth = Mathf.Clamp(Screen.width * 0.35f, 440f, 660f);
             GUILayout.BeginVertical(styles.box, GUILayout.Width(leftColWidth), GUILayout.ExpandHeight(true));
-            DrawSandboxHeader();
+            DrawHeader();
             DrawTabSelector();
 
             switch (currentTab)
@@ -127,15 +133,18 @@ namespace DungeonHousehold.UI
             GUILayout.EndArea();
         }
 
-        private void DrawSandboxHeader()
+        // ------------------------------------------------------------------ header & tabs
+
+        private void DrawHeader()
         {
-            var snap = mockData.GetAdventurerSnapshot();
-            var home = mockData.GetHomeSnapshot();
+            AdventurerSnapshot snap = loopCoordinator.CurrentAdventurer;
+            HomeQualitySnapshot home = loopCoordinator.CurrentHome;
+            string source = MockIsActive ? "<color=orange>MOCK</color>" : "<color=lime>REAL SYSTEMS</color>";
 
             GUILayout.Label("DUNGEON HOUSEHOLD - LAB", styles.header);
-            GUILayout.Label($"Phase: <b>{loopCoordinator.CurrentPhase}</b> | Day: <b>{resourceManager.CurrentDayOrTimeTick}</b> | Gold: <b>{resourceManager.CurrentGold}g</b>", styles.subHeader);
+            GUILayout.Label($"Hero data: {source} | Phase: <b>{loopCoordinator.CurrentPhase}</b> | Day: <b>{resourceManager.CurrentDayOrTimeTick}</b> | Gold: <b>{resourceManager.CurrentGold}g</b>", styles.subHeader);
             GUILayout.Label($"Upkeep: <b>{resourceManager.DailyUpkeep}g/day</b> | Safety reserve: <b>{resourceManager.SafetyReserve}g</b> | Unpaid streak: <b>{resourceManager.UnpaidStreak}</b>", styles.metric);
-            GUILayout.Label($"Adventurer Power: <b>{snap.TotalPower:F0}</b> | Bed Rest Efficiency: <b>{home.restQualityNormalized * 100:F0}%</b> | Workbench: <b>{home.maintenanceQualityNormalized * 100:F0}%</b>", styles.metric);
+            GUILayout.Label($"Hero Power: <b>{snap.TotalPower:F1}</b> | Home rest quality: <b>{home.restQualityNormalized * 100:F0}%</b> | maintenance: <b>{home.maintenanceQualityNormalized * 100:F0}%</b>", styles.metric);
 
             if (!string.IsNullOrEmpty(statusMessage))
                 GUILayout.Label($"<i>{statusMessage}</i>", styles.metric);
@@ -158,6 +167,7 @@ namespace DungeonHousehold.UI
             GUILayout.Space(8);
         }
 
+        // ------------------------------------------------------------------ tabs
 
         private void DrawSlider(string label, float value, float min, float max, System.Action<float> setter)
         {
@@ -170,16 +180,27 @@ namespace DungeonHousehold.UI
 
         private void DrawAdventurerTab()
         {
-            var snap = mockData.GetAdventurerSnapshot();
-            GUILayout.Label("--- Vitality & Durability (Continuous 0-1) ---", styles.subHeader);
-            DrawSlider($"Health: {snap.healthNormalized * 100:F0}%", snap.healthNormalized, 0f, 1f, mockData.SetHealth);
-            DrawSlider($"Energy: {snap.energyNormalized * 100:F0}%", snap.energyNormalized, 0f, 1f, mockData.SetEnergy);
-            DrawSlider($"Gear: {snap.gearDurabilityNormalized * 100:F0}%", snap.gearDurabilityNormalized, 0f, 1f, mockData.SetDurability);
+            AdventurerSnapshot snap = loopCoordinator.CurrentAdventurer;
 
-            GUILayout.Space(6);
-            GUILayout.Label("--- Combat Attributes (mock stats) ---", styles.subHeader);
-            DrawSlider($"Attack: {snap.attackPower:F0}", snap.attackPower, 5f, 60f, mockData.SetAttackPower);
-            DrawSlider($"Defense: {snap.defensePower:F0}", snap.defensePower, 0f, 40f, mockData.SetDefensePower);
+            if (MockIsActive)
+            {
+                GUILayout.Label("--- Vitality & Durability (mock, continuous 0-1) ---", styles.subHeader);
+                DrawSlider($"Health: {snap.healthNormalized * 100:F0}%", snap.healthNormalized, 0f, 1f, mockData.SetHealth);
+                DrawSlider($"Energy: {snap.energyNormalized * 100:F0}%", snap.energyNormalized, 0f, 1f, mockData.SetEnergy);
+                DrawSlider($"Gear: {snap.gearDurabilityNormalized * 100:F0}%", snap.gearDurabilityNormalized, 0f, 1f, mockData.SetDurability);
+
+                GUILayout.Space(6);
+                GUILayout.Label("--- Combat Attributes (mock stats) ---", styles.subHeader);
+                DrawSlider($"Attack: {snap.attackPower:F0}", snap.attackPower, 5f, 60f, mockData.SetAttackPower);
+                DrawSlider($"Defense: {snap.defensePower:F0}", snap.defensePower, 0f, 40f, mockData.SetDefensePower);
+            }
+            else
+            {
+                GUILayout.Label("--- Hero (read from the real systems) ---", styles.subHeader);
+                GUILayout.Label($"Health: <b>{snap.healthNormalized * 100:F0}%</b>   Energy: <b>{snap.energyNormalized * 100:F0}%</b>   Gear: <b>{snap.gearDurabilityNormalized * 100:F0}%</b>", styles.metric);
+                GUILayout.Label($"Attack: <b>{snap.attackPower:F1}</b>   Defense: <b>{snap.defensePower:F1}</b>", styles.metric);
+                GUILayout.Label("<i> sliders are mock-only.</i>", styles.metric);
+            }
 
             GUILayout.Space(8);
             GUILayout.Label("--- Economy Adjusters ---", styles.subHeader);
@@ -192,16 +213,15 @@ namespace DungeonHousehold.UI
 
         private void DrawShopTab()
         {
-            var home = mockData.GetHomeSnapshot();
-            GUILayout.Label($"--- Market (Bed: {home.restQualityNormalized * 100:F0}% | Workbench: {home.maintenanceQualityNormalized * 100:F0}%) ---", styles.subHeader);
+            GUILayout.Label("--- Market (everything the advisor can see) ---", styles.subHeader);
 
-            var purchases = mockData.GetAvailablePurchases();
+            var purchases = loopCoordinator.ShopItems;
             string recommendedItemId = loopCoordinator.LatestAdvisorReport?.bestAction?.targetItemId;
 
-            if (purchases.Count == 0)
-                GUILayout.Label("Everything has been bought!", styles.metric);
+            if (purchases == null || purchases.Count == 0)
+                GUILayout.Label("Nothing left to buy!", styles.metric);
 
-            for (int i = 0; i < purchases.Count; i++)
+            for (int i = 0; purchases != null && i < purchases.Count; i++)
             {
                 ShopItemInfo item = purchases[i];
                 bool isAdvisorPick = !string.IsNullOrEmpty(recommendedItemId) && item.itemId == recommendedItemId;
@@ -211,12 +231,13 @@ namespace DungeonHousehold.UI
                     GUI.color = new Color(0.2f, 1f, 0.4f, 0.25f);
                     GUILayout.BeginVertical(styles.box);
                     GUI.color = Color.white;
-                    GUILayout.Label("RECOMMENDED BY ADVISOR", styles.rankWon);
+                    GUILayout.Label("★ RECOMMENDED BY ADVISOR ★", styles.rankWon);
                 }
 
+                string gain = item.category == ShopItemCategory.GearEquipment ? $" +{item.estimatedStatBonus:F1} power" : "";
                 GUILayout.BeginHorizontal();
-                GUILayout.Label(isAdvisorPick ? $"<b>{item.displayName}</b> ({item.goldCost}g)" : $"{item.displayName} ({item.goldCost}g)",
-                    isAdvisorPick ? styles.rankWon : styles.metric, GUILayout.Width(230));
+                GUILayout.Label(isAdvisorPick ? $"<b>{item.displayName}</b> ({item.goldCost}g){gain}" : $"{item.displayName} ({item.goldCost}g){gain}",
+                    isAdvisorPick ? styles.rankWon : styles.metric, GUILayout.Width(260));
 
                 GUI.enabled = loopCoordinator.CanAct && resourceManager.CanAfford(item.goldCost);
                 Color oldBtnColor = GUI.backgroundColor;
@@ -244,7 +265,7 @@ namespace DungeonHousehold.UI
             if (!resourceManager.HasPrepSupplies)
             {
                 GUI.enabled = loopCoordinator.CanAct && resourceManager.CanAfford(resourceManager.SupplyCost);
-                if (GUILayout.Button($"Buy Trail Rations ({resourceManager.SupplyCost}g) [+25% Power, less energy drain]", styles.button))
+                if (GUILayout.Button($"Buy Trail Rations ({resourceManager.SupplyCost}g) [potions lent for the next run, less energy drain]", styles.button))
                 {
                     loopCoordinator.TryBuySupplies(out string why);
                     statusMessage = why ?? "Bought trail rations.";
@@ -278,15 +299,18 @@ namespace DungeonHousehold.UI
             }
 
             GUILayout.Space(8);
-            GUILayout.Label("--- Dungeon Progression Unlocks (cheats) ---", styles.subHeader);
-            var t2 = mockData.GetTier(2);
-            var t3 = mockData.GetTier(3);
-
-            bool unlockT2 = GUILayout.Toggle(t2.accessibilityNormalized > 0.5f, " Unlock Tier 2 (Goblin Caves)");
-            if (unlockT2 != (t2.accessibilityNormalized > 0.5f)) mockData.SetTierAccessibility(2, unlockT2 ? 1f : 0f);
-
-            bool unlockT3 = GUILayout.Toggle(t3.accessibilityNormalized > 0.5f, " Unlock Tier 3 (Crypt of Lich)");
-            if (unlockT3 != (t3.accessibilityNormalized > 0.5f)) mockData.SetTierAccessibility(3, unlockT3 ? 1f : 0f);
+            GUILayout.Label("--- Dungeon Tiers ---", styles.subHeader);
+            var tiers = loopCoordinator.Tiers;
+            for (int i = 0; tiers != null && i < tiers.Count; i++)
+            {
+                DungeonTierInfo tier = tiers[i];
+                bool unlocked = tier.accessibilityNormalized > 0.5f;
+                GUILayout.BeginHorizontal();
+                GUILayout.Label($"{tier.tierName}: {(unlocked ? "<color=green>unlocked</color>" : "<color=red>locked</color>")}  (~{tier.expectedGoldReward}g)", styles.metric);
+                if (!unlocked && GUILayout.Button("Cheat: unlock", styles.button, GUILayout.Width(110 * styles.Scale)))
+                    loopCoordinator.DebugUnlockTier(tier.tierIndex);
+                GUILayout.EndHorizontal();
+            }
 
             GUILayout.Space(10);
             GUILayout.Label("--- Manual Loop Actions ---", styles.subHeader);
@@ -301,11 +325,16 @@ namespace DungeonHousehold.UI
             GUILayout.Space(4);
             GUILayout.Label("Embark on Dungeon:", styles.metric);
             GUILayout.BeginHorizontal();
-            if (GUILayout.Button("Run Tier 1", styles.button)) Embark(1);
-            GUI.enabled = loopCoordinator.CanAct && t2.accessibilityNormalized > 0.5f;
-            if (GUILayout.Button("Run Tier 2", styles.button)) Embark(2);
-            GUI.enabled = loopCoordinator.CanAct && t3.accessibilityNormalized > 0.5f;
-            if (GUILayout.Button("Run Tier 3", styles.button)) Embark(3);
+            for (int i = 0; tiers != null && i < tiers.Count; i++)
+            {
+                DungeonTierInfo tier = tiers[i];
+                GUI.enabled = loopCoordinator.CanAct && tier.accessibilityNormalized > 0.5f;
+                if (GUILayout.Button($"Run Tier {tier.tierIndex}", styles.button))
+                {
+                    loopCoordinator.TryEmbark(tier.tierIndex, out string why);
+                    statusMessage = why ?? $"Embarked on tier {tier.tierIndex}.";
+                }
+            }
             GUI.enabled = true;
             GUILayout.EndHorizontal();
 
@@ -314,60 +343,58 @@ namespace DungeonHousehold.UI
             GUILayout.Label(latestCombatSummary, styles.metric);
         }
 
-        private void Embark(int tier)
-        {
-            loopCoordinator.TryEmbark(tier, out string why);
-            statusMessage = why ?? $"Embarked on tier {tier}.";
-        }
-
         private void DrawScenariosTab()
         {
             GUILayout.Label("--- Quick Scenarios ---", styles.subHeader);
 
-            if (GUILayout.Button("Scenario 1: Critical Injury (Health 5%)", styles.button))
+            if (MockIsActive)
             {
-                mockData.SetHealth(0.05f);
-                mockData.SetEnergy(0.8f);
+                if (GUILayout.Button("Scenario 1: Critical Injury (Health 5%)", styles.button))
+                {
+                    mockData.SetHealth(0.05f);
+                    mockData.SetEnergy(0.8f);
+                }
+
+                if (GUILayout.Button("Scenario 2: Gear Degraded to 10% (Rest should repair it)", styles.button))
+                {
+                    mockData.SetHealth(0.9f);
+                    mockData.SetEnergy(0.9f);
+                    mockData.SetDurability(0.10f);
+                }
+
+                if (GUILayout.Button("Scenario 3: Ready for Tier 1 Run", styles.button))
+                {
+                    mockData.SetHealth(1f);
+                    mockData.SetEnergy(1f);
+                    mockData.SetDurability(1f);
+                    mockData.SetAttackPower(10f);
+                    mockData.SetDefensePower(5f);
+                }
+
+                if (GUILayout.Button("Scenario 4: Ready for Tier 3 Boss", styles.button))
+                {
+                    mockData.SetHealth(1f);
+                    mockData.SetEnergy(1f);
+                    mockData.SetDurability(1f);
+                    loopCoordinator.DebugUnlockTier(3);
+                    mockData.SetAttackPower(35f);
+                    mockData.SetDefensePower(25f);
+                }
+
+                if (GUILayout.Button("Scenario 5: Broke & Broken (rest twice -> defeat)", styles.button))
+                {
+                    mockData.SetHealth(0.02f);
+                    mockData.SetDurability(0.0f);
+                    resourceManager.TrySpendGold(resourceManager.CurrentGold);
+                }
+            }
+            else
+            {
+                GUILayout.Label("<i>Hero scenarios need the mock adventurer. With the real systems, play the loop or use the Autopilot.</i>", styles.metric);
             }
 
-            if (GUILayout.Button("Scenario 2: Gear Degraded to 10% (Rest should repair it)", styles.button))
+            if (GUILayout.Button("Scenario: Broke but healthy (advisor should push you to earn gold)", styles.button))
             {
-                mockData.SetHealth(0.9f);
-                mockData.SetEnergy(0.9f);
-                mockData.SetDurability(0.10f);
-            }
-
-            if (GUILayout.Button("Scenario 3: Ready for Tier 1 Run", styles.button))
-            {
-                mockData.SetHealth(1f);
-                mockData.SetEnergy(1f);
-                mockData.SetDurability(1f);
-                mockData.SetAttackPower(10f);
-                mockData.SetDefensePower(5f);
-            }
-
-            if (GUILayout.Button("Scenario 4: Ready for Tier 3 Boss", styles.button))
-            {
-                mockData.SetHealth(1f);
-                mockData.SetEnergy(1f);
-                mockData.SetDurability(1f);
-                mockData.SetTierAccessibility(3, 1f);
-                mockData.SetAttackPower(35f);
-                mockData.SetDefensePower(25f);
-            }
-
-            if (GUILayout.Button("Scenario 5: Broke & Broken (rest twice -> defeat)", styles.button))
-            {
-                mockData.SetHealth(0.02f);
-                mockData.SetDurability(0.0f);
-                resourceManager.TrySpendGold(resourceManager.CurrentGold);
-            }
-
-            if (GUILayout.Button("Scenario 6: Broke but healthy (advisor should push you to earn gold)", styles.button))
-            {
-                mockData.SetHealth(1f);
-                mockData.SetEnergy(1f);
-                mockData.SetDurability(1f);
                 resourceManager.TrySpendGold(resourceManager.CurrentGold);
                 resourceManager.AddGold(8);
             }

@@ -1,5 +1,7 @@
 using System;
 using System.Collections;
+using System.Collections.Generic;
+using System.Text;
 using UnityEngine;
 using DungeonHousehold.Advisor.Data;
 using DungeonHousehold.Advisor.Framework;
@@ -12,7 +14,7 @@ namespace DungeonHousehold.Loop
 {
     /// <summary>
     /// Drives the prep -> planning -> dungeon -> payout -> repeat loop.
-    /// It only talks to interfaces
+    /// It only talks to interfaces, so swapping the mocks for the real systems needs no code change here.
     ///
     /// Phases:  ExpeditionPlanning --(Rest)--> HomePrep --> ExpeditionPlanning
     ///          ExpeditionPlanning --(Embark)--> DungeonRun --> ExpeditionPayout --> ExpeditionPlanning | GameOver
@@ -28,6 +30,9 @@ namespace DungeonHousehold.Loop
         [SerializeField] private GameObject combatServiceSource;
         [Tooltip("GameObject holding the stats / home / shop / dungeon components. Defaults to this object.")]
         [SerializeField] private GameObject dataProviderSource;
+        [Tooltip("Extra GameObjects searched IN ORDER for every interface. The FIRST component implementing an interface wins, " +
+                 "so put real adapters before mocks. All shops, state notifiers and resettables are merged from every source.")]
+        [SerializeField] private GameObject[] providerSources;
 
         [Header("Presentation Timing (0 = resolve instantly)")]
         [SerializeField, Min(0f)] private float dungeonRunSeconds = 0f;
@@ -51,6 +56,16 @@ namespace DungeonHousehold.Loop
         public AdvisorRecommendationReport LatestAdvisorReport { get; private set; }
         public ExpeditionResult LatestExpeditionResult { get; private set; }
         public bool HasExpeditionResult { get; private set; }
+
+        // Read access for UIs, so they never need to know which provider (mock or real) is active
+        public ResourceManager Resources => resourceManager;
+        public AdventurerSnapshot CurrentAdventurer => interfacesReady ? adventurerData.GetAdventurerSnapshot() : default;
+        public HomeQualitySnapshot CurrentHome => interfacesReady ? homeState.GetHomeSnapshot() : default;
+        public IReadOnlyList<DungeonTierInfo> Tiers => interfacesReady ? dungeonData.GetAvailableDungeons() : null;
+        public IReadOnlyList<ShopItemInfo> ShopItems => interfacesReady ? shopData.GetAvailablePurchases() : null;
+        public object ActiveAdventurerProvider => adventurerData;
+        /// <summary>Which component provides each interface (set at Awake). Handy for diagnosing wiring mistakes.</summary>
+        public string ResolvedProviders { get; private set; } = "(not resolved yet)";
 
         /// <summary>Resolve expeditions in a single frame regardless of the presentation timings (used by the autopilot).</summary>
         public bool ForceInstantMode { get; set; }
@@ -77,6 +92,8 @@ namespace DungeonHousehold.Loop
         private bool interfacesReady;
         private bool advisorDirty;
 
+        // ------------------------------------------------------------------ setup
+
         private void Awake()
         {
             if (combatServiceSource == null) combatServiceSource = gameObject;
@@ -88,22 +105,40 @@ namespace DungeonHousehold.Loop
             if (advisorBrain == null) { Debug.LogError("[GameLoopCoordinator] Missing AdvisorBrain!", this); allFound = false; }
             if (resourceManager == null) { Debug.LogError("[GameLoopCoordinator] Missing ResourceManager!", this); allFound = false; }
 
-            combatService = Require<IDungeonCombatService>(combatServiceSource, ref allFound);
-            adventurerData = Require<IAdventurerDataProvider>(dataProviderSource, ref allFound);
-            homeState = Require<IHomeStateProvider>(dataProviderSource, ref allFound);
-            dungeonData = Require<IDungeonDataProvider>(dataProviderSource, ref allFound);
-            shopData = Require<IShopDataProvider>(dataProviderSource, ref allFound);
-            homeSimulation = Require<IHomeSimulation>(dataProviderSource, ref allFound);
-            stateWriter = Require<IAdventurerStateWriter>(dataProviderSource, ref allFound);
-            progression = Require<IDungeonProgression>(dataProviderSource, ref allFound);
-            purchaseService = Require<IShopPurchaseService>(dataProviderSource, ref allFound);
+            List<GameObject> sources = BuildSourceList();
+            var resolved = new StringBuilder("[GameLoopCoordinator] Resolved providers:\n");
 
-            // Optional: the combat system (or the data source) may expose accurate win odds.
-            if (!combatServiceSource.TryGetComponent(out oddsEstimator))
-                dataProviderSource.TryGetComponent(out oddsEstimator);
+            combatService = Require<IDungeonCombatService>(sources, resolved, ref allFound);
+            adventurerData = Require<IAdventurerDataProvider>(sources, resolved, ref allFound);
+            homeState = Require<IHomeStateProvider>(sources, resolved, ref allFound);
+            dungeonData = Require<IDungeonDataProvider>(sources, resolved, ref allFound);
+            homeSimulation = Require<IHomeSimulation>(sources, resolved, ref allFound);
+            stateWriter = Require<IAdventurerStateWriter>(sources, resolved, ref allFound);
+            progression = Require<IDungeonProgression>(sources, resolved, ref allFound);
 
-            notifiers = dataProviderSource.GetComponents<IStateChangeNotifier>();
-            resettables = dataProviderSource.GetComponents<IResettable>();
+            // Shops are MERGED: a gear shop and a home-object shop can live side by side.
+            IShopDataProvider[] shops = CollectAll<IShopDataProvider>(sources);
+            IShopPurchaseService[] buyers = CollectAll<IShopPurchaseService>(sources);
+            if (shops.Length == 0 || buyers.Length == 0)
+            {
+                Debug.LogError($"[GameLoopCoordinator] No shop found (IShopDataProvider: {shops.Length}, IShopPurchaseService: {buyers.Length}). Searched: {SourceNames(sources)}", this);
+                allFound = false;
+            }
+            var compositeShop = new CompositeShop(shops, buyers);
+            shopData = compositeShop;
+            purchaseService = compositeShop;
+            resolved.AppendLine($"  IShopDataProvider/IShopPurchaseService -> merged from {shops.Length} shop(s)");
+
+            // Optional: the combat system may expose accurate win odds.
+            oddsEstimator = FindFirst<IDungeonCombatService, ICombatOddsEstimator>(sources, combatService, out string oddsOwner);
+            resolved.AppendLine(oddsEstimator != null
+                ? $"  ICombatOddsEstimator -> {oddsOwner}"
+                : "  ICombatOddsEstimator -> (none: generic heuristic odds will be used)");
+
+            notifiers = CollectAll<IStateChangeNotifier>(sources);
+            resettables = CollectAll<IResettable>(sources);
+
+            ResolvedProviders = resolved.ToString();
 
             if (!allFound)
             {
@@ -112,16 +147,89 @@ namespace DungeonHousehold.Loop
             }
 
             interfacesReady = true;
-            Debug.Log("<color=green>[GameLoopCoordinator] All interfaces cleanly connected!</color>");
+            Debug.Log("<color=green>[GameLoopCoordinator] All interfaces cleanly connected!</color>\n" + resolved);
         }
 
-        private static T Require<T>(GameObject source, ref bool allFound) where T : class
+        private List<GameObject> BuildSourceList()
         {
-            if (source.TryGetComponent(out T found)) return found;
+            var list = new List<GameObject>();
+            void AddUnique(GameObject go)
+            {
+                if (go != null && !list.Contains(go)) list.Add(go);
+            }
 
-            Debug.LogError($"[GameLoopCoordinator] '{source.name}' has no component implementing {typeof(T).Name}!", source);
+            if (providerSources != null)
+            {
+                for (int i = 0; i < providerSources.Length; i++) AddUnique(providerSources[i]);
+            }
+            AddUnique(dataProviderSource);
+            AddUnique(combatServiceSource);
+            AddUnique(gameObject);
+            return list;
+        }
+
+        private static string SourceNames(List<GameObject> sources)
+        {
+            var names = new StringBuilder();
+            for (int i = 0; i < sources.Count; i++)
+            {
+                if (i > 0) names.Append(", ");
+                names.Append('\'').Append(sources[i].name).Append('\'');
+            }
+            return names.ToString();
+        }
+
+        /// <summary>First component (in source order) implementing T. Logs where it came from.</summary>
+        private T Require<T>(List<GameObject> sources, StringBuilder log, ref bool allFound) where T : class
+        {
+            for (int i = 0; i < sources.Count; i++)
+            {
+                if (sources[i].TryGetComponent(out T found))
+                {
+                    log.AppendLine($"  {typeof(T).Name} -> {found.GetType().Name} on '{sources[i].name}'");
+                    return found;
+                }
+            }
+
+            Debug.LogError($"[GameLoopCoordinator] No component implementing {typeof(T).Name} found on: {SourceNames(sources)}", this);
             allFound = false;
             return null;
+        }
+
+        /// <summary>Finds an optional TOther, preferring the same object that provided 'preferredHost'.</summary>
+        private static TOther FindFirst<THost, TOther>(List<GameObject> sources, THost preferredHost, out string owner)
+            where THost : class where TOther : class
+        {
+            owner = null;
+            if (preferredHost is TOther same)
+            {
+                owner = preferredHost.GetType().Name;
+                return same;
+            }
+
+            for (int i = 0; i < sources.Count; i++)
+            {
+                if (sources[i].TryGetComponent(out TOther found))
+                {
+                    owner = $"{found.GetType().Name} on '{sources[i].name}'";
+                    return found;
+                }
+            }
+            return null;
+        }
+
+        private static T[] CollectAll<T>(List<GameObject> sources) where T : class
+        {
+            var all = new List<T>();
+            for (int i = 0; i < sources.Count; i++)
+            {
+                T[] found = sources[i].GetComponents<T>();
+                for (int j = 0; j < found.Length; j++)
+                {
+                    if (!all.Contains(found[j])) all.Add(found[j]);
+                }
+            }
+            return all.ToArray();
         }
 
         private void OnEnable()
@@ -164,6 +272,8 @@ namespace DungeonHousehold.Loop
 
         public void MarkAdvisorDirty() => advisorDirty = true;
 
+        // ------------------------------------------------------------------ phases & advisor
+
         public void TransitionToPhase(GamePhase newPhase)
         {
             currentPhase = newPhase;
@@ -197,6 +307,8 @@ namespace DungeonHousehold.Loop
             if (logAdvisorReasoning) Debug.Log(AdvisorReportFormatter.Format(LatestAdvisorReport));
             OnAdvisorUpdated?.Invoke(LatestAdvisorReport);
         }
+
+        // ------------------------------------------------------------------ commands (all validated)
 
         /// <summary>Executes whatever the advisor currently recommends (what the player's "Follow advice" button calls).</summary>
         public bool ExecuteRecommendedAction(out string message)
@@ -340,6 +452,8 @@ namespace DungeonHousehold.Loop
             return failReason == null;
         }
 
+        // ------------------------------------------------------------------ expedition pipeline
+
         private IEnumerator ExpeditionRoutine(DungeonTierInfo tier)
         {
             ExpeditionRequest request = BeginExpedition(tier);
@@ -416,6 +530,16 @@ namespace DungeonHousehold.Loop
             }
             return false;
         }
+
+        /// <summary>Debug/cheat: unlock a dungeon tier through whichever system owns progression.</summary>
+        public void DebugUnlockTier(int tierIndex)
+        {
+            if (!interfacesReady) return;
+            progression.UnlockTier(tierIndex);
+            MarkAdvisorDirty();
+        }
+
+        // ------------------------------------------------------------------ reset
 
         /// <summary>Restores every system to its starting state and re-opens planning.</summary>
         [ContextMenu("Reset Run")]

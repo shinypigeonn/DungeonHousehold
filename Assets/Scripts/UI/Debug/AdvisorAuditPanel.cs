@@ -5,7 +5,7 @@ namespace DungeonHousehold.UI
 {
     /// <summary>
     /// Reusable "why did the advisor pick that?" panel. It only needs an AdvisorRecommendationReport,
-    /// so the UI teammate can drop it into the real game UI unchanged. Call Draw() from OnGUI.
+    /// so the UI can drop it into the real game UI unchanged. Call Draw() from OnGUI.
     /// </summary>
     public sealed class AdvisorAuditPanel
     {

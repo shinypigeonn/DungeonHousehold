@@ -131,8 +131,6 @@ GameObject:
   - component: {fileID: 624043247}
   - component: {fileID: 624043244}
   - component: {fileID: 624043243}
-  - component: {fileID: 624043249}
-  - component: {fileID: 624043250}
   - component: {fileID: 624043251}
   m_Layer: 0
   m_Name: Mock_Data
@@ -171,7 +169,9 @@ MonoBehaviour:
   advisorBrain: {fileID: 624043247}
   resourceManager: {fileID: 624043244}
   combatServiceSource: {fileID: 0}
-  dataProviderSource: {fileID: 0}
+  dataProviderSource: {fileID: 729261872}
+  providerSources:
+  - {fileID: 729261872}
   dungeonRunSeconds: 0
   payoutSeconds: 0
   logAdvisorReasoning: 0
@@ -190,9 +190,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 44c32ffd0bb966c49861d552b66a7ad5, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DungeonHousehold.Loop.Services.ResourceManager
-  startingGold: 60
-  supplyCost: 15
-  dailyUpkeep: 5
+  startingGold: 30
+  supplyCost: 6
+  dailyUpkeep: 1
   reserveDays: 3
   unpaidRecoveryMultiplier: 0.25
   finalTier: 3
@@ -217,116 +217,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::DungeonHousehold.Advisor.Framework.AdvisorBrain
   catalogue: {fileID: 11400000, guid: 419e6e12ee0544c4ab8330fa4761a261, type: 2}
   extraActions: []
---- !u!114 &624043249
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 624043240}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 1f90ce3b5ddaccc43aa0f7c3d721f2fe, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::DungeonHousehold.Mocks.MockGameDataProvider
-  resourceManager: {fileID: 624043244}
-  adventurer:
-    healthNormalized: 1
-    energyNormalized: 1
-    gearDurabilityNormalized: 1
-    attackPower: 10
-    defensePower: 5
-  homeQuality:
-    restQualityNormalized: 0.35
-    maintenanceQualityNormalized: 0.2
-  dungeonTiers:
-  - tierIndex: 1
-    tierName: Rat Cellar (Tier 1)
-    recommendedCombatPower: 15
-    expectedGoldReward: 40
-    threatLevel: 0.2
-    accessibilityNormalized: 1
-  - tierIndex: 2
-    tierName: Goblin Caves (Tier 2)
-    recommendedCombatPower: 28
-    expectedGoldReward: 85
-    threatLevel: 0.5
-    accessibilityNormalized: 0
-  - tierIndex: 3
-    tierName: Crypt of Lich (Tier 3)
-    recommendedCombatPower: 52
-    expectedGoldReward: 220
-    threatLevel: 0.85
-    accessibilityNormalized: 0
-  shopCatalogue:
-  - itemId: sword_iron
-    displayName: Iron Shortsword
-    goldCost: 35
-    category: 1
-    estimatedStatBonus: 10
-    estimatedNeedFulfillment: 0
-    homeNeedTarget: 0
-  - itemId: shield_wood
-    displayName: Oak Tower Shield
-    goldCost: 25
-    category: 1
-    estimatedStatBonus: 8
-    estimatedNeedFulfillment: 0
-    homeNeedTarget: 0
-  - itemId: armor_chain
-    displayName: Reinforced Chainmail
-    goldCost: 55
-    category: 1
-    estimatedStatBonus: 12
-    estimatedNeedFulfillment: 0
-    homeNeedTarget: 0
-  - itemId: sword_steel
-    displayName: Steel Broadsword
-    goldCost: 70
-    category: 1
-    estimatedStatBonus: 16
-    estimatedNeedFulfillment: 0
-    homeNeedTarget: 0
-  - itemId: armor_plate
-    displayName: Knight's Full Plate
-    goldCost: 110
-    category: 1
-    estimatedStatBonus: 22
-    estimatedNeedFulfillment: 0
-    homeNeedTarget: 0
-  - itemId: sword_runic
-    displayName: Runic Greatsword
-    goldCost: 125
-    category: 1
-    estimatedStatBonus: 26
-    estimatedNeedFulfillment: 0
-    homeNeedTarget: 0
-  - itemId: bed_comfort
-    displayName: Goose-Feather Bed
-    goldCost: 45
-    category: 0
-    estimatedStatBonus: 0
-    estimatedNeedFulfillment: 0.45
-    homeNeedTarget: 1
-  - itemId: workbench
-    displayName: Repair Workbench
-    goldCost: 30
-    category: 0
-    estimatedStatBonus: 0
-    estimatedNeedFulfillment: 0.4
-    homeNeedTarget: 2
---- !u!114 &624043250
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 624043240}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 42c1c4f3a32ddfc43a83c11f5d515925, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::DungeonHousehold.Mocks.MockDungeonCombatService
 --- !u!114 &624043251
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -482,6 +372,478 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &729261872
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 729261878}
+  - component: {fileID: 729261877}
+  - component: {fileID: 729261876}
+  - component: {fileID: 729261875}
+  - component: {fileID: 729261874}
+  - component: {fileID: 729261873}
+  - component: {fileID: 729261879}
+  m_Layer: 0
+  m_Name: Adapters
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &729261873
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 729261872}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d20660f2597217442a63d6d6b3bce1b6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DungeonHousehold.Loop.Services.DungeonTierProvider
+  tiers:
+  - tierIndex: 1
+    tierName: Rat Cellar (Tier 1)
+    recommendedCombatPower: 8
+    expectedGoldReward: 18
+    threatLevel: 0.2
+    accessibilityNormalized: 1
+  - tierIndex: 2
+    tierName: Goblin Caves (Tier 2)
+    recommendedCombatPower: 16
+    expectedGoldReward: 27
+    threatLevel: 0.5
+    accessibilityNormalized: 0
+  - tierIndex: 3
+    tierName: Crypt of Lich (Tier 3)
+    recommendedCombatPower: 28
+    expectedGoldReward: 39
+    threatLevel: 0.85
+    accessibilityNormalized: 0
+--- !u!114 &729261874
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 729261872}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 24d943aa5f51c12438458777973d5f62, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DungeonHousehold.Integration.SmartObjectHomeAdapter
+  heroSim: {fileID: 0}
+  brain: {fileID: 0}
+  controller: {fileID: 0}
+  adventurer: {fileID: 0}
+  coordinator: {fileID: 0}
+  restNeed: {fileID: 11400000, guid: 486ce4531711aa849aeff801d7c3f5ca, type: 2}
+  maintenanceNeed: {fileID: 0}
+  referenceGainPerMinute: 1
+  fallbackRestQuality: 0.35
+  fallbackMaintenanceQuality: 0.2
+  sleepMinutes: 480
+  stepMinutes: 5
+  sleepDecayFactor: 0.25
+--- !u!114 &729261875
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 729261872}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c4f33d10dc93e5949a5a47896916ec64, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DungeonHousehold.Integration.AutoBattlerGearShop
+  player: {fileID: 0}
+  adventurer: {fileID: 0}
+  resourceManager: {fileID: 0}
+  entries:
+  - itemId: sword_iron
+    displayName: Iron Shortsword
+    goldCost: 25
+    slot: 3
+    attackBoost: 1
+    magAttackBoost: 0
+    defenseBoost: 0
+    magDefenseBoost: 0
+  - itemId: shield_wood
+    displayName: Oak Tower Shield
+    goldCost: 20
+    slot: 2
+    attackBoost: 0
+    magAttackBoost: 0
+    defenseBoost: 1
+    magDefenseBoost: 0
+  - itemId: armor_chain
+    displayName: Reinforced Chainmail
+    goldCost: 40
+    slot: 1
+    attackBoost: 0
+    magAttackBoost: 0
+    defenseBoost: 1.5
+    magDefenseBoost: 0
+  - itemId: sword_steel
+    displayName: Steel Broadsword
+    goldCost: 60
+    slot: 3
+    attackBoost: 2.5
+    magAttackBoost: 0
+    defenseBoost: 0
+    magDefenseBoost: 0
+  - itemId: armor_plate
+    displayName: Knight's Full Plate
+    goldCost: 90
+    slot: 1
+    attackBoost: 0
+    magAttackBoost: 0
+    defenseBoost: 3
+    magDefenseBoost: 0
+  - itemId: sword_runic
+    displayName: Runic Greatsword
+    goldCost: 110
+    slot: 3
+    attackBoost: 4
+    magAttackBoost: 0
+    defenseBoost: 0
+    magDefenseBoost: 0
+--- !u!114 &729261876
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 729261872}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d4eec1d15be24f043b073defc62143ab, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DungeonHousehold.Integration.AutoBattlerAdventurerAdapter
+  player: {fileID: 0}
+  heroSim: {fileID: 0}
+  energyNeed: {fileID: 0}
+  fallbackEnergy: 1
+  gearDurability: 1
+  energyNotifyStep: 0.02
+--- !u!114 &729261877
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 729261872}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 11fc98eaa4b540f49b4415d45aa9956f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DungeonHousehold.Integration.AutoBattlerCombatService
+  player: {fileID: 0}
+  enemies:
+  - {fileID: 11400000, guid: f17767dc6518fc63082856dbb8c9bfff, type: 2}
+  - {fileID: 11400000, guid: 4da8b297617686aab9d8b1bc82138b27, type: 2}
+  - {fileID: 11400000, guid: 5918462539da0f0bba1c492d8ac01171, type: 2}
+  - {fileID: 11400000, guid: e708e44dff87192d48bf03d120b0f7f8, type: 2}
+  stagesPerTier: 3
+  difficultyCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 1
+      value: 1
+      inSlope: 0
+      outSlope: 0.22222222
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 10
+      value: 3
+      inSlope: 0.22222222
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  rationHealthPotions: 3
+  rationManaPotions: 1
+--- !u!4 &729261878
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 729261872}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &729261879
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 729261872}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bcd0ebd306a83f940901ae4b89ee29a6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DungeonHousehold.Integration.IntegrationDoctor
+  coordinator: {fileID: 624043243}
+  runOnStart: 1
+--- !u!1 &1018518470
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1018518475}
+  - component: {fileID: 1018518474}
+  - component: {fileID: 1018518473}
+  - component: {fileID: 1018518472}
+  - component: {fileID: 1018518471}
+  - component: {fileID: 1018518476}
+  m_Layer: 0
+  m_Name: Hero
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1018518471
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1018518470}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: df3bc8c9ce5e78e43b97d88ee8f70731, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::HeroSim
+  needTypes:
+  - {fileID: 11400000, guid: 35227d3fe5e714141b70fc86f8157c33, type: 2}
+  - {fileID: 11400000, guid: 486ce4531711aa849aeff801d7c3f5ca, type: 2}
+  - {fileID: 11400000, guid: b8981f95a2bd2344dbb09bc62cfd9a60, type: 2}
+  needs: []
+--- !u!114 &1018518472
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1018518470}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d9e06b98d4412f34f9d813aae3d64d50, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SimController
+  emergency: 15
+  idleMinutes: 10
+  arriveRadius: 0.5
+  commitMinutes: 10
+--- !u!114 &1018518473
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1018518470}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1846a64b6ddc39841a0ffa7f0563db9f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SimBrain
+  minAcceptableScore: 5
+  distanceFalloff: 0.1
+--- !u!212 &1018518474
+SpriteRenderer:
+  serializedVersion: 3
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1018518470}
+  m_Enabled: 1
+  m_CastShadows: 0
+  m_ReceiveShadows: 0
+  m_DynamicOccludee: 1
+  m_StaticShadowCaster: 0
+  m_MotionVectors: 1
+  m_LightProbeUsage: 1
+  m_ReflectionProbeUsage: 1
+  m_RayTracingMode: 0
+  m_RayTraceProcedural: 0
+  m_RayTracingAccelStructBuildFlagsOverride: 0
+  m_RayTracingAccelStructBuildFlags: 1
+  m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
+  m_RenderingLayerMask: 1
+  m_RendererPriority: 0
+  m_Materials:
+  - {fileID: 2100000, guid: a97c105638bdf8b4a8650670310a4cd3, type: 2}
+  m_StaticBatchInfo:
+    firstSubMesh: 0
+    subMeshCount: 0
+  m_StaticBatchRoot: {fileID: 0}
+  m_ProbeAnchor: {fileID: 0}
+  m_LightProbeVolumeOverride: {fileID: 0}
+  m_ScaleInLightmap: 1
+  m_ReceiveGI: 1
+  m_PreserveUVs: 0
+  m_IgnoreNormalsForChartDetection: 0
+  m_ImportantGI: 0
+  m_StitchLightmapSeams: 1
+  m_SelectedEditorRenderState: 0
+  m_MinimumChartSize: 4
+  m_AutoUVMaxDistance: 0.5
+  m_AutoUVMaxAngle: 89
+  m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
+  m_SortingLayerID: 0
+  m_SortingLayer: 0
+  m_SortingOrder: 0
+  m_MaskInteraction: 0
+  m_Sprite: {fileID: 7316965885166707956, guid: c3be38dbd450e1843af02084a42ed692, type: 3}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_FlipX: 0
+  m_FlipY: 0
+  m_DrawMode: 0
+  m_Size: {x: 1, y: 1}
+  m_AdaptiveModeThreshold: 0.5
+  m_SpriteTileMode: 0
+  m_WasSpriteAssigned: 1
+  m_SpriteSortPoint: 0
+  m_BlendShapeWeights: []
+--- !u!4 &1018518475
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1018518470}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1018518476
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1018518470}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: db77d454300f84448adcc85e5b943a48, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::AutoBattler.PlayerBattler
+  Health: 20
+  MaxHealth: 20
+  Mana: 15
+  MaxMana: 15
+  Level: 1
+  BaseDefense: 2
+  BaseMagDefense: 1
+  BaseAttack: 2
+  BaseMagAttack: 1
+  SpellTurnInterval: 2
+  XP: 0
+  Gold: 0
+  HealthPotions: 1
+  ManaPotions: 0
+  PotionHealAmount: 15
+  PotionManaAmount: 10
+  AutoUseHealthPotionThreshold: 0.35
+  AutoUseManaPotionThreshold: 0.25
+--- !u!1001 &1070504665
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: -2807862832794949837, guid: 59b2f03a77a93de4197042266dbb7c04, type: 3}
+      propertyPath: Player
+      value: 
+      objectReference: {fileID: 1018518476}
+    - target: {fileID: -2807862832794949837, guid: 59b2f03a77a93de4197042266dbb7c04, type: 3}
+      propertyPath: AutoStartOnPlay
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2539582548242019006, guid: 59b2f03a77a93de4197042266dbb7c04, type: 3}
+      propertyPath: m_Name
+      value: ABBattleManager
+      objectReference: {fileID: 0}
+    - target: {fileID: 5124001936073651705, guid: 59b2f03a77a93de4197042266dbb7c04, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 513.716
+      objectReference: {fileID: 0}
+    - target: {fileID: 5124001936073651705, guid: 59b2f03a77a93de4197042266dbb7c04, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 379.4002
+      objectReference: {fileID: 0}
+    - target: {fileID: 5124001936073651705, guid: 59b2f03a77a93de4197042266dbb7c04, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5124001936073651705, guid: 59b2f03a77a93de4197042266dbb7c04, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 5124001936073651705, guid: 59b2f03a77a93de4197042266dbb7c04, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5124001936073651705, guid: 59b2f03a77a93de4197042266dbb7c04, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5124001936073651705, guid: 59b2f03a77a93de4197042266dbb7c04, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5124001936073651705, guid: 59b2f03a77a93de4197042266dbb7c04, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5124001936073651705, guid: 59b2f03a77a93de4197042266dbb7c04, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5124001936073651705, guid: 59b2f03a77a93de4197042266dbb7c04, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 59b2f03a77a93de4197042266dbb7c04, type: 3}
 --- !u!1 &1636560856
 GameObject:
   m_ObjectHideFlags: 0
@@ -568,3 +930,6 @@ SceneRoots:
   - {fileID: 624043242}
   - {fileID: 671394074}
   - {fileID: 1636560859}
+  - {fileID: 729261878}
+  - {fileID: 1018518475}
+  - {fileID: 1070504665}
