@@ -59,7 +59,7 @@ public class SimController : MonoBehaviour
                 if (Arrived())
                 {
                     Enter(State.Performing);
-                    ChangeAction(currentChoice.smartObj.UsingDisplayText != null ? currentChoice.smartObj.UsingDisplayText : "Unknown");
+                    ChangeAction(currentChoice.smartObj.UsingDisplayText != "" ? currentChoice.smartObj.UsingDisplayText : "Unknown");
                 }
                 else
                 {
@@ -141,7 +141,7 @@ public class SimController : MonoBehaviour
         currentChoice.smartObj.occupant = sim;
 
         Debug.Log($"***NEW ACTION {currentChoice.smartObj.name} / {currentChoice.action.displayName}");
-        ChangeAction(currentChoice.smartObj.ApproachingDisplayText != null ? currentChoice.smartObj.ApproachingDisplayText : "Unknown");
+        ChangeAction(currentChoice.smartObj.ApproachingDisplayText != "" ? currentChoice.smartObj.ApproachingDisplayText : "Unknown");
 
         Enter(State.Moving);
     }
