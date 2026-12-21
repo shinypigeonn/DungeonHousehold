@@ -22,7 +22,7 @@ public class HeroSim : MonoBehaviour
             if (value != _currentAction)
             {
                 _currentAction = value;
-                OnCurrentActionChanged.Invoke(value);
+                OnCurrentActionChanged?.Invoke(value);
             }
         }
     }
