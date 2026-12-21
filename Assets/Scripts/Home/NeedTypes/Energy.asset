@@ -13,8 +13,8 @@ MonoBehaviour:
   m_Name: Energy
   m_EditorClassIdentifier: Assembly-CSharp::NeedType
   startValue: 20
-  needBound: 70
-  decayPerMinute: 0.15
+  needBound: 30
+  decayPerMinute: 0.1
   urgencyCurve:
     serializedVersion: 2
     m_Curve:
