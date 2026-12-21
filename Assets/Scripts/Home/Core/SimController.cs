@@ -133,7 +133,7 @@ public class SimController : MonoBehaviour
         if (next == null)
         {
             Enter(State.Meditation);
-            ChangeAction("Meditating (gains XP)");
+            ChangeAction("meditating (gains XP)");
             return;
         }
 
