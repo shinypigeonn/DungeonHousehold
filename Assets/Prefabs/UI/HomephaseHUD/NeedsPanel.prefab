@@ -34,8 +34,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 207.14, y: -13.613}
-  m_SizeDelta: {x: 180.49, y: 27.2251}
+  m_AnchoredPosition: {x: 208.44678, y: -13.612999}
+  m_SizeDelta: {x: 251.3836, y: 27.2251}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &4719319565733442158
 CanvasRenderer:
@@ -67,8 +67,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: WARRIOR
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
-  m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: c0d4de1baa9ae7d4596366ac8bcb0b48, type: 2}
+  m_sharedMaterial: {fileID: -5004476025692981193, guid: c0d4de1baa9ae7d4596366ac8bcb0b48, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -303,7 +303,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.3647059, g: 0.3647059, b: 0.3647059, a: 1}
+  m_Color: {r: 0.122641504, g: 0.122641504, b: 0.122641504, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -412,10 +412,10 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: 'Now: walking to the anvil'
+  m_text: 'NOW: walking to the anvil'
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
-  m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: c0d4de1baa9ae7d4596366ac8bcb0b48, type: 2}
+  m_sharedMaterial: {fileID: -5004476025692981193, guid: c0d4de1baa9ae7d4596366ac8bcb0b48, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -439,8 +439,8 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 22
-  m_fontSizeBase: 22
+  m_fontSize: 14
+  m_fontSizeBase: 14
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
@@ -574,8 +574,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: NEEDS
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
-  m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: c0d4de1baa9ae7d4596366ac8bcb0b48, type: 2}
+  m_sharedMaterial: {fileID: -5004476025692981193, guid: c0d4de1baa9ae7d4596366ac8bcb0b48, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -798,8 +798,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 207.14, y: -47.01}
-  m_SizeDelta: {x: 180.49, y: 27.2251}
+  m_AnchoredPosition: {x: 252.51, y: -44.7}
+  m_SizeDelta: {x: 340.9744, y: 27.2251}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &4401558243767221241
 CanvasRenderer:
@@ -829,10 +829,10 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: LV 2   HP   140/160
+  m_text: LV 2  HP 140/160
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
-  m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: c0d4de1baa9ae7d4596366ac8bcb0b48, type: 2}
+  m_sharedMaterial: {fileID: -5004476025692981193, guid: c0d4de1baa9ae7d4596366ac8bcb0b48, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -864,7 +864,7 @@ MonoBehaviour:
   m_fontSizeMax: 72
   m_fontStyle: 1
   m_HorizontalAlignment: 1
-  m_VerticalAlignment: 256
+  m_VerticalAlignment: 512
   m_textAlignment: 65535
   m_characterSpacing: 0
   m_characterHorizontalScale: 1
@@ -935,7 +935,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -178.5, y: -17.296}
+  m_AnchoredPosition: {x: -178.5, y: -0.00042725}
   m_SizeDelta: {x: 66, y: 66}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &9199837544312428272
@@ -1067,7 +1067,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 519845448853332232, guid: 5f470d7b07909ea4d8336006d2ace805, type: 3}
       propertyPath: m_AnchoredPosition.y
-      value: -35.20355
+      value: -40.67757
       objectReference: {fileID: 0}
     - target: {fileID: 662788106425244067, guid: 5f470d7b07909ea4d8336006d2ace805, type: 3}
       propertyPath: m_Pivot.x
@@ -1601,7 +1601,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4838041591115030731, guid: 3dbf5d0c2fbfccd43953aebdcaeaba07, type: 3}
       propertyPath: m_AnchoredPosition.y
-      value: -35.20355
+      value: -40.67757
       objectReference: {fileID: 0}
     - target: {fileID: 5485815609432550179, guid: 3dbf5d0c2fbfccd43953aebdcaeaba07, type: 3}
       propertyPath: m_AnchorMax.y
@@ -2195,8 +2195,16 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8846764804903543534, guid: 7b76e76e65623954a94fe2f4a37a8d77, type: 3}
       propertyPath: m_AnchoredPosition.y
-      value: -35.20355
+      value: -40.67757
       objectReference: {fileID: 0}
+    - target: {fileID: 9033798922711849524, guid: 7b76e76e65623954a94fe2f4a37a8d77, type: 3}
+      propertyPath: m_fontAsset
+      value: 
+      objectReference: {fileID: 11400000, guid: c0d4de1baa9ae7d4596366ac8bcb0b48, type: 2}
+    - target: {fileID: 9033798922711849524, guid: 7b76e76e65623954a94fe2f4a37a8d77, type: 3}
+      propertyPath: m_sharedMaterial
+      value: 
+      objectReference: {fileID: -5004476025692981193, guid: c0d4de1baa9ae7d4596366ac8bcb0b48, type: 2}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -2237,7 +2245,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 132752731571806429, guid: 5de788cfcfe5f154f9e282434a37a3ae, type: 3}
       propertyPath: m_AnchoredPosition.y
-      value: -35.20355
+      value: -40.67757
       objectReference: {fileID: 0}
     - target: {fileID: 359132679422881119, guid: 5de788cfcfe5f154f9e282434a37a3ae, type: 3}
       propertyPath: m_AnchorMax.y
