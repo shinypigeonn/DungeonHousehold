@@ -31,6 +31,10 @@ public class SimController : MonoBehaviour
         brain = GetComponent<SimBrain>();
     }
 
+    void ChangeAction(string newAction)
+    {
+        sim.CurrentAction = newAction;
+    }
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
@@ -52,7 +56,15 @@ public class SimController : MonoBehaviour
                 if (minutesInState >= idleMinutes) Pick();
                 break;
             case State.Moving:
-                if (Arrived()) Enter(State.Performing); else MoveTowardObject(currentChoice.smartObj);
+                if (Arrived())
+                {
+                    Enter(State.Performing);
+                    ChangeAction(currentChoice.smartObj.UsingDisplayText != null ? currentChoice.smartObj.UsingDisplayText : "Unknown");
+                }
+                else
+                {
+                    MoveTowardObject(currentChoice.smartObj);
+                } 
                 break;
             case State.Performing:
                 sim.Apply(currentChoice.action, min);
@@ -121,6 +133,7 @@ public class SimController : MonoBehaviour
         if (next == null)
         {
             Enter(State.Meditation);
+            ChangeAction("Meditating (gains XP)");
             return;
         }
 
@@ -128,6 +141,7 @@ public class SimController : MonoBehaviour
         currentChoice.smartObj.occupant = sim;
 
         Debug.Log($"***NEW ACTION {currentChoice.smartObj.name} / {currentChoice.action.displayName}");
+        ChangeAction(currentChoice.smartObj.ApproachingDisplayText != null ? currentChoice.smartObj.ApproachingDisplayText : "Unknown");
 
         Enter(State.Moving);
     }
