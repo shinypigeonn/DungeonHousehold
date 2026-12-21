@@ -8,4 +8,7 @@ public class SmartObject : MonoBehaviour
     public HeroSim occupant;
 
     public bool IsFree => occupant == null;
+
+    public string ApproachingDisplayText;
+    public string UsingDisplayText;
 }
