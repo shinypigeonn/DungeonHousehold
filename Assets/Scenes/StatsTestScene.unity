@@ -1103,6 +1103,10 @@ PrefabInstance:
       propertyPath: m_AnchoredPosition.y
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 6170491582582324515, guid: 9960a69a77f85ef41b4dbe04721e8cad, type: 3}
+      propertyPath: m_fontSize
+      value: 22
+      objectReference: {fileID: 0}
     - target: {fileID: 6269658332721729313, guid: 9960a69a77f85ef41b4dbe04721e8cad, type: 3}
       propertyPath: m_AnchorMax.y
       value: 1
@@ -2280,11 +2284,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3155776794718362891, guid: f21a08a25b90f55418faf726f07f95da, type: 3}
       propertyPath: m_AnchoredPosition.x
-      value: -1010
+      value: -1077
       objectReference: {fileID: 0}
     - target: {fileID: 3155776794718362891, guid: f21a08a25b90f55418faf726f07f95da, type: 3}
       propertyPath: m_AnchoredPosition.y
-      value: 247
+      value: 312
       objectReference: {fileID: 0}
     - target: {fileID: 3155776794718362891, guid: f21a08a25b90f55418faf726f07f95da, type: 3}
       propertyPath: m_LocalEulerAnglesHint.x
