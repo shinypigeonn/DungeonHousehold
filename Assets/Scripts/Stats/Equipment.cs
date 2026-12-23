@@ -1,17 +1,39 @@
 using System;
 using System.Collections.Generic;
+using UnityEngine;
 
 namespace DungeonHousehold.Stats
 {
-    // Just temporary items, later will be scriptable objects
+    // One item the player owns. Made from an ItemData template (or by code for tests).
     public class Item
     {
+        public ItemData Data { get; }
         public string Name { get; }
         public EquipmentSlots Slot { get; }
         public IReadOnlyList<StatModifier> Modifiers => modifiers;
 
+        public ItemType Type => Data != null ? Data.type : ItemType.EQUIPMENT;
+        public bool IsConsumable => Type == ItemType.CONSUMABLE;
+        public Sprite Icon => Data != null ? Data.icon : null;
+        public string Description => Data != null ? Data.description : "";
+        public int Price => Data != null ? Data.price : 0;
+        public int SellPrice => Mathf.Max(1, Price / 2);
+        public float HealAmount => Data != null ? Data.healAmount : 0f;
+        public float ManaAmount => Data != null ? Data.manaAmount : 0f;
+
         readonly List<StatModifier> modifiers = new List<StatModifier>();
 
+        public Item(ItemData data)
+        {
+            Data = data ?? throw new ArgumentNullException(nameof(data));
+            Name = data.itemName;
+            Slot = data.slot;
+
+            foreach (var mod in data.modifiers)
+                modifiers.Add(new StatModifier(mod.stat, mod.flat, mod.percent, this));
+        }
+
+        // For quick tests without a ScriptableObject
         public Item(string name, EquipmentSlots slot)
         {
             Name = name;
@@ -51,6 +73,7 @@ namespace DungeonHousehold.Stats
         public Item Equip(Item item)
         {
             if (item == null) throw new ArgumentNullException(nameof(item));
+            if (item.IsConsumable) throw new ArgumentException($"{item.Name} is a consumable and can't be equipped");
 
             var previous = Unequip(item.Slot);
 
