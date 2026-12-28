@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2cb004ae9b771de7db374cb5b8742157, type: 3}
+  m_Name: Spore Sprite
+  m_EditorClassIdentifier: Assembly-CSharp::AutoBattler.EnemyData
+  EnemyName: Spore Sprite
+  Icon: {fileID: -1207310779, guid: d975d224146200724942369d3e5cdd12, type: 3}
+  MinStage: 8
+  BaseHealth: 52
+  BaseMana: 16
+  BaseAttack: 11
+  BaseMagAttack: 4
+  BaseDefense: 6
+  BaseMagDefense: 3
+  PreferredDamageType: 0
+  SpellTurnInterval: 0
+  XPReward: 110
+  GoldReward: 35
