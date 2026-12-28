@@ -1,4 +1,3 @@
-using DungeonHousehold.Advisor.Framework;
 using DungeonHousehold.Advisor.Interfaces;
 
 namespace DungeonHousehold.Advisor.Data
@@ -31,8 +30,8 @@ namespace DungeonHousehold.Advisor.Data
             IDungeonDataProvider dungeon,
             IShopDataProvider shop,
             IResourceEconomyProvider economy,
-            IPrepSupplyProvider supplies = null,
-            ICombatOddsEstimator odds = null)
+            IPrepSupplyProvider supplies,
+            ICombatOddsEstimator odds)
         {
             Adventurer = adventurer;
             Home = home;
@@ -40,7 +39,7 @@ namespace DungeonHousehold.Advisor.Data
             Shop = shop;
             Economy = economy;
             Supplies = supplies;
-            Odds = odds ?? HeuristicCombatOddsEstimator.Instance;
+            Odds = odds ?? throw new System.ArgumentNullException(nameof(odds), "The advisor needs a combat odds estimator (the combat service).");
 
             Snapshot = adventurer.GetAdventurerSnapshot();
             HomeSnapshot = home != null

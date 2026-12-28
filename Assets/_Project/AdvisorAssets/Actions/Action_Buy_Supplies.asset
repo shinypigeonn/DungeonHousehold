@@ -12,12 +12,18 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f6f6dd8096df9e84796051de72d7748a, type: 3}
   m_Name: Action_Buy_Supplies
   m_EditorClassIdentifier: Assembly-CSharp::DungeonHousehold.Advisor.Framework.AdvisorAction
-  actionName: Stock Trail Rations
-  actionDescription: 'Purchase provisions: +25% combat power and far less energy drain on the next run.'
-  actionType: 4
+  actionName: Buy Potions
+  actionDescription: Buy a health potion for the next dungeon run (the hero drinks them in battle). Repeats until the hero carries enough.
+  commandId: buy-potion
+  targetKind: 3
   targetTierIndex: 0
+  targetCategory: ''
+  blockedByCategory: ''
   timeCostDays: 0
   isFallbackAction: 0
+  nameFormat: ''
+  descriptionFormat: ''
+  blockedReasonFormat: ''
   baseWeight: 1.05
   considerations:
   - {fileID: 11400000, guid: ef9ee1aa34cc8fe43b41f875cfc31486, type: 2}

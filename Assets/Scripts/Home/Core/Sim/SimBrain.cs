@@ -19,6 +19,9 @@ public class SimBrain : MonoBehaviour
 
         foreach (var ad in action.Ads)
         {
+            // Skip actions that advertise a need the hero doesn't have
+            if (ad.need == null || !sim.needs.ContainsKey(ad.need)) return float.MinValue;
+
             float value = sim.needs[ad.need];
             float gain = ad.gain > 0 ? Mathf.Min(ad.gain, 100f - value) : ad.gain;
 

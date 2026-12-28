@@ -13,8 +13,20 @@ namespace DungeonHousehold.UI
 
         Wallet wallet;
 
-        private void Start()
+        private void Start() => Bind();
+
+        // Shows the current amount whenever the menu opens
+        private void OnEnable()
         {
+            if (wallet != null) Show(wallet.Gold);
+        }
+
+        private void Bind()
+        {
+            // Found automatically so the component can sit on a prefab
+            if (goldText == null) goldText = GetComponent<TMP_Text>();
+            if (player == null) player = FindAnyObjectByType<PlayerInventoryComponent>(FindObjectsInactive.Include);
+
             if (player == null || goldText == null)
             {
                 Debug.LogWarning("GoldUI: assign Player and Gold Text", this);

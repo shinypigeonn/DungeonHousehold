@@ -41,5 +41,5 @@ MonoBehaviour:
   weight: 1
   metricType: 7
   targetTierIndex: 0
-  targetCategory: 0
+  targetCategoryId: home
   comfortableRunwayDays: 10

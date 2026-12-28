@@ -5,7 +5,7 @@ namespace DungeonHousehold.UI
 {
     /// <summary>
     /// Reusable "why did the advisor pick that?" panel. It only needs an AdvisorRecommendationReport,
-    /// so the UI teammate can drop it into the real game UI unchanged. Call Draw() from OnGUI.
+    /// so the UI can drop it into the real game UI unchanged. Call Draw() from OnGUI.
     /// </summary>
     public sealed class AdvisorAuditPanel
     {
@@ -28,9 +28,7 @@ namespace DungeonHousehold.UI
             ActionEvaluationReport best = report.bestAction;
             if (best != null)
             {
-                GUI.color = report.usedFallback ? new Color(1f, 0.7f, 0.2f, 0.25f) : new Color(0.2f, 1f, 0.4f, 0.2f);
-                GUILayout.BeginVertical(s.box);
-                GUI.color = Color.white;
+                GUILayout.BeginVertical(report.usedFallback ? s.warnBox : s.cardBox);
                 GUILayout.Label($"TOP RECOMMENDATION: <b>{best.actionName}</b>  (Utility: <b>{best.finalUtilityScore:F3}</b>)", s.subHeader);
                 GUILayout.Label($"Objective: {best.description}", s.metric);
                 GUILayout.Label($"Why: {best.explanation}", s.metric);
@@ -41,7 +39,6 @@ namespace DungeonHousehold.UI
             GUILayout.Space(6);
             GUILayout.BeginHorizontal();
 
-            // ---- left: ranked list ----
             float rankingWidth = Mathf.Clamp(Screen.width * 0.22f, 260f, 380f);
             GUILayout.BeginVertical(GUILayout.Width(rankingWidth));
             GUILayout.Label("Ranked Catalogue:", s.subHeader);
@@ -66,7 +63,6 @@ namespace DungeonHousehold.UI
 
             GUILayout.Space(8);
 
-            // right: consideration breakdown
             GUILayout.BeginVertical(GUILayout.ExpandWidth(true));
             ActionEvaluationReport current = report.rankedActions[selectedIndex];
             GUILayout.Label($"Reasoning: <b>{current.actionName}</b> (Utility: {current.finalUtilityScore:F3})", s.subHeader);
@@ -132,7 +128,6 @@ namespace DungeonHousehold.UI
 
         private int FindSelectedIndex(AdvisorRecommendationReport report)
         {
-            // Selection follows the action's stable id, so it survives the list being re-sorted.
             if (!string.IsNullOrEmpty(selectedActionId))
             {
                 for (int i = 0; i < report.rankedActions.Count; i++)

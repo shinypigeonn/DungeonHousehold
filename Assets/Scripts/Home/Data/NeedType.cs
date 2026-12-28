@@ -13,6 +13,9 @@ public class NeedType : ScriptableObject
         float lack = Mathf.Clamp01(value / 100f);
         if (value >= needBound) return 0f;
 
+        // An empty urgency curve falls back to a quadratic ramp
+        if (urgencyCurve == null || urgencyCurve.length == 0) return Mathf.Pow(1f - lack, 2f);
+
         return urgencyCurve.Evaluate(lack);
     }
 }

@@ -51,6 +51,18 @@ namespace DungeonHousehold.Advisor.Interfaces
     }
 
     /// <summary>
+    /// How a recommendation gets carried out. Every AdvisorAction asset names a command id; whatever implements the command with that id
+    /// (the game loop for rest / embark / buy / equip, or any component you add) runs it. A new kind of action = a new class that
+    /// implements this interface + an action asset: no existing code changes.
+    /// </summary>
+    public interface IAdvisorCommand
+    {
+        string CommandId { get; }
+        /// <summary>Carries out the recommendation (its target tier / item are in the report). False + a reason when it cannot be done.</summary>
+        bool Execute(ActionEvaluationReport recommendation, out string failReason);
+    }
+
+    /// <summary>
     /// Lets the advisor ask the combat system "what are my odds?" so the advice always matches
     /// how combat is really resolved. Optional: a heuristic is used if nobody implements it.
     /// Returns the probability (0-1) of clearing all three rooms.

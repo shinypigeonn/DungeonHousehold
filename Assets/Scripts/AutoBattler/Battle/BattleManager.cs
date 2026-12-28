@@ -96,6 +96,17 @@ namespace AutoBattler
         public int AdventureNumber => adventureNumber;
         public int ExpeditionSeed => CurrentExpeditionSeed;
         public int MaxStages => StagesPerAdventure;
+
+        // Read-only view of the adventure settings
+        public IReadOnlyList<EnemyData> EnemyPool => EnemySos;
+        public int RecentEnemyTierWindow => MaxRecentEnemyTiers;
+        public AnimationCurve DifficultyScaling => DifficultyCurve;
+        public double NormalizedCurveMaxMultiplier => MaxNormalizedCurveMultiplier;
+        public bool StartsAdventureOnPlay => AutoStartOnPlay;
+
+        // Lets the loop start adventures and give the manager its hero
+        public void AssignPlayer(PlayerBattler player) { Player = player; }
+        public void DisableAutoStartOnPlay() { AutoStartOnPlay = false; }
         public float TurnDuration => SecondsPerTurn;
         public AdventureSummary LastAdventureSummary => lastAdventureSummary;
 

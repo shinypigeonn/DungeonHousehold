@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ba6ea2d08805e8549a5d5344add650dd, type: 3}
+  m_Name: WoodenBuckler_SO
+  m_EditorClassIdentifier: Assembly-CSharp::DungeonHousehold.Stats.ItemData
+  itemName: Wooden Buckler
+  icon: {fileID: -186075800, guid: 006f1e0ee064f2ebea55707ef9b23e8e, type: 3}
+  description: A small round shield of oak and brass.
+  type: 0
+  price: 35
+  slot: 2
+  modifiers:
+  - stat: 8
+    flat: 4
+    percent: 0
+  - stat: 9
+    flat: 3
+    percent: 0
+  healAmount: 0
+  manaAmount: 0

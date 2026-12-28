@@ -14,10 +14,16 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::DungeonHousehold.Advisor.Framework.AdvisorAction
   actionName: Purchase Better Gear
   actionDescription: Buy upgraded equipment to permanently boost attack/defense stats.
-  actionType: 2
+  commandId: buy-item
+  targetKind: 2
   targetTierIndex: 0
+  targetCategory: 'gear'
+  blockedByCategory: 'gear-in-bag'
   timeCostDays: 0
   isFallbackAction: 0
+  nameFormat: 'Buy Gear: {item} ({cost}g)'
+  descriptionFormat: 'Buy {item} (+{bonus} Power once equipped) to prepare for upcoming dungeon tiers.'
+  blockedReasonFormat: 'Equip {item} (already in the bag) before buying more gear'
   baseWeight: 1.15
   considerations:
   - {fileID: 11400000, guid: 3c000248183790d40a595912b241b6e6, type: 2}

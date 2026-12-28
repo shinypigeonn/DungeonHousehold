@@ -9,6 +9,9 @@ namespace DungeonHousehold.Stats
         [SerializeField] private int startingGold = 120;
         [SerializeField] private ItemData[] startingItems;
 
+        // What the bag starts with (read-only)
+        public System.Collections.Generic.IReadOnlyList<ItemData> StartingItems => startingItems;
+
         public Inventory Inventory { get; private set; }
         public Wallet Wallet { get; private set; }
 

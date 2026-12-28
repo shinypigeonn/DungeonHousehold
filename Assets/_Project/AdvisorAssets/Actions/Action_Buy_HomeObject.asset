@@ -14,10 +14,16 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::DungeonHousehold.Advisor.Framework.AdvisorAction
   actionName: Invest in Home Comfort
   actionDescription: Buy new furniture to permanently improve overnight recovery.
-  actionType: 3
+  commandId: buy-item
+  targetKind: 2
   targetTierIndex: 0
+  targetCategory: 'home'
+  blockedByCategory: ''
   timeCostDays: 0
   isFallbackAction: 0
+  nameFormat: 'Install: {item} ({cost}g)'
+  descriptionFormat: 'Place {item} (+{percent}% {need}) to permanently improve recovery at home.'
+  blockedReasonFormat: '{item} comes first'
   baseWeight: 0.8
   considerations:
   - {fileID: 11400000, guid: 85c522e8c4faa88488a281909ffb416b, type: 2}

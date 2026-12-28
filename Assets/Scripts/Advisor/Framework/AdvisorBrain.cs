@@ -90,10 +90,10 @@ namespace DungeonHousehold.Advisor.Framework
 
         private static int CompareReports(ActionEvaluationReport a, ActionEvaluationReport b)
         {
-            int byVeto = a.isVetoed.CompareTo(b.isVetoed); // false (available) sorts first
+            int byVeto = a.isVetoed.CompareTo(b.isVetoed);
             if (byVeto != 0) return byVeto;
 
-            int byScore = b.finalUtilityScore.CompareTo(a.finalUtilityScore); // higher score first
+            int byScore = b.finalUtilityScore.CompareTo(a.finalUtilityScore);
             if (byScore != 0) return byScore;
 
             return a.catalogueIndex.CompareTo(b.catalogueIndex);

@@ -29,9 +29,10 @@ namespace DungeonHousehold.Advisor.Data
         public string actionId;            // Stable key (asset name) - use this for UI selection, not actionName
         public string actionName;
         public string description;
-        public AdvisorActionType actionType;
+        public string commandId;           // which command executes it (see IAdvisorCommand)
         public int targetTierIndex;        // Embark actions
-        public string targetItemId;        // Buy actions: the specific item the advisor picked
+        public string targetCategory;      // shop actions: the item category the action looks at
+        public string targetItemId;        // shop actions: the specific item the advisor picked
         public int goldCost;               // Purchase price (0 for non-purchases)
         public int timeCostDays;           // Days this action consumes (each day costs upkeep)
 
