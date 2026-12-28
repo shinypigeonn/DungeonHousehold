@@ -111,7 +111,8 @@ namespace DungeonHousehold.UI
                 ? current.CreatePreview(item, hero.Equipment.Get(item.Slot))
                 : current.CreatePreview(null, item);
 
-            foreach (StatType type in StatNames.DisplayOrder)
+            // Attack, defense and health go first when there are fewer rows than changed stats
+            foreach (StatType type in OrderedForRows(StatNames.DisplayOrder))
             {
                 float before = current.Get(type);
                 float after = preview.Get(type);
@@ -126,6 +127,21 @@ namespace DungeonHousehold.UI
 
                 lines.Add((StatNames.Short(type), value));
             }
+        }
+
+        static readonly StatType[] Priority =
+        {
+            StatType.ATTACK, StatType.DEFENSE, StatType.MAGIC_DEFENSE, StatType.MAX_HEALTH, StatType.MAGIC_ATTACK,
+            StatType.STRENGTH, StatType.VITALITY, StatType.MAGIC, StatType.AGILITY
+        };
+
+        IEnumerable<StatType> OrderedForRows(IEnumerable<StatType> normalOrder)
+        {
+            if (statRows == null || statRows.Length >= 8) return normalOrder;
+
+            var ordered = new List<StatType>(Priority);
+            foreach (StatType type in normalOrder) if (!ordered.Contains(type)) ordered.Add(type);
+            return ordered;
         }
 
         // Fallback: the item's own bonuses, e.g. "+5" STR, "+20%" ATK

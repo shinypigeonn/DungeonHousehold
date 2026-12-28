@@ -68,5 +68,5 @@ MonoBehaviour:
   weight: 1
   metricType: 2
   targetTierIndex: 1
-  targetCategory: 1
+  targetCategoryId: gear
   comfortableRunwayDays: 10

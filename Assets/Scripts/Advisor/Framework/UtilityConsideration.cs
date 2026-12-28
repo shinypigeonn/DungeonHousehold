@@ -78,8 +78,6 @@ namespace DungeonHousehold.Advisor.Framework
             float normalized = Mathf.Clamp01(input.Normalized);
             float curveScore = responseCurve != null ? Mathf.Clamp01(responseCurve.Evaluate(normalized)) : normalized;
 
-            // Weight as an exponent: score^weight. weight 1 = unchanged, >1 punishes low scores harder,
-            // <1 softens them. Higher weight == more influence on the final utility.
             float finalScore = Mathf.Clamp01(Mathf.Pow(curveScore, Mathf.Max(weight, 0.01f)));
 
             return new ConsiderationReport

@@ -15,6 +15,10 @@ public class SimController : MonoBehaviour
 
     public SmartObject idleObject;
 
+    [Tooltip("The need that sleeping restores (Energy). An action that raises it counts as sleeping: the game's day clock then runs faster " +
+             "(HomePhaseTimer). Empty = only actions with 'sleep' in their name count.")]
+    public NeedType restNeed;
+
     HeroSim sim;
     SimBrain brain;
 
@@ -22,6 +26,20 @@ public class SimController : MonoBehaviour
     Choice currentChoice;
     float minutesInState;
     const float minutesPerSecond = 10f;
+
+    // True while the hero lies in bed
+    public bool IsSleeping => state == State.Performing && currentChoice.action != null && IsSleepAction(currentChoice.action);
+
+    bool IsSleepAction(ActionData action)
+    {
+        if (restNeed != null && action.Ads != null)
+        {
+            foreach (var ad in action.Ads)
+                if (ad.need == restNeed && ad.gain > 0f) return true;
+            return false;
+        }
+        return action.displayName != null && action.displayName.IndexOf("sleep", StringComparison.OrdinalIgnoreCase) >= 0;
+    }
 
     bool arrived => Vector3.Distance(transform.position, currentChoice.smartObj.interactionPoint.position) <= arriveRadius;
 

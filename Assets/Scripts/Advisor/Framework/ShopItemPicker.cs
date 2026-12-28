@@ -10,7 +10,7 @@ namespace DungeonHousehold.Advisor.Framework
     /// </summary>
     public static class ShopItemPicker
     {
-        public static bool TryPickBest(ShopItemCategory category, in AdvisorContext ctx, out ShopItemInfo best, out string failReason)
+        public static bool TryPickBest(string category, in AdvisorContext ctx, out ShopItemInfo best, out string failReason)
         {
             best = default;
             failReason = null;
@@ -34,7 +34,7 @@ namespace DungeonHousehold.Advisor.Framework
                 float value = ScoreItem(item, ctx);
                 if (value > 0f) anyUseful = true;
 
-                if (item.goldCost > budget) continue;
+                if (item.goldCost > 0 && item.goldCost > budget) continue;
                 anyAffordable = true;
                 if (value <= 0f) continue;
 
@@ -56,21 +56,14 @@ namespace DungeonHousehold.Advisor.Framework
             return false;
         }
 
-        /// <summary>How valuable the item is to the adventurer right now (0 = useless).</summary>
+        /// <summary>
+        /// How valuable the item is to the adventurer right now (0 = useless): the combat power it adds, plus the home need it
+        /// fills weighted by how badly that need is lacking. Every item states its own numbers, so a new kind of item needs no change here.
+        /// </summary>
         public static float ScoreItem(in ShopItemInfo item, in AdvisorContext ctx)
         {
-            switch (item.category)
-            {
-                case ShopItemCategory.GearEquipment:
-                    return item.estimatedStatBonus;
-
-                case ShopItemCategory.HomeObject:
-                    // Value = how much it fulfils a need x how badly that need is lacking.
-                    return item.estimatedNeedFulfillment * ctx.HomeSnapshot.GetDeficit(item.homeNeedTarget);
-
-                default:
-                    return 1f;
-            }
+            float need = item.estimatedNeedFulfillment > 0f ? item.estimatedNeedFulfillment * ctx.HomeSnapshot.GetDeficit(item.homeNeedTarget) : 0f;
+            return Mathf.Max(0f, item.estimatedStatBonus) + need;
         }
     }
 }

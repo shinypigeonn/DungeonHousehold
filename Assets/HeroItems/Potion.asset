@@ -14,10 +14,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::DungeonHousehold.Stats.ItemData
   itemName: Potion
   icon: {fileID: -1466352212, guid: 006f1e0ee064f2ebea55707ef9b23e8e, type: 3}
-  description: 
+  description: Heals 30 HP. Drunk automatically in dungeons.
   type: 1
-  price: 10
+  price: 6
   slot: 0
   modifiers: []
-  healAmount: 50
+  healAmount: 30
   manaAmount: 0

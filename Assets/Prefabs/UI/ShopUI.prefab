@@ -1539,14 +1539,31 @@ MonoBehaviour:
   player: {fileID: 0}
   details: {fileID: 0}
   stock:
-  - {fileID: 11400000, guid: 3d15ccb60e4db204c8be5615bc85377c, type: 2}
-  - {fileID: 11400000, guid: 11c6671957c36684bbea3c290c3feeb6, type: 2}
   - {fileID: 11400000, guid: 681e996b9c4b73347b18ca53666549d6, type: 2}
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
+  - {fileID: 11400000, guid: 7f42a8357fd4e576fac86410366d57d9, type: 2}
+  - {fileID: 11400000, guid: 3d15ccb60e4db204c8be5615bc85377c, type: 2}
+  - {fileID: 11400000, guid: ff1d68fb148785a08eb95cd3fb5703bc, type: 2}
+  - {fileID: 11400000, guid: 5bf847a1eca6de01165b2de75d2e93ff, type: 2}
+  - {fileID: 11400000, guid: 7bc3814710a0ea45cecf2e903c9d81bb, type: 2}
+  - {fileID: 11400000, guid: 11c6671957c36684bbea3c290c3feeb6, type: 2}
+  - {fileID: 11400000, guid: 305d3ca859a93e53fe2fa18f5e97920a, type: 2}
+  - {fileID: 11400000, guid: 5084ec65b2c545862de35df85feb88d7, type: 2}
+  - {fileID: 11400000, guid: 42cfb7059ab99e99ed177726694feb1f, type: 2}
+  - {fileID: 11400000, guid: c680872acfc73504f6b796aaf0921461, type: 2}
+  - {fileID: 11400000, guid: ae4c51579fa546de7d408d407c937171, type: 2}
+  - {fileID: 11400000, guid: 3bf32cc55ba4ae1e0f4461f01feb0050, type: 2}
+  - {fileID: 11400000, guid: 86983f81a1b0635d42d500eccd2b7c09, type: 2}
+  - {fileID: 11400000, guid: b30c9673ce1938b805b0c2a9d40a9a7f, type: 2}
+  - {fileID: 11400000, guid: 85496e07c8de39f7f757a8714a173461, type: 2}
+  - {fileID: 11400000, guid: 2ac57e16ab60083501e5ee77a0abe0dd, type: 2}
+  - {fileID: 11400000, guid: 168452dd5b0a8610a9341fd78ce77ea7, type: 2}
+  - {fileID: 11400000, guid: 3ab23ffdc7704a29df3d80757aedae0e, type: 2}
+  - {fileID: 11400000, guid: 8c7b5227540c88f4c91f474c296d8177, type: 2}
+  - {fileID: 11400000, guid: 201fb680332ac6ff0544715a30bd8055, type: 2}
+  - {fileID: 11400000, guid: 9b336b5b9ef033ddea8f08f837a7c975, type: 2}
+  - {fileID: 11400000, guid: 4f4f79efe594a28cd1859586ce8e27cb, type: 2}
+  - {fileID: 11400000, guid: eee3a1d57032a1ecb17761f5281480a8, type: 2}
+  - {fileID: 11400000, guid: ba6931ab6721b3fdc497b9f06bd02a0d, type: 2}
   cardParent: {fileID: 2885217152100026628}
   descriptionText: {fileID: 1003318404105235416}
   buyButton: {fileID: 6393494673738414042}

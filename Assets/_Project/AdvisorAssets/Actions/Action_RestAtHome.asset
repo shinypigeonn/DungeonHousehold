@@ -14,10 +14,16 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::DungeonHousehold.Advisor.Framework.AdvisorAction
   actionName: Rest and Recover
   actionDescription: 'Sleep until morning: recover health, energy and gear condition. Costs a day of upkeep.'
-  actionType: 0
+  commandId: rest
+  targetKind: 0
   targetTierIndex: 0
+  targetCategory: ''
+  blockedByCategory: ''
   timeCostDays: 1
   isFallbackAction: 1
+  nameFormat: ''
+  descriptionFormat: ''
+  blockedReasonFormat: ''
   baseWeight: 1.25
   considerations:
   - {fileID: 11400000, guid: 8a55ab62617e30546aaff6196e45f941, type: 2}

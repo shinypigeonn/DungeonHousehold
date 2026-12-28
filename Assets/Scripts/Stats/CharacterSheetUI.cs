@@ -43,15 +43,22 @@ namespace DungeonHousehold.Stats
         CharacterStats stats;
         bool needsRefresh;
 
-        // Start (not Awake/OnEnable): every Awake has run, so target.Stats exists
-        private void Start()
-        {
-            if (target == null)
-            {
-                Debug.LogWarning("CharacterSheetUI: no target assigned", this);
-                return;
-            }
+        // What was last drawn (so the sheet never shows an old value)
+        int shownLevel = -1;
+        float shownExperience = -1f;
+        float shownHealth = -1f;
 
+        // Start (not Awake/OnEnable): every Awake has run, so target.Stats exists
+        private void Start() => TryBind();
+
+        // True once the sheet follows a character (looks up the hero if no target is set)
+        private bool TryBind()
+        {
+            if (target == null) target = FindAnyObjectByType<StatsComponent>(FindObjectsInactive.Include);
+            if (target == null || target.Stats == null) return false;
+            if (stats == target.Stats) return true;
+
+            Unsubscribe();
             stats = target.Stats;
 
             stats.StatChanged += OnStatChanged;
@@ -61,10 +68,10 @@ namespace DungeonHousehold.Stats
             stats.Mana.Changed += OnVitalChanged;
 
             needsRefresh = true;
+            return true;
         }
 
-        // Always sign off again, or a destroyed UI gets called later
-        private void OnDestroy()
+        private void Unsubscribe()
         {
             if (stats == null) return;
 
@@ -74,6 +81,9 @@ namespace DungeonHousehold.Stats
             stats.Health.Changed -= OnVitalChanged;
             stats.Mana.Changed -= OnVitalChanged;
         }
+
+        // Always sign off again, or a destroyed UI gets called later
+        private void OnDestroy() => Unsubscribe();
 
         // Events only raise a flag - many events in one frame = one redraw
         private void OnStatChanged(Stat stat) => needsRefresh = true;
@@ -86,7 +96,14 @@ namespace DungeonHousehold.Stats
 
         private void LateUpdate()
         {
-            if (!needsRefresh || stats == null) return;
+            if (!TryBind()) return;
+
+            // Polls the three values next to the events
+            if (stats.Level != shownLevel || !Mathf.Approximately(stats.Experience, shownExperience) ||
+                !Mathf.Approximately(stats.Health.Current, shownHealth))
+                needsRefresh = true;
+
+            if (!needsRefresh) return;
 
             needsRefresh = false;
             Refresh();
@@ -94,6 +111,10 @@ namespace DungeonHousehold.Stats
 
         private void Refresh()
         {
+            shownLevel = stats.Level;
+            shownExperience = stats.Experience;
+            shownHealth = stats.Health.Current;
+
             Set(classText, stats.ClassName.ToUpper());
             Set(levelText, $"Lv {stats.Level}");
 

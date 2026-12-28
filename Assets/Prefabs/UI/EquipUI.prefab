@@ -215,7 +215,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: Lv 20
+  m_text: Lv 1
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: c0d4de1baa9ae7d4596366ac8bcb0b48, type: 2}
   m_sharedMaterial: {fileID: -5004476025692981193, guid: c0d4de1baa9ae7d4596366ac8bcb0b48, type: 2}
@@ -998,6 +998,8 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
+  - component: {fileID: 25007500038874225}
+  - component: {fileID: 8842514861359412280}
   - component: {fileID: 2507597324478383926}
   - component: {fileID: 5815023934834531147}
   - component: {fileID: 6381365001859038520}
@@ -4281,3 +4283,34 @@ MonoBehaviour:
   m_LayoutPriority: 1
   m_MaxWidth: -1
   m_MaxHeight: -1
+--- !u!114 &8842514861359412280
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3012221250076868527}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4a4d34bdc70fecf43945e8fc8567e15f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DungeonHousehold.Stats.CharacterSheetUI
+  target: {fileID: 0}
+  classText: {fileID: 6381365001859038520}
+  levelText: {fileID: 7282305773489502554}
+  healthText: {fileID: 0}
+  manaText: {fileID: 0}
+  healthFill: {fileID: 0}
+  manaFill: {fileID: 0}
+  experienceText: {fileID: 0}
+  experienceFill: {fileID: 0}
+  strengthText: {fileID: 0}
+  magicText: {fileID: 0}
+  agilityText: {fileID: 0}
+  vitalityText: {fileID: 0}
+  attackText: {fileID: 0}
+  magicAttackText: {fileID: 0}
+  defenseText: {fileID: 0}
+  magicDefenseText: {fileID: 0}
+  critText: {fileID: 0}
+  speedText: {fileID: 0}

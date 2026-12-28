@@ -42,7 +42,6 @@ namespace DungeonHousehold.Loop.Services
 
         public bool TryPurchase(string itemId)
         {
-            // Ask the shop that actually lists the item first (reads each shop's own list, not the merged one).
             for (int p = 0; p < providers.Length; p++)
             {
                 IReadOnlyList<ShopItemInfo> list = providers[p].GetAvailablePurchases();

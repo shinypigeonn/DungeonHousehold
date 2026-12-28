@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using UnityEngine;
 using DungeonHousehold.Advisor.Data;
 using DungeonHousehold.Advisor.Interfaces;
@@ -9,39 +8,44 @@ using DungeonHousehold.Loop.Interfaces;
 namespace DungeonHousehold.Integration
 {
     /// <summary>
-    /// Connects the loop to the smart-object home (HeroSim / SmartObject / SimBrain / SimController).
+    /// Connects the loop to the home simulation (HeroSim / SmartObject / SimBrain / SimController).
     ///
-    ///  * Home quality is DERIVED from the objects in the scene: the best "gain per minute" any SmartObject
-    ///    advertises for the chosen need, relative to a reference rate (so placing a better bed raises it).
-    ///  * "Rest = jump to the next morning": runs the needs simulation headless for a night (no walking),
-    ///    letting the hero's own scoring (SimBrain.ScoreAction) pick what to do, then heals/repairs the hero.
-    ///  * The autonomous SimController is paused whenever the loop is not in the Planning phase.
+    ///  * Home quality is DERIVED from the objects in the home: the best "gain per minute" any SmartObject advertises
+    ///    for the rest need (bed) and the maintenance need (repair bench), relative to a reference rate.
+    ///    A better bed / workbench therefore raises the quality the advisor sees.
+    ///  * "Rest = skip to the next morning": runs the needs simulation headless for a night (no walking): the hero first
+    ///    sleeps in the best bed, then follows its own routine (SimBrain scoring) for the rest of the time.
+    ///    Afterwards the hero is re-synced so the advisor immediately sees the healed hero.
+    ///  * The autonomous SimController is paused whenever the loop is not planning (e.g. while the battle plays).
+    ///  * Smart objects are found under the home root, so this keeps working while the home is hidden during battles.
     /// </summary>
     public class SmartObjectHomeAdapter : MonoBehaviour, IHomeStateProvider, IHomeSimulation
     {
-        [Header("smart-object system")]
+        private IGamePhaseSource coordinator;
+        private IHeroFighter adventurer;
+        [Header("Home simulation (teammate's smart-object system)")]
         [SerializeField] private HeroSim heroSim;
         [SerializeField] private SimBrain brain;
         [SerializeField] private SimController controller;
+        [Tooltip("Parent of the hero and all smart objects. Empty = the hero's root object.")]
+        [SerializeField] private Transform homeRoot;
 
         [Header("Loop wiring")]
-        [SerializeField] private AutoBattlerAdventurerAdapter adventurer;
-        [SerializeField] private GameLoopCoordinator coordinator;
 
         [Header("Which needs describe home quality")]
-        [Tooltip("The need a bed satisfies (usually Energy / Sleep).")]
+        [Tooltip("The need a bed satisfies (Energy).")]
         [SerializeField] private NeedType restNeed;
-        [Tooltip("Optional: a need that gear repair/maintenance objects satisfy. Empty = fixed fallback below.")]
+        [Tooltip("The need the repair object satisfies (Armor). Empty = fixed fallback below.")]
         [SerializeField] private NeedType maintenanceNeed;
         [Tooltip("An object advertising this many need-points per minute counts as 100% quality.")]
-        [SerializeField, Min(0.01f)] private float referenceGainPerMinute = 1f;
+        [SerializeField, Min(0.01f)] private float referenceGainPerMinute = 5f;
         [SerializeField, Range(0f, 1f)] private float fallbackRestQuality = 0.35f;
         [SerializeField, Range(0f, 1f)] private float fallbackMaintenanceQuality = 0.2f;
 
         [Header("Overnight fast-forward")]
         [SerializeField, Min(60f)] private float sleepMinutes = 480f;
         [SerializeField, Min(1f)] private float stepMinutes = 5f;
-        [Tooltip("While asleep, needs decay at this fraction of the normal rate (a sleeping hero doesn't get hungry as fast).")]
+        [Tooltip("While asleep, needs decay at this fraction of the normal rate.")]
         [SerializeField, Range(0f, 1f)] private float sleepDecayFactor = 0.25f;
 
         private void Awake()
@@ -49,8 +53,8 @@ namespace DungeonHousehold.Integration
             if (heroSim == null) heroSim = FindAnyObjectByType<HeroSim>();
             if (brain == null) brain = FindAnyObjectByType<SimBrain>();
             if (controller == null) controller = FindAnyObjectByType<SimController>();
-            if (adventurer == null) adventurer = FindAnyObjectByType<AutoBattlerAdventurerAdapter>();
-            if (coordinator == null) coordinator = FindAnyObjectByType<GameLoopCoordinator>();
+            if (adventurer == null) adventurer = DungeonHousehold.Loop.SceneServices.Find<IHeroFighter>();
+            if (coordinator == null) coordinator = DungeonHousehold.Loop.SceneServices.Find<IGamePhaseSource>();
         }
 
         private void OnEnable()
@@ -74,11 +78,16 @@ namespace DungeonHousehold.Integration
             if (controller != null) controller.enabled = phase == GamePhase.ExpeditionPlanning;
         }
 
-        // ------------------------------------------------------------------ IHomeStateProvider
+        /// <summary>All smart objects of the home, including ones under a hidden root. Re-scanned so newly placed objects count.</summary>
+        private SmartObject[] FindObjects()
+        {
+            Transform root = homeRoot != null ? homeRoot : (heroSim != null ? heroSim.transform.root : null);
+            return root != null ? root.GetComponentsInChildren<SmartObject>(true) : FindObjectsByType<SmartObject>();
+        }
 
         public HomeQualitySnapshot GetHomeSnapshot()
         {
-            SmartObject[] objects = FindObjectsByType<SmartObject>(FindObjectsSortMode.None);
+            SmartObject[] objects = FindObjects();
             return new HomeQualitySnapshot
             {
                 restQualityNormalized = Quality(objects, restNeed, fallbackRestQuality),
@@ -97,70 +106,88 @@ namespace DungeonHousehold.Integration
                 if (actions == null) continue;
 
                 for (int a = 0; a < actions.Length; a++)
-                {
-                    ActionData action = actions[a];
-                    if (action == null || action.Ads == null || action.durationMinutes <= 0f) continue;
-
-                    for (int d = 0; d < action.Ads.Length; d++)
-                    {
-                        Advertisement ad = action.Ads[d];
-                        if (ad.need == need && ad.gain > 0f)
-                            bestRate = Mathf.Max(bestRate, ad.gain / action.durationMinutes);
-                    }
-                }
+                    bestRate = Mathf.Max(bestRate, RateFor(actions[a], need));
             }
             return Mathf.Clamp01(bestRate / referenceGainPerMinute);
         }
 
-        // ------------------------------------------------------------------ IHomeSimulation
+        private static float RateFor(ActionData action, NeedType need)
+        {
+            if (action == null || action.Ads == null || action.durationMinutes <= 0f) return 0f;
+
+            float rate = 0f;
+            for (int d = 0; d < action.Ads.Length; d++)
+            {
+                Advertisement ad = action.Ads[d];
+                if (ad.need == need && ad.gain > 0f) rate = Mathf.Max(rate, ad.gain / action.durationMinutes);
+            }
+            return rate;
+        }
 
         public void SleepUntilMorning(float recoveryMultiplier)
         {
             float mult = Mathf.Clamp01(recoveryMultiplier);
             HomeQualitySnapshot home = GetHomeSnapshot();
+            HeroVitalsSnapshot before = adventurer != null ? adventurer.CaptureVitals() : default;
 
             if (heroSim != null)
             {
-                SmartObject[] objects = FindObjectsByType<SmartObject>(FindObjectsSortMode.None);
+                SmartObject[] objects = FindObjects();
                 bool restTracked = restNeed != null && heroSim.needs.ContainsKey(restNeed);
-
-                // The hero SLEEPS: it uses the best bed on purpose, independent of the brain's urgency scoring
-                // (which would not pick a bed while the need is very low).
                 ActionData bed = restTracked ? FindBestRestAction(objects) : null;
 
-                for (float t = 0f; t < sleepMinutes; t += stepMinutes)
+                float t = 0f;
+
+                if (bed != null)
                 {
-                    float dt = Mathf.Min(stepMinutes, sleepMinutes - t);
-
-                    if (restTracked)
+                    float maxSleep = sleepMinutes * 0.75f;
+                    while (t < maxSleep && !IsFullyRestored(bed))
                     {
+                        float dt = Mathf.Min(stepMinutes, maxSleep - t);
                         heroSim.Decay(dt * sleepDecayFactor);
-
                         // Scaling the minutes scales the gain exactly (HeroSim.Apply = gain / duration * minutes):
                         // an unpaid night (multiplier < 1) therefore restores less.
-                        if (bed != null)
-                        {
-                            heroSim.Apply(bed, dt * mult);
-                        }
-                        else
-                        {
-                            // No bed in the scene: sleeping on the floor still helps a little (quality-based fallback).
-                            float gain = 100f * (0.25f + 0.65f * home.restQualityNormalized) * mult * (dt / sleepMinutes);
-                            heroSim.needs[restNeed] = Mathf.Clamp(heroSim.needs[restNeed] + gain, 0f, 100f);
-                        }
+                        heroSim.Apply(bed, dt * mult);
+                        t += dt;
                     }
-                    else
-                    {
-                        // No rest need configured: let the hero's own scoring decide what to do overnight.
-                        heroSim.Decay(dt);
-                        ActionData best = PickBestAction(objects);
-                        if (best != null) heroSim.Apply(best, dt * mult);
-                    }
+                }
+                else if (restTracked)
+                {
+                    float gain = 100f * (0.25f + 0.65f * home.restQualityNormalized) * mult;
+                    heroSim.needs[restNeed] = Mathf.Clamp(heroSim.needs[restNeed] + gain, 0f, 100f);
+                    heroSim.Decay(sleepMinutes * sleepDecayFactor);
+                    t = sleepMinutes;
+                }
+
+                while (t < sleepMinutes)
+                {
+                    float dt = Mathf.Min(stepMinutes, sleepMinutes - t);
+                    heroSim.Decay(dt);
+
+                    ActionData best = PickBestAction(objects);
+                    if (best != null) heroSim.Apply(best, dt * mult);
+                    t += dt;
                 }
             }
 
             if (adventurer != null)
+            {
+                adventurer.SyncNow();
                 adventurer.RecoverOvernight(home.restQualityNormalized, home.maintenanceQualityNormalized, mult);
+                // Guarantee: a night always helps, even with a poor/missing bed or unlinked needs (prevents a rest-forever trap).
+                adventurer.EnsureMinimumRecovery(before, home.restQualityNormalized, home.maintenanceQualityNormalized, mult);
+            }
+        }
+
+        /// <summary>True when every need the action raises is (practically) full.</summary>
+        private bool IsFullyRestored(ActionData action)
+        {
+            for (int i = 0; i < action.Ads.Length; i++)
+            {
+                Advertisement ad = action.Ads[i];
+                if (ad.gain > 0f && heroSim.needs.TryGetValue(ad.need, out float value) && value < 99.5f) return false;
+            }
+            return true;
         }
 
         /// <summary>The action with the highest gain per minute for the rest need (the best bed).</summary>
@@ -179,17 +206,11 @@ namespace DungeonHousehold.Integration
                     ActionData action = obj.actions[a];
                     if (!IsApplicable(action)) continue;
 
-                    for (int d = 0; d < action.Ads.Length; d++)
+                    float rate = RateFor(action, restNeed);
+                    if (rate > bestRate)
                     {
-                        Advertisement ad = action.Ads[d];
-                        if (ad.need != restNeed || ad.gain <= 0f) continue;
-
-                        float rate = ad.gain / action.durationMinutes;
-                        if (rate > bestRate)
-                        {
-                            bestRate = rate;
-                            best = action;
-                        }
+                        bestRate = rate;
+                        best = action;
                     }
                 }
             }

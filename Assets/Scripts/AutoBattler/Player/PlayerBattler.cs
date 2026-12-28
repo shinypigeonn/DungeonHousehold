@@ -85,6 +85,8 @@ namespace AutoBattler
         public Sprite Icon => PlayerIcon;
         public int CurrentHealthPotions => HealthPotions;
         public int CurrentManaPotions => ManaPotions;
+        // How much HP one health potion heals
+        public double PotionHeal { get => PotionHealAmount; set => PotionHealAmount = Math.Max(0.0, value); }
 
         public event Action<ulong> OnLevelUp;
 

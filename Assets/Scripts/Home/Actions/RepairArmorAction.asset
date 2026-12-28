@@ -15,5 +15,5 @@ MonoBehaviour:
   displayName: Repair Armor
   durationMinutes: 30
   Ads:
-  - need: {fileID: 11400000, guid: a2c5b5ec743eb1d4abd007ca5f88a17a, type: 2}
+  - need: {fileID: 11400000, guid: c7c717b6da6e18f4284f49df28c48f05, type: 2}
     gain: 100

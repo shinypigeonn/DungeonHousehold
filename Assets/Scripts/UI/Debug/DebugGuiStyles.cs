@@ -10,12 +10,29 @@ namespace DungeonHousehold.UI
         public GUIStyle header;
         public GUIStyle subHeader;
         public GUIStyle box;
+        /// <summary>The advisor card of the loop overlay: the same solid panel with a green tint.</summary>
+        public GUIStyle cardBox;
+        /// <summary>Same panel in brown: the advisor fell back to its default action.</summary>
+        public GUIStyle warnBox;
         public GUIStyle rankWon;
         public GUIStyle rankVeto;
         public GUIStyle metric;
         public GUIStyle button;
 
         private float lastBaseScale = -1f;
+
+        private static readonly System.Collections.Generic.Dictionary<Color, Texture2D> solids = new System.Collections.Generic.Dictionary<Color, Texture2D>();
+
+        private static Texture2D Solid(Color color)
+        {
+            if (solids.TryGetValue(color, out Texture2D texture) && texture != null) return texture;
+
+            texture = new Texture2D(1, 1, TextureFormat.RGBA32, false) { hideFlags = HideFlags.HideAndDontSave };
+            texture.SetPixel(0, 0, color);
+            texture.Apply();
+            solids[color] = texture;
+            return texture;
+        }
 
         public void Refresh(float uiScaleMultiplier)
         {
@@ -44,7 +61,19 @@ namespace DungeonHousehold.UI
 
             box = new GUIStyle(GUI.skin.box)
             {
-                padding = new RectOffset(pad, pad, pad, pad)
+                padding = new RectOffset(pad, pad, pad, pad),
+                border = new RectOffset(0, 0, 0, 0),
+                normal = { background = Solid(new Color(0.07f, 0.06f, 0.10f, 0.97f)) }
+            };
+
+            cardBox = new GUIStyle(box)
+            {
+                normal = { background = Solid(new Color(0.07f, 0.13f, 0.10f, 0.97f)) }
+            };
+
+            warnBox = new GUIStyle(box)
+            {
+                normal = { background = Solid(new Color(0.18f, 0.12f, 0.04f, 0.97f)) }
             };
 
             rankWon = new GUIStyle(GUI.skin.button)

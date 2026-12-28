@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Text;
 using UnityEngine;
 using DungeonHousehold.Advisor.Data;
@@ -23,8 +24,9 @@ namespace DungeonHousehold.Loop
         public int days;
         public int gold;
         public int highestTier;
-        public int[] actionCounts = new int[Enum.GetValues(typeof(AdvisorActionType)).Length];
+        public Dictionary<string, int> actionCounts = new Dictionary<string, int>(); // by action name
         public string lastMessage;
+        public List<string> trace = new List<string>(); // what the advisor saw at the first and last steps (why it chose what it chose)
     }
 
     /// <summary>
@@ -42,6 +44,8 @@ namespace DungeonHousehold.Loop
         [SerializeField, Min(1)] private int maxStepsPerGame = 300;
         [Tooltip("Consecutive 'everything was vetoed' picks before the run is declared stalled.")]
         [SerializeField, Min(1)] private int stallThreshold = 12;
+        [Tooltip("Consecutive 'Rest' picks before the run is declared stalled (a healthy loop rests a night or two, then goes out).")]
+        [SerializeField, Min(2)] private int restStreakLimit = 10;
 
         [Header("Batch")]
         [SerializeField, Min(1)] private int batchGameCount = 25;
@@ -51,6 +55,7 @@ namespace DungeonHousehold.Loop
         [SerializeField] private bool logEveryStep = false;
 
         public string LastReport { get; private set; } = "Autopilot has not run yet.";
+        public AutopilotGameSummary LastSummary { get; private set; }
 
         private void Awake()
         {
@@ -75,6 +80,7 @@ namespace DungeonHousehold.Loop
             if (coordinator == null) { Debug.LogError("[Autopilot] Assign the GameLoopCoordinator."); return; }
 
             AutopilotGameSummary summary = PlayCurrentGame(logEveryStep);
+            LastSummary = summary;
             LastReport = Format(summary);
             Debug.Log(LastReport);
         }
@@ -88,7 +94,7 @@ namespace DungeonHousehold.Loop
             int victories = 0, defeats = 0, stalls = 0, limits = 0, failures = 0;
             long winDays = 0;
             int firstProblemSeed = int.MinValue;
-            var totalActions = new int[Enum.GetValues(typeof(AdvisorActionType)).Length];
+            var totalActions = new Dictionary<string, int>();
 
             for (int i = 0; i < batchGameCount; i++)
             {
@@ -97,7 +103,7 @@ namespace DungeonHousehold.Loop
                 coordinator.ResetRun();
 
                 AutopilotGameSummary s = PlayCurrentGame(false);
-                for (int a = 0; a < totalActions.Length; a++) totalActions[a] += s.actionCounts[a];
+                foreach (var count in s.actionCounts) totalActions[count.Key] = (totalActions.TryGetValue(count.Key, out int before) ? before : 0) + count.Value;
 
                 switch (s.outcome)
                 {
@@ -117,7 +123,7 @@ namespace DungeonHousehold.Loop
             sb.AppendLine($"Victories: {victories} | Defeats: {defeats} | Stalled (soft-lock?): {stalls} | Step limit: {limits} | Action failures: {failures}");
             if (victories > 0) sb.AppendLine($"Average days to win: {(float)winDays / victories:F1}");
             sb.Append("Total actions taken: ");
-            for (int a = 0; a < totalActions.Length; a++) sb.Append($"{(AdvisorActionType)a}={totalActions[a]}  ");
+            foreach (var count in totalActions) sb.Append($"{count.Key}={count.Value}  ");
             if (firstProblemSeed != int.MinValue)
                 sb.AppendLine($"\n<color=orange>First problem game used seed {firstProblemSeed} - set Batch Seed to it and Play To The End with logging to debug.</color>");
 
@@ -135,6 +141,7 @@ namespace DungeonHousehold.Loop
             coordinator.LogActions = verbose;
 
             int stalled = 0;
+            int restStreak = 0;
             bool ended = false;
 
             for (int step = 0; step < maxStepsPerGame && !ended; step++)
@@ -158,6 +165,16 @@ namespace DungeonHousehold.Loop
                     break;
                 }
 
+                restStreak = best.commandId == LoopCommandIds.Rest ? restStreak + 1 : 0;
+                summary.trace.Add(DescribeStep(summary.steps, coordinator.CurrentDay, coordinator.CurrentGold, coordinator.LatestAdvisorReport, best));
+                if (restStreak >= restStreakLimit)
+                {
+                    summary.outcome = AutopilotOutcome.Stalled;
+                    summary.lastMessage = $"The advisor chose '{best.actionName}' {restStreak}x in a row and never went out - see the trace below for what vetoed everything else.";
+                    ended = true;
+                    break;
+                }
+
                 stalled = best.isVetoed ? stalled + 1 : 0;
                 if (stalled >= stallThreshold)
                 {
@@ -176,7 +193,7 @@ namespace DungeonHousehold.Loop
                 }
 
                 summary.steps++;
-                summary.actionCounts[(int)best.actionType]++;
+                summary.actionCounts[best.actionId] = (summary.actionCounts.TryGetValue(best.actionId, out int taken) ? taken : 0) + 1;
                 summary.lastMessage = message;
             }
 
@@ -196,14 +213,41 @@ namespace DungeonHousehold.Loop
             return summary;
         }
 
+        private static string DescribeStep(int step, int day, int gold, AdvisorRecommendationReport report, ActionEvaluationReport best)
+        {
+            var sb = new StringBuilder();
+            sb.Append($"#{step} day {day}, {gold}g -> {best.actionName} ({best.finalUtilityScore:F2})");
+            if (report != null)
+            {
+                for (int i = 0; i < report.rankedActions.Count; i++)
+                {
+                    ActionEvaluationReport a = report.rankedActions[i];
+                    if (ReferenceEquals(a, best)) continue;
+                    sb.Append(a.isVetoed ? $"\n      x {a.actionName}: {a.vetoedBy} - {a.vetoReason}" : $"\n      . {a.actionName}: {a.finalUtilityScore:F2}");
+                }
+            }
+            return sb.ToString();
+        }
+
         private static string Format(AutopilotGameSummary s)
         {
             var sb = new StringBuilder();
             sb.AppendLine($"<color=cyan>====== AUTOPILOT GAME: {s.outcome} ======</color>");
             sb.AppendLine($"Steps: {s.steps} | Day: {s.days} | Gold: {s.gold}g | Highest tier cleared: {s.highestTier}");
             sb.Append("Actions: ");
-            for (int a = 0; a < s.actionCounts.Length; a++) sb.Append($"{(AdvisorActionType)a}={s.actionCounts[a]}  ");
+            foreach (var count in s.actionCounts) sb.Append($"{count.Key}={count.Value}  ");
             if (!string.IsNullOrEmpty(s.lastMessage)) sb.Append($"\nLast: {s.lastMessage}");
+
+            if (s.outcome != AutopilotOutcome.Victory && s.outcome != AutopilotOutcome.Defeat && s.trace.Count > 0)
+            {
+                sb.Append("\n<color=orange>--- Advisor trace (first steps ... last steps) ---</color>");
+                int n = s.trace.Count;
+                for (int i = 0; i < n; i++)
+                {
+                    if (i == 12 && n > 20) { sb.Append($"\n   ... {n - 20} steps skipped ..."); i = n - 8; }
+                    sb.Append("\n  ").Append(s.trace[i]);
+                }
+            }
             return sb.ToString();
         }
     }

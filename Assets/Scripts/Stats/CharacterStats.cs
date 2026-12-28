@@ -139,6 +139,13 @@ namespace DungeonHousehold.Stats
             ExperienceChanged?.Invoke(Experience);
         }
 
+        // Resets the experience gathered towards the next level
+        public void ResetExperience()
+        {
+            Experience = 0f;
+            ExperienceChanged?.Invoke(Experience);
+        }
+
         // ---------- "What if?" for comparison tooltips ----------
 
         // A throwaway copy with one item swapped in. Nothing on the real character changes.

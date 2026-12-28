@@ -9,47 +9,64 @@ using DungeonHousehold.Loop.Interfaces;
 
 namespace DungeonHousehold.Integration
 {
-    /// <summary>
-    /// Runs a dungeon tier with the REAL combat code (AutoBattler.Battle / Enemy / PlayerBattler)
-    /// and answers the advisor's "what are my odds?" question with the same code.
-    ///
-    ///  * One tier = 'stagesPerTier' consecutive battles; tier t uses stages (t-1)*N+1 ... t*N, so higher tiers meet
-    ///    the stronger enemies of the BattleManager's difficulty curve.
-    ///  * Fights are simulated on a hidden COPY of the hero ("ghost"), so the real hero is never touched.
-    ///    The outcome is returned as an ExpeditionResult and applied by AutoBattlerAdventurerAdapter.
-    ///  * Their combat is fully deterministic, so a plain win/lose would make the advisor's utility curves jump.
-    ///    The estimate is therefore a CONFIDENCE: it re-runs the tier with a handicapped hero (90%, 80%, 70%, 60% strength)
-    ///    and rewards comfortable margins. A tier that is lost scores below 0.45, one that is barely won ~0.55, a safe win up to 1.
-    ///  * Prep supplies (rations) are modelled as potions lent to the hero for that run.
-    ///  * Worn gear (low durability) weakens the hero's base attack/defense for the fight, down to -30%.
-    /// </summary>
-    public class AutoBattlerCombatService : MonoBehaviour, IDungeonCombatService, ICombatOddsEstimator
+    /// <summary>What an adventure is expected to look like (shown by the doctor / usable by UIs).</summary>
+    public struct AdventureForecast
     {
-        [Header("Hero (state is copied from here)")]
+        public int stagesCleared;
+        public int maxStages;
+        public double xp;
+        public int gold;
+        public float endHealthFraction;
+        public int potionsUsed;
+    }
+
+    /// <summary>
+    /// The advisor's eyes on the combat system, built on the teammate's REAL combat code (Battle / Enemy / PlayerBattler).
+    ///
+    ///  * Forecasts (ICombatOddsEstimator): replays the adventure on a hidden COPY of the hero, stage by stage, exactly like
+    ///    the BattleManager does (same enemy selection, same scaling, level-ups between stages). The real hero is never touched.
+    ///    Their combat is deterministic, so the answer is turned into a CONFIDENCE: the run is repeated with a weaker hero
+    ///    (90/80/70/60%) and comfortable margins score higher. Lost: below 0.45, barely won: 0.55, safe win: up to 1.0.
+    ///  * Instant execution (IDungeonCombatService): the same simulation returned as an ExpeditionResult, used by the autopilot
+    ///    and when no BattleManager playback is wanted. (With playback, BattleManagerExpeditionRunner drives the real BattleManager.)
+    ///  * A "tier" is a milestone: clearing the tier's last stage. Tiers without bands mean "the whole ladder".
+    ///  * The hero's prep for a run is its potions (PotionStock): PrepQuality 1 = it carries 'Potions Per Run' of them.
+    /// </summary>
+    public class AutoBattlerCombatService : MonoBehaviour, IDungeonCombatService, ICombatOddsEstimator, IAdventureLengthProvider, ICombatForecast
+    {
+        private IRewardScaler resources;
+        private IHeroStatsLink statsLink;
+        [Header("Combat system")]
         [SerializeField] private AutoBattler.PlayerBattler player;
+        [Tooltip("Source of the combat settings (enemy list, difficulty curve, adventure length, seed).")]
+        [SerializeField] private AutoBattler.BattleManager battleManager;
 
-        [Header("Enemies (use the same EnemyData assets as the BattleManager)")]
-        [SerializeField] private AutoBattler.EnemyData[] enemies;
-
-        [Header("Tier -> stage mapping")]
-        [SerializeField, Min(1)] private int stagesPerTier = 3;
-        [Tooltip("Enemy strength multiplier by stage number (same default as the BattleManager).")]
-        [SerializeField] private AnimationCurve difficultyCurve = AnimationCurve.Linear(1f, 1f, 10f, 3f);
-
-        [Header("Rations (prep supplies) = potions lent to the hero for one run")]
-        [SerializeField, Min(0)] private int rationHealthPotions = 3;
-        [SerializeField, Min(0)] private int rationManaPotions = 1;
+        [Header("Potions (the hero's prep for a run)")]
+        [Tooltip("How many health potions a fully prepared hero carries (PrepQuality 1). The advisor buys potions until the hero has this many.")]
+        [SerializeField, Min(0), UnityEngine.Serialization.FormerlySerializedAs("rationHealthPotions")] private int potionsPerRun = 3;
 
         public AutoBattler.PlayerBattler Player => player;
-        public int EnemyDataCount => enemies == null ? 0 : enemies.Length;
+        [Header("Cost of a run")]
+        [Tooltip("Energy an expedition costs the hero (0..1).")]
+        [SerializeField, Range(0f, 1f)] private float energyPerRun = 0.30f;
 
-        /// <summary>Raised with every battle (and all of its rounds) of the last executed expedition, for playback UIs.</summary>
+        public int PotionsPerRun => potionsPerRun;
+        /// <summary>Energy an expedition costs the hero (0..1).</summary>
+        public float EnergyPerRun => energyPerRun;
+        public int StagesPerAdventure => GetMirror().StagesPerAdventure;
+        public string MirrorWarning => GetMirror().Warning;
+        public int EnemyDataCount => GetMirror().Enemies == null ? 0 : GetMirror().Enemies.Length;
+
+        /// <summary>Raised with every battle (and all of its rounds) of the last INSTANT expedition, for playback UIs.</summary>
         public event Action<IReadOnlyList<AutoBattler.Battle.BattleResult>> OnExpeditionSimulated;
         public IReadOnlyList<AutoBattler.Battle.BattleResult> LastBattleResults { get; private set; } = new List<AutoBattler.Battle.BattleResult>();
 
-        private static readonly float[] MarginSteps = { 0.9f, 0.8f, 0.7f, 0.6f };
         private const int MaxCacheEntries = 256;
+        private static readonly float[] MarginSteps = { 0.9f, 0.8f, 0.7f, 0.6f };
 
+        private BattleManagerMirror mirror;
+        private int mirrorStages = -1;
+        private int instantAdventureCounter;
         private GameObject ghostRoot;
         private AutoBattler.PlayerBattler ghostPlayer;
         private AutoBattler.Enemy ghostEnemy;
@@ -57,11 +74,12 @@ namespace DungeonHousehold.Integration
 
         private struct SimOutcome
         {
-            public int roomsCleared;
-            public bool cleared;
+            public int stagesCleared;
+            public bool reachedTarget;
             public double xp;
             public int gold;
             public double endHealth;
+            public double endMaxHealth;
             public int healthPotionsUsed;
             public int manaPotionsUsed;
             public double lastEnemyHpFraction;
@@ -71,11 +89,27 @@ namespace DungeonHousehold.Integration
         private void Awake()
         {
             if (player == null) player = FindAnyObjectByType<AutoBattler.PlayerBattler>();
+            if (battleManager == null) battleManager = FindAnyObjectByType<AutoBattler.BattleManager>();
+            if (statsLink == null) statsLink = DungeonHousehold.Loop.SceneServices.Find<IHeroStatsLink>();
+            if (resources == null) resources = DungeonHousehold.Loop.SceneServices.Find<IRewardScaler>();
         }
 
         private void OnDestroy()
         {
             if (ghostRoot != null) Destroy(ghostRoot);
+        }
+
+        private BattleManagerMirror GetMirror()
+        {
+            int stages = battleManager != null ? battleManager.MaxStages : 0;
+            if (mirror == null || stages != mirrorStages)
+            {
+                mirror = BattleManagerMirror.Read(battleManager);
+                mirrorStages = stages;
+                estimateCache.Clear();
+                if (!string.IsNullOrEmpty(mirror.Warning)) Debug.LogWarning("[AutoBattlerCombatService] " + mirror.Warning, this);
+            }
+            return mirror;
         }
 
         private bool EnsureReady()
@@ -86,6 +120,8 @@ namespace DungeonHousehold.Integration
                 return false;
             }
 
+            if (statsLink != null) statsLink.Flush();
+
             if (ghostPlayer == null || ghostEnemy == null)
             {
                 ghostRoot = new GameObject("AutoBattlerCombatService_Ghosts") { hideFlags = HideFlags.HideAndDontSave };
@@ -95,26 +131,30 @@ namespace DungeonHousehold.Integration
             return true;
         }
 
-        // ------------------------------------------------------------------ ICombatOddsEstimator
+        /// <summary>The seed the NEXT adventure will use (the BattleManager advances it after every real adventure).</summary>
+        private int CurrentSeed => (battleManager != null ? battleManager.ExpeditionSeed : 1) + instantAdventureCounter;
 
         public float EstimateWinProbability(in AdventurerSnapshot adventurer, in DungeonTierInfo tier, float prepQuality)
         {
             if (!EnsureReady()) return 0f;
 
-            AutoBattler.PlayerBattler.PlayerSnapshot start = BuildStart(adventurer, prepQuality, out _, out _);
-            string key = MakeKey(tier.tierIndex, start);
+            BattleManagerMirror m = GetMirror();
+            int targetStages = tier.lastStage > 0 ? Math.Min(tier.lastStage, m.StagesPerAdventure) : m.StagesPerAdventure;
+            int seed = CurrentSeed;
+
+            AutoBattler.PlayerBattler.PlayerSnapshot start = BuildStart(adventurer, prepQuality);
+            string key = MakeKey(targetStages, seed, start);
             if (estimateCache.TryGetValue(key, out float cached)) return cached;
 
-            SimOutcome baseline = Simulate(start, tier.tierIndex, 1f, false);
+            SimOutcome baseline = Simulate(start, targetStages, seed, 1f, false);
             float confidence;
 
-            if (baseline.cleared)
+            if (baseline.reachedTarget)
             {
-                // Comfortable margin = still wins when the hero is weaker.
                 float smallestWinningFactor = 1f;
                 for (int i = 0; i < MarginSteps.Length; i++)
                 {
-                    if (Simulate(start, tier.tierIndex, MarginSteps[i], false).cleared) smallestWinningFactor = MarginSteps[i];
+                    if (Simulate(start, targetStages, seed, MarginSteps[i], false).reachedTarget) smallestWinningFactor = MarginSteps[i];
                     else break;
                 }
 
@@ -124,8 +164,7 @@ namespace DungeonHousehold.Integration
             }
             else
             {
-                // Lost: how far did we get? (rooms cleared + damage dealt to the enemy that beat us)
-                float partial = (baseline.roomsCleared + (1f - (float)baseline.lastEnemyHpFraction)) / stagesPerTier;
+                float partial = (baseline.stagesCleared + (1f - (float)baseline.lastEnemyHpFraction)) / targetStages;
                 confidence = 0.45f * Mathf.Clamp01(partial);
             }
 
@@ -134,7 +173,31 @@ namespace DungeonHousehold.Integration
             return confidence;
         }
 
-        // ------------------------------------------------------------------ IDungeonCombatService
+        /// <summary>What the next full adventure is expected to do with the hero as it is (carrying the potions its prep says).</summary>
+        public AdventureForecast Forecast(in AdventurerSnapshot hero, float prepQuality)
+        {
+            if (!EnsureReady()) return default;
+
+            AutoBattler.PlayerBattler.PlayerSnapshot start = BuildStart(hero, prepQuality);
+            SimOutcome o = Simulate(start, GetMirror().StagesPerAdventure, CurrentSeed, 1f, false);
+
+            return new AdventureForecast
+            {
+                stagesCleared = o.stagesCleared,
+                maxStages = GetMirror().StagesPerAdventure,
+                xp = o.xp,
+                gold = o.gold,
+                endHealthFraction = o.endMaxHealth > 0.0 ? (float)(o.endHealth / o.endMaxHealth) : 0f,
+                potionsUsed = o.healthPotionsUsed + o.manaPotionsUsed
+            };
+        }
+
+        /// <summary>Stages a full adventure would clear from an exact hero snapshot with an exact seed (used for drift checks).</summary>
+        public int ForecastStagesCleared(AutoBattler.PlayerBattler.PlayerSnapshot start, int seed)
+        {
+            if (!EnsureReady()) return -1;
+            return Simulate(start, GetMirror().StagesPerAdventure, seed, 1f, false).stagesCleared;
+        }
 
         public ExpeditionResult ExecuteExpedition(ExpeditionRequest request)
         {
@@ -145,64 +208,55 @@ namespace DungeonHousehold.Integration
                 return result;
             }
 
+            BattleManagerMirror m = GetMirror();
             float prep = Mathf.Clamp01(request.prepQualityNormalized);
-            AutoBattler.PlayerBattler.PlayerSnapshot start = BuildStart(request.adventurerSnapshot, prep, out int loanedHealthPotions, out int loanedManaPotions);
-            SimOutcome outcome = Simulate(start, request.tierIndex, 1f, true);
+            AutoBattler.PlayerBattler.PlayerSnapshot start = BuildStart(request.adventurerSnapshot, prep);
+            int seed = CurrentSeed;
+            SimOutcome o = Simulate(start, m.StagesPerAdventure, seed, 1f, true);
+            instantAdventureCounter++; // the BattleManager would advance its seed after a real adventure
 
-            double maxHealth = Math.Max(1.0, start.MaxHealth);
-            float healthLost = Mathf.Clamp01((float)((start.Health - outcome.endHealth) / maxHealth));
+            double startFraction = start.MaxHealth > 0.0 ? start.Health / start.MaxHealth : 1.0;
+            double endFraction = o.endMaxHealth > 0.0 ? o.endHealth / o.endMaxHealth : 0.0;
+            int armorAfter = m.ArmorAfter(start.ArmorIntegrity, o.stagesCleared, seed);
 
-            result.roomsCleared = outcome.roomsCleared;
-            result.survived = outcome.cleared;
-            result.goldEarned = outcome.gold;
-            result.xpEarned = outcome.xp;
-            result.lootItemCount = 0; // placeholder until the loot system exists
-            result.healthLost = healthLost;
-            result.healthPotionsConsumed = Math.Max(0, outcome.healthPotionsUsed - loanedHealthPotions);
-            result.manaPotionsConsumed = Math.Max(0, outcome.manaPotionsUsed - loanedManaPotions);
+            result.stagesCleared = o.stagesCleared;
+            result.roomsCleared = o.stagesCleared;
+            result.highestStageReached = Math.Min(m.StagesPerAdventure, o.stagesCleared + (o.stagesCleared >= m.StagesPerAdventure ? 0 : 1));
+            result.survived = o.stagesCleared >= m.StagesPerAdventure;
+            result.goldEarned = o.gold;
+            result.xpEarned = o.xp;
+            result.lootItemCount = 0;
+            result.healthLost = Mathf.Clamp01((float)(startFraction - endFraction));
+            result.durabilityLost = Mathf.Clamp01((start.ArmorIntegrity - armorAfter) / 100f);
+            result.energyConsumed = EnergyPerRun;
+            result.healthPotionsConsumed = o.healthPotionsUsed;
+            result.manaPotionsConsumed = o.manaPotionsUsed;
+            result.stateAlreadyApplied = false;
+            result.combatLog = BuildLog(o, m.StagesPerAdventure);
 
-            // Energy and gear wear are loop concepts the combat code doesn't model: same formulas as the mock.
-            result.energyConsumed = Mathf.Lerp(0.45f, 0.20f, prep);
-            float wear = 0.12f + (healthLost + (outcome.cleared ? 0f : 0.35f)) * 0.35f - prep * 0.06f;
-            result.durabilityLost = Mathf.Clamp(wear, 0.05f, 0.40f);
-
-            result.combatLog = BuildLog(request, outcome);
-
-            LastBattleResults = outcome.battles;
-            OnExpeditionSimulated?.Invoke(outcome.battles);
+            LastBattleResults = o.battles;
+            OnExpeditionSimulated?.Invoke(o.battles);
             return result;
         }
 
-        // ------------------------------------------------------------------ simulation
-
-        /// <summary>Hero state for a fight: the real hero's stats with the requested health, durability and rations applied.</summary>
-        private AutoBattler.PlayerBattler.PlayerSnapshot BuildStart(in AdventurerSnapshot a, float prepQuality, out int loanedHealth, out int loanedMana)
+        /// <summary>Hero state for a fight: the real hero with the requested health and armor, carrying the potions its prep says.</summary>
+        private AutoBattler.PlayerBattler.PlayerSnapshot BuildStart(in AdventurerSnapshot a, float prepQuality)
         {
             AutoBattler.PlayerBattler.PlayerSnapshot s = player.CreateSnapshot();
             double maxHealth = Math.Max(1.0, s.MaxHealth);
             s.Health = Mathf.Clamp01(a.healthNormalized) * maxHealth;
             s.IsAlive = true;
+            s.Mana = s.MaxMana;
+            s.ArmorIntegrity = Mathf.Clamp(Mathf.RoundToInt(a.gearDurabilityNormalized * 100f), 0, 100);
 
-            float wear = DurabilityPowerFactor(a.gearDurabilityNormalized);
-            s.BaseAttack *= wear;
-            s.BaseMagAttack *= wear;
-            s.BaseDefense *= wear;
-            s.BaseMagDefense *= wear;
-
-            float prep = Mathf.Clamp01(prepQuality);
-            loanedHealth = Mathf.RoundToInt(rationHealthPotions * prep);
-            loanedMana = Mathf.RoundToInt(rationManaPotions * prep);
-            s.HealthPotions += loanedHealth;
-            s.ManaPotions += loanedMana;
+            s.HealthPotions = Mathf.RoundToInt(potionsPerRun * Mathf.Clamp01(prepQuality));
             return s;
         }
 
-        /// <summary>Worn gear (below 50% durability) weakens you, down to -30%. Keep in sync with the mock.</summary>
-        private static float DurabilityPowerFactor(float durability)
-            => Mathf.Lerp(0.7f, 1f, Mathf.Clamp01(durability / 0.5f));
-
-        private SimOutcome Simulate(AutoBattler.PlayerBattler.PlayerSnapshot start, int tierIndex, float handicap, bool recordBattles)
+        private SimOutcome Simulate(AutoBattler.PlayerBattler.PlayerSnapshot start, int stagesToRun, int seed, float handicap, bool recordBattles)
         {
+            BattleManagerMirror m = GetMirror();
+
             if (!Mathf.Approximately(handicap, 1f))
             {
                 start.MaxHealth *= handicap;
@@ -213,15 +267,15 @@ namespace DungeonHousehold.Integration
                 start.BaseMagDefense *= handicap;
             }
 
+            ghostPlayer.PotionHeal = player.PotionHeal;
             ghostPlayer.RestoreFromSnapshot(start);
 
             var outcome = new SimOutcome { lastEnemyHpFraction = 1.0, battles = recordBattles ? new List<AutoBattler.Battle.BattleResult>() : null };
-            int firstStage = (tierIndex - 1) * stagesPerTier + 1;
 
-            for (int room = 0; room < stagesPerTier; room++)
+            for (int stage = 1; stage <= stagesToRun; stage++)
             {
-                int stage = firstStage + room;
-                ghostEnemy.InitializeForStage(PickEnemyData(stage), stage, Difficulty(stage));
+                AutoBattler.EnemyData data = m.PickEnemy(stage, seed);
+                ghostEnemy.InitializeForStage(data, stage, m.Multiplier(stage, data));
 
                 var battle = new AutoBattler.Battle(ghostPlayer, ghostEnemy, stage);
                 AutoBattler.Battle.BattleResult result = battle.RunToCompletion();
@@ -237,9 +291,10 @@ namespace DungeonHousehold.Integration
 
                 if (result.PlayerWon)
                 {
-                    outcome.roomsCleared++;
+                    outcome.stagesCleared++;
                     outcome.xp += result.XPEarned;
                     outcome.gold += result.GoldEarned;
+                    ghostPlayer.AddXP(result.XPEarned);
                 }
                 else
                 {
@@ -252,33 +307,19 @@ namespace DungeonHousehold.Integration
                 }
             }
 
-            outcome.cleared = outcome.roomsCleared >= stagesPerTier;
+            if (resources != null)
+            {
+                outcome.xp = resources.ScaleXp(outcome.xp);
+                outcome.gold = resources.ScaleGold(outcome.gold);
+            }
+
+            outcome.reachedTarget = outcome.stagesCleared >= stagesToRun;
             outcome.endHealth = ghostPlayer.CurrentHealth;
+            outcome.endMaxHealth = ghostPlayer.CurrentMaxHealth;
             return outcome;
         }
 
-        private AutoBattler.EnemyData PickEnemyData(int stage)
-        {
-            if (enemies == null || enemies.Length == 0) return null; // Enemy falls back to built-in defaults
-
-            var eligible = new List<AutoBattler.EnemyData>();
-            for (int i = 0; i < enemies.Length; i++)
-            {
-                if (enemies[i] != null && enemies[i].MinStage <= stage) eligible.Add(enemies[i]);
-            }
-
-            if (eligible.Count == 0) return enemies[0];
-            return eligible[(stage - 1) % eligible.Count]; // same deterministic pick as BattleManager
-        }
-
-        private double Difficulty(int stage)
-        {
-            if (difficultyCurve != null && difficultyCurve.length > 0)
-                return Math.Max(0.1, difficultyCurve.Evaluate(stage));
-            return Math.Pow(stage, 1.2);
-        }
-
-        private static string MakeKey(int tierIndex, in AutoBattler.PlayerBattler.PlayerSnapshot s)
+        private static string MakeKey(int stages, int seed, in AutoBattler.PlayerBattler.PlayerSnapshot s)
         {
             double gearAtk = 0, gearMag = 0, gearDef = 0, gearMdef = 0;
             if (s.EquippedGearCopy != null)
@@ -292,28 +333,24 @@ namespace DungeonHousehold.Integration
                 }
             }
 
-            return $"{tierIndex}|{s.Level}|{s.Health:R}|{s.MaxHealth:R}|{s.Mana:R}|{s.MaxMana:R}|{s.BaseAttack:R}|{s.BaseMagAttack:R}|{s.BaseDefense:R}|{s.BaseMagDefense:R}|{s.HealthPotions}|{s.ManaPotions}|{gearAtk:R}|{gearMag:R}|{gearDef:R}|{gearMdef:R}";
+            return $"{stages}|{seed}|{s.Level}|{s.XP:R}|{s.Health:R}|{s.MaxHealth:R}|{s.Mana:R}|{s.MaxMana:R}|{s.BaseAttack:R}|{s.BaseMagAttack:R}|{s.BaseDefense:R}|{s.BaseMagDefense:R}|{s.ArmorIntegrity}|{s.HealthPotions}|{s.ManaPotions}|{gearAtk:R}|{gearMag:R}|{gearDef:R}|{gearMdef:R}";
         }
 
-        private string BuildLog(ExpeditionRequest request, SimOutcome outcome)
+        private static string BuildLog(SimOutcome o, int maxStages)
         {
             var log = new StringBuilder();
-            string tierName = string.IsNullOrEmpty(request.tier.tierName) ? "Tier " + request.tierIndex : request.tier.tierName;
-            log.AppendLine($"--- Embarking on {tierName} ({stagesPerTier} Rooms) ---");
+            log.AppendLine($"--- Expedition ({maxStages} stages max) ---");
 
-            if (request.prepQualityNormalized > 0.05f)
-                log.AppendLine($"[Rations lent {Mathf.RoundToInt(rationHealthPotions * request.prepQualityNormalized)} health potion(s) for this run]");
-
-            foreach (AutoBattler.Battle.BattleResult b in outcome.battles)
+            foreach (AutoBattler.Battle.BattleResult b in o.battles)
             {
                 string verdict = b.PlayerWon ? "<color=green>Defeated</color>" : "<color=red>Was defeated by</color>";
                 log.AppendLine($"Stage {b.StageNumber}: {verdict} {b.EnemyName} in {b.TurnsTaken} turn(s) (damage taken {b.DamageTakenByPlayer:F1}, potions used {b.PotionsUsed})");
             }
 
-            if (outcome.cleared)
-                log.AppendLine($"<color=green>DUNGEON CLEARED! Looted {outcome.gold} Gold and {outcome.xp:F1} XP.</color>");
+            if (o.stagesCleared >= maxStages)
+                log.AppendLine($"<color=green>DUNGEON CLEARED! Looted {o.gold} Gold and {o.xp:F1} XP.</color>");
             else
-                log.AppendLine($"<color=orange>EXPEDITION FAILED after {outcome.roomsCleared}/{stagesPerTier} rooms. Escaped with {outcome.gold} Gold and {outcome.xp:F1} XP.</color>");
+                log.AppendLine($"<color=orange>Retreated after clearing {o.stagesCleared}/{maxStages} stages. Escaped with {o.gold} Gold and {o.xp:F1} XP.</color>");
 
             return log.ToString();
         }

@@ -15,5 +15,5 @@ MonoBehaviour:
   displayName: Eat Food
   durationMinutes: 20
   Ads:
-  - need: {fileID: 11400000, guid: 35227d3fe5e714141b70fc86f8157c33, type: 2}
+  - need: {fileID: 11400000, guid: 45b87ba454611a5488826ed37e92378b, type: 2}
     gain: 90
