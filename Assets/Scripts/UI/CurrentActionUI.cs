@@ -10,7 +10,9 @@ namespace DungeonHousehold.UI
         [SerializeField] private HeroSim hero;
         [SerializeField] private TMP_Text actionText;
         [SerializeField] private string idleText = "IDLE";
-        [SerializeField] private bool upperCase = true;
+        [SerializeField] private bool upperCase = false;
+        [Tooltip("{0} is replaced by the action, e.g. \"NOW: {0}\"")]
+        [SerializeField] private string format = "NOW: {0}";
 
         private void Start()
         {
@@ -36,7 +38,8 @@ namespace DungeonHousehold.UI
         private void Show(string action)
         {
             string text = string.IsNullOrEmpty(action) ? idleText : action;
-            actionText.text = upperCase ? text.ToUpper() : text;
+            if (upperCase) text = text.ToUpper();
+            actionText.text = string.Format(format, text);
         }
     }
 }

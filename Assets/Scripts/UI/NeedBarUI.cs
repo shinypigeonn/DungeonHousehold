@@ -3,7 +3,8 @@ using UnityEngine;
 
 namespace DungeonHousehold.UI
 {
-    // Shows one of the hero's needs for ex Satiation, Energy on a SegmentedBar.
+    // Shows one of the hero's needs (Satiation, Energy, Fun, Armour...) on a SegmentedBar.
+    // The needs change every frame, so this simply reads the value in Update.
     public class NeedBarUI : MonoBehaviour
     {
         [Header("Data")]
@@ -23,6 +24,16 @@ namespace DungeonHousehold.UI
         [SerializeField] private GameObject lowWarning;
 
         int shownPercent = -1;
+
+        private void Start()
+        {
+            // The HUD is a prefab and can't store the scene's hero, so find it when the game starts
+            if (hero == null)
+                hero = FindFirstObjectByType<HeroSim>();
+
+            if (hero == null || need == null || bar == null)
+                Debug.LogWarning("NeedBarUI: Hero, Need or Bar is missing.", this);
+        }
 
         private void Update()
         {

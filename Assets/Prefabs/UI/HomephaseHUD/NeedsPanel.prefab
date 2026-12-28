@@ -1158,6 +1158,143 @@ MonoBehaviour:
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
   m_PixelsPerUnitMultiplier: 1
+--- !u!1 &1890920248883278399
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 5207650743235240823}
+  - component: {fileID: 6460301882467602388}
+  - component: {fileID: 5233350148894398083}
+  m_Layer: 5
+  m_Name: HpText
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &5207650743235240823
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1890920248883278399}
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 2193190196633334350}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0, y: 1}
+  m_AnchorMax: {x: 0, y: 1}
+  m_AnchoredPosition: {x: 322.70425, y: -44.7}
+  m_SizeDelta: {x: 200.59, y: 27.2251}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!222 &6460301882467602388
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1890920248883278399}
+  m_CullTransparentMesh: 1
+--- !u!114 &5233350148894398083
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1890920248883278399}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
+  m_Material: {fileID: 0}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_RaycastTarget: 1
+  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
+  m_Maskable: 1
+  m_OnCullStateChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  m_text: HP 140/160
+  m_isRightToLeft: 0
+  m_fontAsset: {fileID: 11400000, guid: c0d4de1baa9ae7d4596366ac8bcb0b48, type: 2}
+  m_sharedMaterial: {fileID: -5004476025692981193, guid: c0d4de1baa9ae7d4596366ac8bcb0b48, type: 2}
+  m_fontSharedMaterials: []
+  m_fontMaterial: {fileID: 0}
+  m_fontMaterials: []
+  m_fontColor32:
+    serializedVersion: 2
+    rgba: 4294967295
+  m_fontColor: {r: 1, g: 1, b: 1, a: 1}
+  m_enableVertexGradient: 0
+  m_colorMode: 3
+  m_fontColorGradient:
+    topLeft: {r: 1, g: 1, b: 1, a: 1}
+    topRight: {r: 1, g: 1, b: 1, a: 1}
+    bottomLeft: {r: 1, g: 1, b: 1, a: 1}
+    bottomRight: {r: 1, g: 1, b: 1, a: 1}
+  m_fontColorGradientPreset: {fileID: 0}
+  m_spriteAsset: {fileID: 0}
+  m_tintAllSprites: 0
+  m_StyleSheet: {fileID: 0}
+  m_TextStyleHashCode: -1183493901
+  m_overrideHtmlColors: 0
+  m_faceColor:
+    serializedVersion: 2
+    rgba: 4294967295
+  m_fontSize: 14
+  m_fontSizeBase: 14
+  m_fontWeight: 400
+  m_enableAutoSizing: 0
+  m_fontSizeMin: 18
+  m_fontSizeMax: 72
+  m_fontStyle: 1
+  m_HorizontalAlignment: 1
+  m_VerticalAlignment: 512
+  m_textAlignment: 65535
+  m_characterSpacing: 0
+  m_characterHorizontalScale: 1
+  m_wordSpacing: 0
+  m_lineSpacing: 0
+  m_lineSpacingMax: 0
+  m_paragraphSpacing: 0
+  m_charWidthMaxAdj: 0
+  m_TextWrappingMode: 1
+  m_wordWrappingRatios: 0.4
+  m_overflowMode: 0
+  m_linkedTextComponent: {fileID: 0}
+  parentLinkedComponent: {fileID: 0}
+  m_enableKerning: 0
+  m_ActiveFontFeatures: 6e72656bu
+  m_enableExtraPadding: 0
+  checkPaddingRequired: 0
+  m_isRichText: 1
+  m_EmojiFallbackSupport: 1
+  m_parseCtrlCharacters: 1
+  m_isOrthographic: 1
+  m_isCullingEnabled: 0
+  m_horizontalMapping: 0
+  m_verticalMapping: 0
+  m_uvLineOffset: 0
+  m_geometrySortingOrder: 0
+  m_IsTextObjectScaleStatic: 0
+  m_VertexBufferAutoSizeReduction: 0
+  m_useMaxVisibleDescender: 1
+  m_pageToDisplay: 1
+  m_margin: {x: 0, y: 0, z: 0, w: 0}
+  m_isUsingLegacyAnimationComponent: 0
+  m_isVolumetricText: 0
+  m_hasFontAssetChanged: 0
+  m_baseMaterial: {fileID: 0}
+  m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
 --- !u!1 &1971737050343715862
 GameObject:
   m_ObjectHideFlags: 0
@@ -1267,10 +1404,7 @@ RectTransform:
   - {fileID: 2193190196633334350}
   - {fileID: 4063116685477469222}
   - {fileID: 8548222819439102287}
-  - {fileID: 7122015182014196840}
-  - {fileID: 674690630548165719}
-  - {fileID: 4184349493802350116}
-  - {fileID: 5470731396800468736}
+  - {fileID: 41443713018181645}
   - {fileID: 4543421650271861801}
   - {fileID: 2514152999036277341}
   m_Father: {fileID: 0}
@@ -1356,6 +1490,7 @@ GameObject:
   - component: {fileID: 2310502485056821252}
   - component: {fileID: 4148356494071642367}
   - component: {fileID: 3426684447755650146}
+  - component: {fileID: 9064280107784023615}
   m_Layer: 5
   m_Name: Energy
   m_TagString: Untagged
@@ -1377,12 +1512,12 @@ RectTransform:
   m_Children:
   - {fileID: 4866482261537147620}
   - {fileID: 558760277560342771}
-  m_Father: {fileID: 1720773771625408834}
+  m_Father: {fileID: 41443713018181645}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 0, y: 0}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 0, y: 0}
+  m_SizeDelta: {x: 423, y: 60}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &2310502485056821252
 CanvasRenderer:
@@ -1440,6 +1575,26 @@ MonoBehaviour:
   m_ChildScaleWidth: 0
   m_ChildScaleHeight: 0
   m_ReverseArrangement: 0
+--- !u!114 &9064280107784023615
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1998798223939713445}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4cb7443198bc5fa4bbe06656acc51083, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DungeonHousehold.UI.NeedBarUI
+  hero: {fileID: 0}
+  need: {fileID: 0}
+  maxValue: 100
+  bar: {fileID: 6124145830218271876}
+  valueText: {fileID: 4442866420642573968}
+  lowThreshold: 25
+  lowColor: {r: 0.8156863, g: 0.2784314, b: 0.24705882, a: 1}
+  lowWarning: {fileID: 0}
 --- !u!1 &2040334761023346899
 GameObject:
   m_ObjectHideFlags: 0
@@ -1677,7 +1832,7 @@ GameObject:
   - component: {fileID: 8181176587065596904}
   - component: {fileID: 8348319579779179802}
   - component: {fileID: 2370939573137647474}
-  - component: {fileID: 6972877384969151833}
+  - component: {fileID: 7845772038896974484}
   m_Layer: 5
   m_Name: Grid
   m_TagString: Untagged
@@ -1709,9 +1864,9 @@ RectTransform:
   - {fileID: 1438310428214053926}
   m_Father: {fileID: 7122015182014196840}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 1}
-  m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 211.5, y: -45.734043}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 0, y: 0}
+  m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &8181176587065596904
@@ -1776,7 +1931,7 @@ MonoBehaviour:
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
   m_PixelsPerUnitMultiplier: 1
---- !u!114 &6972877384969151833
+--- !u!114 &7845772038896974484
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -1785,11 +1940,12 @@ MonoBehaviour:
   m_GameObject: {fileID: 2574434172148165158}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 3245ec927659c4140ac4f8d17403cc18, type: 3}
+  m_Script: {fileID: 11500000, guid: f7d2c2eb9cf057f49bbd1f7690e0d579, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.ContentSizeFitter
-  m_HorizontalFit: 2
-  m_VerticalFit: 2
+  m_EditorClassIdentifier: Assembly-CSharp::DungeonHousehold.UI.SegmentedBar
+  segments: []
+  filledColor: {r: 0.8784314, g: 0.53333336, b: 0.22745098, a: 1}
+  emptyColor: {r: 0.23137257, g: 0.22352943, b: 0.227451, a: 1}
 --- !u!1 &2603462310655854173
 GameObject:
   m_ObjectHideFlags: 0
@@ -2399,7 +2555,7 @@ GameObject:
   - component: {fileID: 3011957578633456753}
   - component: {fileID: 3052294846264003603}
   - component: {fileID: 8444151369758398312}
-  - component: {fileID: 7517924532833265084}
+  - component: {fileID: 6124145830218271876}
   m_Layer: 5
   m_Name: Grid
   m_TagString: Untagged
@@ -2431,9 +2587,9 @@ RectTransform:
   - {fileID: 1872317457604063804}
   m_Father: {fileID: 674690630548165719}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 1}
-  m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 211.5, y: -45.734043}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 0, y: 0}
+  m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &3011957578633456753
@@ -2498,7 +2654,7 @@ MonoBehaviour:
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
   m_PixelsPerUnitMultiplier: 1
---- !u!114 &7517924532833265084
+--- !u!114 &6124145830218271876
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -2507,11 +2663,12 @@ MonoBehaviour:
   m_GameObject: {fileID: 3558954673786939340}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 3245ec927659c4140ac4f8d17403cc18, type: 3}
+  m_Script: {fileID: 11500000, guid: f7d2c2eb9cf057f49bbd1f7690e0d579, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.ContentSizeFitter
-  m_HorizontalFit: 2
-  m_VerticalFit: 2
+  m_EditorClassIdentifier: Assembly-CSharp::DungeonHousehold.UI.SegmentedBar
+  segments: []
+  filledColor: {r: 0.8078432, g: 0.6392157, b: 0.19607845, a: 1}
+  emptyColor: {r: 0.23137257, g: 0.22352943, b: 0.22352943, a: 1}
 --- !u!1 &3645161288556196474
 GameObject:
   m_ObjectHideFlags: 0
@@ -2760,6 +2917,7 @@ GameObject:
   - component: {fileID: 550202721572256465}
   - component: {fileID: 7215645227076930475}
   - component: {fileID: 1600365992185267462}
+  - component: {fileID: 6193996393035842985}
   m_Layer: 5
   m_Name: Fun
   m_TagString: Untagged
@@ -2781,12 +2939,12 @@ RectTransform:
   m_Children:
   - {fileID: 7557077975213514825}
   - {fileID: 3753087674542034575}
-  m_Father: {fileID: 1720773771625408834}
+  m_Father: {fileID: 41443713018181645}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 0, y: 0}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 0, y: 0}
+  m_SizeDelta: {x: 423, y: 60}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &550202721572256465
 CanvasRenderer:
@@ -2844,6 +3002,26 @@ MonoBehaviour:
   m_ChildScaleWidth: 0
   m_ChildScaleHeight: 0
   m_ReverseArrangement: 0
+--- !u!114 &6193996393035842985
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4186481895729183134}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4cb7443198bc5fa4bbe06656acc51083, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DungeonHousehold.UI.NeedBarUI
+  hero: {fileID: 0}
+  need: {fileID: 0}
+  maxValue: 100
+  bar: {fileID: 7524686762626216108}
+  valueText: {fileID: 4684496879994460159}
+  lowThreshold: 25
+  lowColor: {r: 0.8156863, g: 0.2784314, b: 0.24705882, a: 1}
+  lowWarning: {fileID: 0}
 --- !u!1 &4201108233452376736
 GameObject:
   m_ObjectHideFlags: 0
@@ -3665,6 +3843,7 @@ GameObject:
   - component: {fileID: 3431899411088985060}
   - component: {fileID: 4792758815848664760}
   - component: {fileID: 6021351544218919470}
+  - component: {fileID: 5856745905032917407}
   m_Layer: 5
   m_Name: Armour
   m_TagString: Untagged
@@ -3686,12 +3865,12 @@ RectTransform:
   m_Children:
   - {fileID: 1227313185395022731}
   - {fileID: 7647779218106053641}
-  m_Father: {fileID: 1720773771625408834}
+  m_Father: {fileID: 41443713018181645}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 0, y: 0}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 0, y: 0}
+  m_SizeDelta: {x: 423, y: 60}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &3431899411088985060
 CanvasRenderer:
@@ -3749,6 +3928,26 @@ MonoBehaviour:
   m_ChildScaleWidth: 0
   m_ChildScaleHeight: 0
   m_ReverseArrangement: 0
+--- !u!114 &5856745905032917407
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5528048785056668149}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4cb7443198bc5fa4bbe06656acc51083, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DungeonHousehold.UI.NeedBarUI
+  hero: {fileID: 0}
+  need: {fileID: 0}
+  maxValue: 100
+  bar: {fileID: 2762488734292466975}
+  valueText: {fileID: 3998075276036208495}
+  lowThreshold: 25
+  lowColor: {r: 0.8156863, g: 0.2784314, b: 0.24705882, a: 1}
+  lowWarning: {fileID: 0}
 --- !u!1 &5892929366689532510
 GameObject:
   m_ObjectHideFlags: 0
@@ -3975,7 +4174,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: LV 2  HP 140/160
+  m_text: LV 2
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: c0d4de1baa9ae7d4596366ac8bcb0b48, type: 2}
   m_sharedMaterial: {fileID: -5004476025692981193, guid: c0d4de1baa9ae7d4596366ac8bcb0b48, type: 2}
@@ -4346,7 +4545,7 @@ GameObject:
   - component: {fileID: 5850538507763079510}
   - component: {fileID: 9173673590294698129}
   - component: {fileID: 8421375006909637456}
-  - component: {fileID: 6204752948539301227}
+  - component: {fileID: 7524686762626216108}
   m_Layer: 5
   m_Name: Grid
   m_TagString: Untagged
@@ -4378,9 +4577,9 @@ RectTransform:
   - {fileID: 866067719038365321}
   m_Father: {fileID: 4184349493802350116}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 1}
-  m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 211.5, y: -45.734043}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 0, y: 0}
+  m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &5850538507763079510
@@ -4445,7 +4644,7 @@ MonoBehaviour:
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
   m_PixelsPerUnitMultiplier: 1
---- !u!114 &6204752948539301227
+--- !u!114 &7524686762626216108
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -4454,11 +4653,12 @@ MonoBehaviour:
   m_GameObject: {fileID: 7222483482410530431}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 3245ec927659c4140ac4f8d17403cc18, type: 3}
+  m_Script: {fileID: 11500000, guid: f7d2c2eb9cf057f49bbd1f7690e0d579, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.ContentSizeFitter
-  m_HorizontalFit: 2
-  m_VerticalFit: 2
+  m_EditorClassIdentifier: Assembly-CSharp::DungeonHousehold.UI.SegmentedBar
+  segments: []
+  filledColor: {r: 0.81568635, g: 0.53333336, b: 0.72156864, a: 1}
+  emptyColor: {r: 0.23529413, g: 0.22352943, b: 0.22352943, a: 1}
 --- !u!1 &7291446500993827821
 GameObject:
   m_ObjectHideFlags: 0
@@ -4546,7 +4746,7 @@ GameObject:
   - component: {fileID: 3551283573850367059}
   - component: {fileID: 3785771095550779492}
   - component: {fileID: 1382473019518728104}
-  - component: {fileID: 990012216269909454}
+  - component: {fileID: 2762488734292466975}
   m_Layer: 5
   m_Name: Grid
   m_TagString: Untagged
@@ -4578,9 +4778,9 @@ RectTransform:
   - {fileID: 8696447129221676819}
   m_Father: {fileID: 5470731396800468736}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 1}
-  m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 211.5, y: -45.734043}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 0, y: 0}
+  m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &3551283573850367059
@@ -4645,7 +4845,7 @@ MonoBehaviour:
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
   m_PixelsPerUnitMultiplier: 1
---- !u!114 &990012216269909454
+--- !u!114 &2762488734292466975
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -4654,11 +4854,12 @@ MonoBehaviour:
   m_GameObject: {fileID: 7327775128581498367}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 3245ec927659c4140ac4f8d17403cc18, type: 3}
+  m_Script: {fileID: 11500000, guid: f7d2c2eb9cf057f49bbd1f7690e0d579, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.ContentSizeFitter
-  m_HorizontalFit: 2
-  m_VerticalFit: 2
+  m_EditorClassIdentifier: Assembly-CSharp::DungeonHousehold.UI.SegmentedBar
+  segments: []
+  filledColor: {r: 0.19607845, g: 0.7176471, b: 0.80392164, a: 1}
+  emptyColor: {r: 0.227451, g: 0.22352943, b: 0.22352943, a: 1}
 --- !u!1 &7336070712071823767
 GameObject:
   m_ObjectHideFlags: 0
@@ -4734,6 +4935,72 @@ MonoBehaviour:
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
   m_PixelsPerUnitMultiplier: 1
+--- !u!1 &7403651249356567354
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 41443713018181645}
+  - component: {fileID: 3180259038001093114}
+  m_Layer: 0
+  m_Name: NeedsRow
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &41443713018181645
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7403651249356567354}
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 7122015182014196840}
+  - {fileID: 674690630548165719}
+  - {fileID: 4184349493802350116}
+  - {fileID: 5470731396800468736}
+  m_Father: {fileID: 1720773771625408834}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 0, y: 0}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 0, y: 0}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &3180259038001093114
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7403651249356567354}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 59f8146938fff824cb5fd77236b75775, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.VerticalLayoutGroup
+  m_Padding:
+    m_Left: 0
+    m_Right: 0
+    m_Top: 0
+    m_Bottom: 0
+  m_ChildAlignment: 0
+  m_Spacing: 5
+  m_ChildForceExpandWidth: 1
+  m_ChildForceExpandHeight: 1
+  m_ChildControlWidth: 0
+  m_ChildControlHeight: 0
+  m_ChildScaleWidth: 0
+  m_ChildScaleHeight: 0
+  m_ReverseArrangement: 0
 --- !u!1 &7438530669755919582
 GameObject:
   m_ObjectHideFlags: 0
@@ -5030,6 +5297,7 @@ GameObject:
   - component: {fileID: 4844418629423660621}
   - component: {fileID: 7292612168774831140}
   - component: {fileID: 1439901451408918206}
+  - component: {fileID: 2935148436256386353}
   m_Layer: 5
   m_Name: Satiation
   m_TagString: Untagged
@@ -5051,12 +5319,12 @@ RectTransform:
   m_Children:
   - {fileID: 1639649658551190490}
   - {fileID: 3543929124675339351}
-  m_Father: {fileID: 1720773771625408834}
+  m_Father: {fileID: 41443713018181645}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 0, y: 0}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 0, y: 0}
+  m_SizeDelta: {x: 423, y: 59.234043}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &4844418629423660621
 CanvasRenderer:
@@ -5114,6 +5382,26 @@ MonoBehaviour:
   m_ChildScaleWidth: 0
   m_ChildScaleHeight: 0
   m_ReverseArrangement: 0
+--- !u!114 &2935148436256386353
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7642176419683857036}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4cb7443198bc5fa4bbe06656acc51083, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DungeonHousehold.UI.NeedBarUI
+  hero: {fileID: 0}
+  need: {fileID: 0}
+  maxValue: 100
+  bar: {fileID: 7845772038896974484}
+  valueText: {fileID: 1525268495102616015}
+  lowThreshold: 25
+  lowColor: {r: 0.8156863, g: 0.2784314, b: 0.24705882, a: 1}
+  lowWarning: {fileID: 0}
 --- !u!1 &7766640055966468930
 GameObject:
   m_ObjectHideFlags: 0
@@ -6105,6 +6393,7 @@ GameObject:
   m_Component:
   - component: {fileID: 2193190196633334350}
   - component: {fileID: 1803925882732082850}
+  - component: {fileID: 4621411998503276524}
   m_Layer: 5
   m_Name: Header
   m_TagString: Untagged
@@ -6126,6 +6415,7 @@ RectTransform:
   m_Children:
   - {fileID: 7652333396017918636}
   - {fileID: 7430677694398388978}
+  - {fileID: 5207650743235240823}
   - {fileID: 968274464321840667}
   m_Father: {fileID: 1720773771625408834}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
@@ -6156,6 +6446,37 @@ MonoBehaviour:
   m_LayoutPriority: 1
   m_MaxWidth: -1
   m_MaxHeight: -1
+--- !u!114 &4621411998503276524
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8923947549318310075}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4a4d34bdc70fecf43945e8fc8567e15f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DungeonHousehold.Stats.CharacterSheetUI
+  target: {fileID: 0}
+  classText: {fileID: 7475441151502958743}
+  levelText: {fileID: 7377060961752325295}
+  healthText: {fileID: 5233350148894398083}
+  manaText: {fileID: 0}
+  healthFill: {fileID: 0}
+  manaFill: {fileID: 0}
+  experienceText: {fileID: 0}
+  experienceFill: {fileID: 0}
+  strengthText: {fileID: 0}
+  magicText: {fileID: 0}
+  agilityText: {fileID: 0}
+  vitalityText: {fileID: 0}
+  attackText: {fileID: 0}
+  magicAttackText: {fileID: 0}
+  defenseText: {fileID: 0}
+  magicDefenseText: {fileID: 0}
+  critText: {fileID: 0}
+  speedText: {fileID: 0}
 --- !u!1 &9095350352996950974
 GameObject:
   m_ObjectHideFlags: 0
