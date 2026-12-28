@@ -3,8 +3,10 @@ using System.Collections.Generic;
 
 namespace DungeonHousehold.Stats
 {
+    // Plain C# class: works for the player and enemies, with or without a scene.
     public class CharacterStats
     {
+        // TEMPORARY formulas - change the numbers here, nowhere else
         const float HealthPerVitality = 10f;
         const float ManaPerMagic = 5f;
         const float AttackPerStrength = 2f;
@@ -17,8 +19,16 @@ namespace DungeonHousehold.Stats
         public const float MaxCritChance = 75f;
         public const float CritMultiplier = 2f;
 
+        const float ExperiencePerLevelSquared = 50f; // XP needed = 50 x level^2
+
         public string ClassName { get; }
         public int Level { get; private set; }
+        public CharacterStatsData Data => data;
+
+        // XP collected towards the NEXT level (resets to the leftover on level-up)
+        public float Experience { get; private set; }
+        public float ExperienceToNextLevel => ExperiencePerLevelSquared * Level * Level;
+        public event Action<float> ExperienceChanged;
 
         public Vital Health { get; }
         public Vital Mana { get; }
@@ -50,12 +60,13 @@ namespace DungeonHousehold.Stats
             Mana = new Vital(stats[StatType.MAX_MANA]);
         }
 
+        // ---------- Reading ----------
 
         public float Get(StatType type) => stats[type].Value;
 
         public Stat GetStat(StatType type) => stats[type];
 
- 
+        // HEAL uses Magic Attack as healing power
         public float GetAttack(DamageType damageType)
         {
             switch (damageType)
@@ -66,7 +77,8 @@ namespace DungeonHousehold.Stats
                 default: throw new ArgumentOutOfRangeException(nameof(damageType), damageType, null);
             }
         }
-        
+
+        // Healing is never reduced by defense
         public float GetDefense(DamageType damageType)
         {
             switch (damageType)
@@ -110,6 +122,48 @@ namespace DungeonHousehold.Stats
         }
 
         public void LevelUp() => SetLevel(Level + 1);
+
+        // e.g. from meditating. WHILE, not if: one big reward can be worth several levels.
+        public void AddExperience(float amount)
+        {
+            if (amount <= 0f) return;
+
+            Experience += amount;
+
+            while (Experience >= ExperienceToNextLevel)
+            {
+                Experience -= ExperienceToNextLevel;
+                LevelUp();
+            }
+
+            ExperienceChanged?.Invoke(Experience);
+        }
+
+        // ---------- "What if?" for comparison tooltips ----------
+
+        // A throwaway copy with one item swapped in. Nothing on the real character changes.
+        public CharacterStats CreatePreview(Item equip, Item unequip)
+        {
+            var preview = new CharacterStats(data, Level);
+
+            foreach (var stat in stats.Values)
+            {
+                foreach (var mod in stat.Modifiers)
+                {
+                    if (unequip != null && mod.Source == unequip) continue;
+                    if (equip != null && mod.Source == equip) continue; // already worn: don't count twice
+                    preview.AddModifier(mod);
+                }
+            }
+
+            if (equip != null)
+            {
+                foreach (var mod in equip.Modifiers)
+                    preview.AddModifier(mod);
+            }
+
+            return preview;
+        }
 
         // ---------- Internals ----------
 
