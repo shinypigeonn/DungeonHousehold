@@ -5,13 +5,13 @@ using DungeonHousehold.Stats;
 namespace DungeonHousehold.Integration
 {
     /// <summary>
-    /// Keeps the loop's gold (ResourceManager, the single source of truth for the economy) and the stats teammate's Wallet
+    /// Keeps the loop's gold (ResourceManager, the single source of truth for the economy) and the stats Wallet
     /// (what the HUD, the shop tab and selling in the inventory use) at the SAME amount, in both directions:
     ///
     ///   upkeep, potions, loot, the advisor's purchases  -> ResourceManager -> the Wallet is topped up / charged by the difference
     ///   buying / selling in the shop and inventory UI   -> Wallet          -> the same difference is booked on the ResourceManager
     ///
-    /// Only DIFFERENCES are forwarded, so neither side needs to know about the other and neither teammate's script is touched.
+    /// Only DIFFERENCES are forwarded, so neither side needs to know about the other. I did this to not tweak my teammates scripts.
     /// When the gold owner's final wallet exists, make the Wallet delegate to ResourceManager and delete this component.
     /// </summary>
     public class GoldWalletBridge : MonoBehaviour

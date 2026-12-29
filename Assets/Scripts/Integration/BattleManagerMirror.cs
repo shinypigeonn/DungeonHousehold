@@ -5,13 +5,12 @@ using UnityEngine;
 namespace DungeonHousehold.Integration
 {
     /// <summary>
-    /// A read-only copy of how the teammate's BattleManager chooses enemies, scales them and wears down armor,
+    /// A read-only copy of how the BattleManager chooses enemies, scales them and wears down armor,
     /// so the advisor can forecast an adventure WITHOUT touching the real hero or firing any events.
     ///
     /// The settings are read from the live BattleManager through its public read-only properties (enemy pool, difficulty curve,
     /// adventure length ...). The runner also compares every forecast with the real result and warns when they drift apart,
     /// so a change on the combat side never goes unnoticed.
-    /// If the BattleManager's selection/scaling code changes, mirror it in this one file.
     /// </summary>
     public sealed class BattleManagerMirror
     {

@@ -23,7 +23,7 @@ namespace DungeonHousehold.Integration
     {
         private IGamePhaseSource coordinator;
         private IHeroFighter adventurer;
-        [Header("Home simulation (teammate's smart-object system)")]
+        [Header("Home simulation")]
         [SerializeField] private HeroSim heroSim;
         [SerializeField] private SimBrain brain;
         [SerializeField] private SimController controller;

@@ -11,13 +11,10 @@ using UnityEngine.InputSystem.UI;
 namespace DungeonHousehold.UI
 {
     /// <summary>
-    /// Small helpers to build plain uGUI in code in the stats teammate's look (dark purple panels, gold headers, orange buttons, the
-    /// project's pixel fonts). Everything built with it is normal uGUI (Canvas, Image, Button, TextMeshPro), so it is part of the
-    /// scene like any prefab and works the same in the editor and in a build.
+    /// Small helpers to build plain uGUI in code
     /// </summary>
     public static class LoopUiKit
     {
-        // The team's palette (taken from their HUD prefabs)
         public static readonly Color PanelColor = new Color32(0x1E, 0x16, 0x29, 0xF5);
         public static readonly Color ButtonColor = new Color32(0x2B, 0x20, 0x38, 0xFF);
         public static readonly Color ButtonSelectedColor = new Color32(0x4A, 0x37, 0x63, 0xFF);
@@ -35,7 +32,7 @@ namespace DungeonHousehold.UI
         public const string GoodHex = "7BE08A";
         public const string GoldHex = "E8B04A";
 
-        // PressStart2P for headings / buttons, VT323 for body text (the fonts the team's prefabs use). Sizes are written for a normal
+        // PressStart2P for headings / buttons, VT323 for body text. Sizes are written for a normal
         // font, so they are scaled: the pixel font is wide, VT323 is small.
         private static TMP_FontAsset headingFont, bodyFont;
         private const float HeadingScale = 0.7f, BodyScale = 1.3f;
@@ -61,7 +58,6 @@ namespace DungeonHousehold.UI
             if (bodyFont == null && headingFont != null) bodyFont = headingFont;
         }
 
-        /// <summary>Buttons need an EventSystem. The scene normally has one; this makes sure a build never ends up without.</summary>
         public static void EnsureEventSystem()
         {
             if (EventSystem.current != null || UnityEngine.Object.FindAnyObjectByType<EventSystem>() != null) return;
@@ -205,7 +201,7 @@ namespace DungeonHousehold.UI
             return button;
         }
 
-        /// <summary>A vertical scroll area that fills the space it is given. Put the rows into 'content' (a vertical stack).</summary>
+        /// <summary>A vertical scroll area that fills the space it is given.</summary>
         public static ScrollRect AddScroll(Transform parent, out RectTransform content, Color background)
         {
             RectTransform root = NewRect("Scroll", parent);

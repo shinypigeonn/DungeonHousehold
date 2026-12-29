@@ -26,7 +26,7 @@ namespace DungeonHousehold.Advisor.Data
     [Serializable]
     public class ActionEvaluationReport
     {
-        public string actionId;            // Stable key (asset name) - use this for UI selection, not actionName
+        public string actionId;            // Stable key (asset name)
         public string actionName;
         public string description;
         public string commandId;           // which command executes it (see IAdvisorCommand)

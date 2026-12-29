@@ -7,7 +7,7 @@ namespace DungeonHousehold.Advisor.Framework
     /// <summary>
     /// One thing the advisor can recommend, as DATA: a name, the considerations that score it, the command that carries it out and
     /// (optionally) what it targets. There is no code that knows about specific actions: a new action is a new asset, and a new kind of
-    /// action is a new <see cref="Interfaces.IAdvisorCommand"/> that the asset names. Existing advisor code never changes.
+    /// action is a new see IAdvisorCommand that the asset names.
     /// </summary>
     [CreateAssetMenu(fileName = "NewAdvisorAction", menuName = "Advisor/Action")]
     public class AdvisorAction : ScriptableObject

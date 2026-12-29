@@ -6,7 +6,7 @@ using DungeonHousehold.Loop.Interfaces;
 namespace DungeonHousehold.Integration
 {
     /// <summary>
-    /// Runs an expedition with the teammate's BattleManager, INCLUDING its animated playback (BattleUI):
+    /// Runs an expedition with the BattleManager, INCLUDING its animated playback (BattleUI):
     ///   1. gives the fighter the potions of the hero's bag and refills mana,
     ///   2. calls BattleManager.StartAdventure() (it pre-simulates the whole adventure on the real hero, then plays it back),
     ///   3. waits for OnAdventureEnded and turns the BattleManager's summary into an ExpeditionResult for the loop.
@@ -49,7 +49,6 @@ namespace DungeonHousehold.Integration
 
         /// <summary>
         /// 'Auto Start On Play' would launch an adventure by itself on Play and fight the loop for control of the hero.
-        /// Awake runs before the BattleManager's Start, so switching it off here is in time.
         /// </summary>
         private void DisableBattleManagerAutoStart()
         {
@@ -62,7 +61,7 @@ namespace DungeonHousehold.Integration
                              "(the loop starts the adventures itself). Untick it in the Inspector to silence this.", this);
         }
 
-        /// <summary>Jumps the playback to the final battle (what a 'skip' button should do).</summary>
+        /// <summary>Jumps the playback to the final battle.</summary>
         public void FastForward()
         {
             if (IsRunning && battleManager != null) battleManager.FastForwardToFinalBattle();
@@ -73,7 +72,6 @@ namespace DungeonHousehold.Integration
             if (battleManager != null) battleManager.OnAdventureEnded -= HandleAdventureEnded;
         }
 
-        /// <summary>The scene's BattleManager has no hero assigned by default: give it ours so StartAdventure() works.</summary>
         private void EnsureBattleManagerHasHero()
         {
             if (battleManager == null || player == null || battleManager.CurrentPlayer != null) return;

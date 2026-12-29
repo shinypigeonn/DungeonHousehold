@@ -12,7 +12,7 @@ using UnityEngine.InputSystem;
 namespace DungeonHousehold.UI
 {
     /// <summary>
-    /// Plugs the loop into the stats teammate's HomephaseHUD prefab WITHOUT editing the prefab or their scripts:
+    /// Plugs the loop into the stats HomephaseHUD prefab WITHOUT editing the prefab or their scripts:
     ///
     ///   "DAY 3" text       -> ResourceManager.CurrentDayOrTimeTick     (updates on every new day)
     ///   "120 G" text       -> ResourceManager.CurrentGold              (the same amount as the Wallet in the shop / inventory tab)
@@ -116,8 +116,7 @@ namespace DungeonHousehold.UI
             if (restButton != null) restButton.onClick.AddListener(HandleRest);
         }
 
-        /// <summary>
-        /// Adds REST to the bottom bar: a copy of the STATS (or SHOP) button, so it looks exactly like the teammate's buttons.
+        /// <summary>s.
         /// The bar's background and its layout object are made wider by one button so all five fit.
         /// </summary>
         private static Button AddRestButton(Transform sendOut)
@@ -166,8 +165,6 @@ namespace DungeonHousehold.UI
         {
             if (goldText != null) goldText.text = string.Format(goldFormat, gold);
         }
-
-        /// <summary>The prefab's SEND OUT is a plain Image: give it a Button that tints on hover / press and is not selectable by keyboard.</summary>
         private static Button MakeButton(GameObject target)
         {
             var button = target.AddComponent<Button>();

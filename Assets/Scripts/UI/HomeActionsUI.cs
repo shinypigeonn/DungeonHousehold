@@ -18,23 +18,20 @@ using UnityEngine.InputSystem;
 namespace DungeonHousehold.UI
 {
     /// <summary>
-    /// The loop's commands, as normal uGUI in the stats teammate's look (dark purple panels, gold headers, orange buttons).
-    /// It is the screen behind the HUD's SEND OUT button and replaces the old IMGUI command buttons:
+    /// The loop's commands, as normal uGUI
     ///
     ///   SEND OUT panel   only the dungeon tiers (click one to go). Rest is the REST button in the bottom bar (HomeHudBinder),
     ///                    potions are bought on the merchant's GEAR page and furniture on its HOME page (ShopUI)
     ///   result popup     what the last expedition gave, and the Victory / Game over screen with a New game button
     ///   toasts / hints   short messages ("Not enough gold"), "place the furniture" and "skip ahead" hints
     ///
-    /// Everything is built in code when the game starts, so there is nothing to assign or lay out in the scene.
     /// Keys: [SPACE] open / close the panel (or skip ahead during an expedition, or New game on the end screen), [Esc] close / cancel.
-    /// The character menu (C / E / I / S) always wins: the panel closes while it is open.
     /// </summary>
     public class HomeActionsUI : MonoBehaviour
     {
         [SerializeField] private GameLoopCoordinator coordinator;
         private HomePhaseTimer dayTimer;
-        [Tooltip("The stats teammate's menu. While it is open this panel stays closed.")]
+        [Tooltip("The stats menu. While it is open this panel stays closed.")]
         [SerializeField] private MenuController menu;
         [SerializeField] private int sortingOrder = 10;
         [Tooltip("Optional. Headings and buttons use the project's pixel font (PressStart2P) and body text VT323, like the rest of the UI. " +
@@ -42,7 +39,7 @@ namespace DungeonHousehold.UI
         [SerializeField] private TMP_FontAsset headingFont;
         [SerializeField] private TMP_FontAsset bodyFont;
 
-        // The stats teammate's palette (from their HUD prefabs)
+        // The stats other ui palette
         private static readonly Color PanelColor = new Color32(0x1E, 0x16, 0x29, 0xF5);
         private static readonly Color ButtonColor = new Color32(0x2B, 0x20, 0x38, 0xFF);
         private static readonly Color AccentColor = new Color32(0xF8, 0xAC, 0x30, 0xFF);   // the SEND OUT orange
@@ -423,7 +420,7 @@ namespace DungeonHousehold.UI
             rect.anchoredPosition = Vector2.zero;
         }
 
-        // The fonts the team's prefabs use: PressStart2P for headers / buttons, VT323 for body text. Sizes are written for a
+        // The fonts the other prefabs use: PressStart2P for headers / buttons, VT323 for body text. Sizes are written for a
         // normal font, so they are scaled: the pixel font is wide, VT323 is small.
         private static TMP_FontAsset headingFontInUse, bodyFontInUse;
         private const float HeadingScale = 0.7f, BodyScale = 1.3f;

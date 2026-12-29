@@ -15,8 +15,8 @@ namespace DungeonHousehold.Integration
     ///  * READS the hero into an AdventurerSnapshot. Gear durability IS the hero's armor integrity (single source of truth).
     ///  * WRITES the consequences of an expedition back (see ExpeditionResult.stateAlreadyApplied).
     ///  * SYNCS the home needs with the hero both ways, so what the hero does at home matters on the next run:
-    ///      Health need  &lt;-&gt; HP %          (sleeping in the bed heals the real hero)
-    ///      Armor need   &lt;-&gt; armor integrity (repairing at the workbench repairs the real armor)
+    ///      Health need  HP %          (sleeping in the bed heals the real hero)
+    ///      Armor need  armor integrity (repairing at the workbench repairs the real armor)
     ///      Energy need  -> read for the advisor (the fight itself doesn't use it)
     ///  * Gold is NOT used here: ResourceManager is the only wallet (the hero's own Gold is zeroed after each run).
     /// Namespace-qualified names are used on purpose (AutoBattler.* and DungeonHousehold.* both define DamageType / Equipment).
@@ -25,7 +25,7 @@ namespace DungeonHousehold.Integration
         IAdventurerDataProvider, IAdventurerStateWriter, IStateChangeNotifier, IResettable, IHeroFighter
     {
         private IHeroStatsLink statsLink;
-        [Header("Hero (teammate's combat system)")]
+        [Header("Hero (combat system)")]
         [SerializeField] private AutoBattler.PlayerBattler player;
 
         [Header("Home needs (HeroSim) that mirror the hero. Leave empty to ignore.")]
@@ -134,7 +134,7 @@ namespace DungeonHousehold.Integration
             };
         }
 
-        /// <summary>Defense = (1 + gear boosts) x base defense x armor integrity (same as PlayerBattler.CalculateDefense, which is protected).</summary>
+        /// <summary>Defense = (1 + gear boosts) x base defense x armor integrity.</summary>
         public static double ComputeDefense(in AutoBattler.PlayerBattler.PlayerSnapshot s)
         {
             double sum = 1.0;
