@@ -15,26 +15,23 @@ using UnityEngine.InputSystem;
 namespace DungeonHousehold.UI
 {
     /// <summary>
-    /// The ONLY always-visible UI of the resource loop: the ADVISOR card, as normal uGUI (Canvas, Image, Button, TextMeshPro) in the
-    /// stats teammate's look, so it behaves the same in the editor and in a build.
+    /// The ONLY always-visible UI of the resource loop: the ADVISOR card, as normal uGUI (Canvas, Image, Button, TextMeshPro)
     ///
     ///   * what the advisor recommends right now, why, what else it considered, and the day timer,
     ///   * a button / key to open the full reasoning window (every consideration behind the recommendation),
     ///   * a button / key to follow the advice.
     ///
-    /// Everything else (SEND OUT, tiers, rest, shop, furniture, results, game over) is the stats teammate's HUD + menus and the
-    /// uGUI panel in <see cref="HomeActionsUI"/>. The big debug lab is a separate window behind [Tab] / [F1].
     ///
     /// Keys: [A] reasoning, [F] follow the advice, [Esc] close the reasoning. The card hides itself while the character menu, the
     /// SEND OUT panel, a result popup, furniture placement, an expedition or the debug lab is on screen.
-    /// Everything is built in code when the game starts, so there is nothing to lay out in the scene.
+    /// Everything is built in code when the game starts
     /// </summary>
     public class LoopOverlayUI : MonoBehaviour
     {
         [SerializeField] private GameLoopCoordinator coordinator;
         [SerializeField] private HomePhaseTimer timer;
         [SerializeField] private HomeActionsUI actions;
-        [Tooltip("The stats teammate's menu (equip / stats / shop tabs). While it is open the card hides and the keys are ignored.")]
+        [Tooltip("The stats menu (equip / stats / shop tabs). While it is open the card hides and the keys are ignored.")]
         [SerializeField] private MenuController menu;
         [SerializeField] private bool visible = true;
         [SerializeField] private int sortingOrder = 9;

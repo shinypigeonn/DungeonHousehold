@@ -110,7 +110,7 @@ namespace AutoBattler
         public float TurnDuration => SecondsPerTurn;
         public AdventureSummary LastAdventureSummary => lastAdventureSummary;
 
-        // Events for UI, Sprite Animations, and Teammates' Phase Managers
+        // Events for UI, Sprite Animations, and Phase Managers
         public event Action<double, double, double, double> OnAdventurePlaybackStarted;
         public event Action<int> OnStageStarted;
         public event Action<string, Sprite> OnEnemyVisualChanged;

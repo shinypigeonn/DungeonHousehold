@@ -13,7 +13,7 @@ using DungeonHousehold.Stats;
 namespace DungeonHousehold.Integration
 {
     /// <summary>
-    /// Plays through the WHOLE loop with the real systems and checks every step, so "is my part ready to be connected?"
+    /// Plays through the WHOLE loop and checks every step, so I know if the connectors work
     /// has a yes/no answer. It uses only the public loop API (the same calls a real UI makes):
     ///   providers resolved -> advisor reasoning -> buy potions / gear / home upgrade -> skip to morning -> home timer hook ->
     ///   the stats / wallet / shop connections, an ANIMATED expedition through the BattleManager (hero XP, HP, wallet, time, forecast drift) -> recovery at home ->

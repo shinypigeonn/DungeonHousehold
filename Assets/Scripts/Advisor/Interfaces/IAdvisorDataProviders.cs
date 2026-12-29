@@ -35,7 +35,7 @@ namespace DungeonHousehold.Advisor.Interfaces
     {
         int CurrentGold { get; }
         int CurrentDayOrTimeTick { get; }
-        /// <summary>Gold charged for every day that passes (food/rent). This is the "time pressure".</summary>
+        /// <summary>Gold charged for every day that passes.</summary>
         int DailyUpkeep { get; }
         /// <summary>Gold the advisor tries never to dip below when recommending purchases.</summary>
         int SafetyReserve { get; }
@@ -64,7 +64,7 @@ namespace DungeonHousehold.Advisor.Interfaces
 
     /// <summary>
     /// Lets the advisor ask the combat system "what are my odds?" so the advice always matches
-    /// how combat is really resolved. Optional: a heuristic is used if nobody implements it.
+    /// how combat is really resolved. a heuristic is used if not implemented
     /// Returns the probability (0-1) of clearing all three rooms.
     /// </summary>
     public interface ICombatOddsEstimator

@@ -142,7 +142,7 @@ namespace DungeonHousehold.Loop.Services
         public bool CheckVictoryCondition(int highestTierCleared) => highestTierCleared >= finalTier;
 
         /// <summary>
-        /// Rubric: "run out of gold with a broken adventurer". Here that means: no gold, upkeep already
+        /// no gold, upkeep already
         /// missed several days in a row, and the adventurer is still broken (health or gear at/below threshold).
         /// Because a free rest would otherwise always rescue the player, the upkeep streak is what makes this a real loss.
         /// </summary>

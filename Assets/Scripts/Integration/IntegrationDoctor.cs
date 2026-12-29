@@ -10,7 +10,6 @@ namespace DungeonHousehold.Integration
 {
     /// <summary>
     /// "Is everything wired and does the loop make sense?" in one click.
-    /// Add it to any GameObject, press Play (it runs on Start) or use the context menu on the component.
     /// Reports which component provides every interface, how the stats system, the gold, the shops, the HUD and the home timer are
     /// connected, the hero, the combat settings the advisor mirrors, the dungeon tiers, and a forecast of the next expedition.
     /// Nothing is applied to the real hero, gold or time.
@@ -161,7 +160,7 @@ namespace DungeonHousehold.Integration
             else sb.AppendLine("Menu: MenuController found (C / E / I / S and the HUD buttons open it).");
             if (FindAnyObjectByType<HomeHudBinder>() == null) sb.AppendLine("<color=orange>NOTE: no HomeHudBinder - the HUD's day, gold and SEND OUT are not connected.</color>");
             if (FindAnyObjectByType<PlacementTestHotkey>() != null)
-                sb.AppendLine("<color=orange>NOTE: the home teammate's PlacementTestHotkey is still in the scene (R places a TV for free). Delete that component before the final build.</color>");
+                sb.AppendLine("<color=orange>NOTE: the home PlacementTestHotkey is still in the scene (R places a TV for free) </color>");
         }
     }
 }

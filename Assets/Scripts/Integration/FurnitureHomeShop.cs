@@ -12,7 +12,7 @@ using DungeonHousehold.UI;
 namespace DungeonHousehold.Integration
 {
     /// <summary>
-    /// The 'buy' side of the home teammate's furniture placement: puts a price (FurnitureData.cost) on the objects the player
+    /// The 'buy' side of the home's furniture placement: puts a price (FurnitureData.cost) on the objects the player
     /// (or the advisor) can place with the FurniturePlacementController. Furniture without a prefab or without a price is not for sale
     /// (the bed, food and armor stand that are already in the home).
     ///
@@ -22,8 +22,6 @@ namespace DungeonHousehold.Integration
     ///                  Only furniture that would IMPROVE the home for the advisor's needs (a faster bed, a better repair bench) is offered,
     ///                  compared with the best object already in the home. A TV (Fun need) is for the player only.
     ///  * ONE of each: a piece of furniture that is already in the home (or is being placed) is not for sale again, for the player or the advisor.
-    ///  * The stats teammate's merchant (ShopUI, HOME page) lists the furniture through IShopOfferSource; buying closes the menu so the piece can be placed.
-    ///  * Home quality needs no extra code: SmartObjectHomeAdapter re-reads the SmartObjects of the home, and a placed object has one.
     /// </summary>
     public class FurnitureHomeShop : MonoBehaviour, IShopDataProvider, IShopPurchaseService, IStateChangeNotifier, IResettable, IShopOfferSource, IPlacementSession
     {

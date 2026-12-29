@@ -11,7 +11,7 @@ namespace DungeonHousehold.Loop.Services
     /// The dungeon tiers and their unlock state.
     /// An expedition (the BattleManager's adventure) always fights stage after stage until the hero loses or the
     /// ladder ends, so a "tier" is a MILESTONE on that ladder: tier k is cleared once an expedition clears its last stage.
-    /// The bands are sized from the adventure length (so they follow whatever Stages Per Adventure the combat team uses):
+    /// The bands are sized from the adventure length (so they follow whatever Stages Per Adventure the combat uses):
     ///   e.g. 50 stages -> tier 1 = stage 28, tier 2 = stage 38, tier 3 = stage 50 (clearing it wins the game);
     ///        5 stages  -> tier 1 = stage 2,  tier 2 = stage 4,  tier 3 = stage 5.
     /// </summary>

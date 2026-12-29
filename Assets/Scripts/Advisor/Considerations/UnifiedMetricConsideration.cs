@@ -306,8 +306,6 @@ namespace DungeonHousehold.Advisor.Considerations
         private ConsiderationInput EvaluateWinProbability(in AdvisorContext ctx)
         {
             DungeonTierInfo tier = ctx.Dungeon.GetTier(targetTierIndex);
-            // NOTE: recommendedCombatPower is only filled by the old mock. The real provider leaves it at 0 and the real
-            // combat estimator ignores it, so it must NOT be used as an availability check (it vetoed every embark).
             if (tier.tierIndex != targetTierIndex)
                 return ConsiderationInput.Veto($"Tier {targetTierIndex} does not exist");
             if (!tier.IsUnlocked)
@@ -315,7 +313,7 @@ namespace DungeonHousehold.Advisor.Considerations
 
             float odds = Mathf.Clamp01(ctx.Odds.EstimateWinProbability(ctx.Snapshot, tier, ctx.PrepQuality));
             // Odds are a strong preference but never a hard veto: an expedition always pushes as deep as the hero can,
-            // so even a hopeless run earns XP and gold, and the hero must be able to start levelling.
+            // so even a hopeless run earns XP and gold
             return ConsiderationInput.Value(odds, Mathf.Max(odds, minOddsScore));
         }
     }

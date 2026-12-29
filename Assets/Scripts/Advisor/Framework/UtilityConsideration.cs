@@ -51,7 +51,7 @@ namespace DungeonHousehold.Advisor.Framework
 
         /// <summary>
         /// Derived classes read the world and return either a normalized 0-1 value
-        /// or an explicit veto (with a human-readable reason).
+        /// or an explicit veto
         /// </summary>
         protected abstract ConsiderationInput GetInput(in AdvisorContext context);
 

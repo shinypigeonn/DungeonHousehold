@@ -12,7 +12,7 @@ using UnityEngine.InputSystem;
 namespace DungeonHousehold.UI
 {
     /// <summary>
-    /// Debug lab (Tab / F1; works in the editor and in builds). Everything it shows comes from the coordinator.
+    /// Debug lab (Tab / F1). Everything it shows comes from the coordinator.
     /// The advisor re-evaluates itself automatically when state changes.
     /// </summary>
     public class AdvisorDebugUI : MonoBehaviour

@@ -73,7 +73,7 @@ namespace DungeonHousehold.Loop
         public IReadOnlyList<DungeonTierInfo> Tiers => interfacesReady ? dungeonData.GetAvailableDungeons() : null;
         public IReadOnlyList<ShopItemInfo> ShopItems => interfacesReady ? shopData.GetAvailablePurchases() : null;
         public object ActiveAdventurerProvider => adventurerData;
-        /// <summary>Which component provides each interface (set at Awake). Handy for diagnosing wiring mistakes.</summary>
+        /// <summary>Which component provides each interface (set at Awake)</summary>
         public string ResolvedProviders { get; private set; } = "(not resolved yet)";
         public bool HasExpeditionRunner => runner != null;
         /// <summary>True while an animated expedition is playing (the player may skip to its final battle).</summary>
