@@ -5,15 +5,15 @@ using DungeonHousehold.Stats;
 namespace DungeonHousehold.Integration
 {
     /// <summary>
-    /// Connects the stats teammate's character (StatsComponent: level, XP, vitals, equipment, inventory) to the combat
-    /// teammate's fighter (AutoBattler.PlayerBattler) WITHOUT changing either of them.
+    /// Connects the stats character (StatsComponent: level, XP, vitals, equipment, inventory) to the combat
+    /// fighter (AutoBattler.PlayerBattler) WITHOUT changing either of them.
     ///
     ///   StatsComponent  = the TRUTH for who the hero is (level, XP, HP, mana, attack / defense incl. equipped items).
     ///   PlayerBattler   = the hero as the combat code sees it. It is a COPY that this link keeps up to date:
     ///        PUSH  (stats -> fighter)  whenever a stat, the level, HP, mana or the equipment changes, and before every forecast.
     ///        PULL  (fighter -> stats)  once, when an expedition is over: remaining HP goes back to the stats vitals, the XP the
     ///                                  adventure earned is added with CharacterStats.AddExperience (so the level-up curve is the stats
-    ///                                  teammate's, and the UI updates by itself).
+    ///                                  and the UI updates by itself).
     ///   While an expedition is playing the link is LOCKED (nothing is pushed over the running fight).
     ///
     /// Armor integrity, potions and the fighter's own gold counter stay with the fighter (the stats system has no such fields).
@@ -55,7 +55,7 @@ namespace DungeonHousehold.Integration
             if (player == null) player = FindAnyObjectByType<AutoBattler.PlayerBattler>();
         }
 
-        /// <summary>The stats are created in StatsComponent.Awake: link up lazily the first time somebody needs us.</summary>
+        /// <summary>The stats are created in StatsComponent.Awake: link up lazily the first time somebody needs.</summary>
         private bool EnsureInit()
         {
             if (initialized) return true;
@@ -118,7 +118,7 @@ namespace DungeonHousehold.Integration
         /// <summary>XP collected towards the next level (only useful together with Level).</summary>
         public float Experience => EnsureInit() ? stats.Stats.Experience : 0f;
 
-        /// <summary>Total XP ever earned (level thresholds added up), handy for 'did the hero gain XP?' checks.</summary>
+        /// <summary>Total XP ever earned (level thresholds added up).</summary>
         public float TotalExperience
         {
             get

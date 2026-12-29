@@ -33,7 +33,7 @@ namespace DungeonHousehold.Loop
     /// Plays the game by always FOLLOWING the advisor. Doubles as:
     ///  - a demo of the whole prep -> run -> loop cycle,
     ///  - an integration test (does the advisor ever soft-lock or fail to execute?),
-    ///  - a balance harness (batch of seeded games -> win rate, days to win).
+    ///  - a balance test (batch of seeded games -> win rate, days to win).
     /// Use the context menu entries or the buttons in AdvisorDebugUI.
     /// </summary>
     public class AdvisorAutopilot : MonoBehaviour

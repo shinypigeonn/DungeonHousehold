@@ -10,7 +10,7 @@ using DungeonHousehold.UI;
 namespace DungeonHousehold.Integration
 {
     /// <summary>
-    /// The advisor's gear shop, built on the stats teammate's REAL items (ItemData) and the SAME stock as the merchant tab of their UI.
+    /// The advisor's gear shop, built on the stats REAL items (ItemData) and the SAME stock as the merchant tab of their UI.
     ///
     ///  * Stock: whatever the scene's ShopUI sells (its 'Stock' list is read, so adding an item there adds it for the advisor too),
     ///    plus the optional 'Extra Stock' below.

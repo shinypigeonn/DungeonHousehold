@@ -67,7 +67,7 @@ namespace DungeonHousehold.Advisor.Data
 
     /// <summary>
     /// The kinds of things a shop can offer, as plain ids: a new kind of item needs a new id in the shop that sells it and an
-    /// advisor action asset that targets it. No advisor code changes. (These are only the ids the project ships with.)
+    /// advisor action asset that targets it.
     /// </summary>
     public static class ShopCategories
     {

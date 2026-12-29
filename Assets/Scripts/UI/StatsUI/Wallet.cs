@@ -2,8 +2,6 @@ using System;
 
 namespace DungeonHousehold.Stats
 {
-    // Gold. TEMPORARY until the teammate who owns gold has their version -
-    // keep the same method names and the UI won't need changes.
     public class Wallet
     {
         public event Action<int> Changed;

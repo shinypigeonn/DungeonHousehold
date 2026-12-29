@@ -21,11 +21,11 @@ namespace DungeonHousehold.Integration
     }
 
     /// <summary>
-    /// The advisor's eyes on the combat system, built on the teammate's REAL combat code (Battle / Enemy / PlayerBattler).
+    /// The advisor's eyes on the combat system (Battle / Enemy / PlayerBattler).
     ///
     ///  * Forecasts (ICombatOddsEstimator): replays the adventure on a hidden COPY of the hero, stage by stage, exactly like
     ///    the BattleManager does (same enemy selection, same scaling, level-ups between stages). The real hero is never touched.
-    ///    Their combat is deterministic, so the answer is turned into a CONFIDENCE: the run is repeated with a weaker hero
+    ///    The combat is deterministic, so the answer is turned into a CONFIDENCE: the run is repeated with a weaker hero
     ///    (90/80/70/60%) and comfortable margins score higher. Lost: below 0.45, barely won: 0.55, safe win: up to 1.0.
     ///  * Instant execution (IDungeonCombatService): the same simulation returned as an ExpeditionResult, used by the autopilot
     ///    and when no BattleManager playback is wanted. (With playback, BattleManagerExpeditionRunner drives the real BattleManager.)
