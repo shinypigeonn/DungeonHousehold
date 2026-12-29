@@ -129,8 +129,11 @@ namespace DungeonHousehold.Integration
             buffer.Clear();
             if (stats == null || stats.Stats == null) return buffer;
 
+            // A full bag cannot take a purchase, so nothing is offered (equipping what is in the bag still is).
+            bool bagFull = inventory != null && inventory.Inventory != null && inventory.Inventory.IsFull;
+
             IReadOnlyList<ItemData> stock = Stock;
-            for (int i = 0; i < stock.Count; i++)
+            for (int i = 0; i < stock.Count && !bagFull; i++)
             {
                 ItemData data = stock[i];
                 if (data.type != ItemType.EQUIPMENT || Owns(data)) continue;

@@ -61,6 +61,8 @@ namespace DungeonHousehold.Advisor.Considerations
         [SerializeField, Range(0f, 1f)] private float affordabilityBaseScore = 0.40f;
         [Tooltip("HomeComfortDeficit: the home counts as comfortable (no need to improve it) at or above this quality.")]
         [SerializeField, Range(0f, 1f)] private float comfortableHomeQuality = 0.80f;
+        [Tooltip("GearUpgradeUrgency and HomeComfortDeficit: urgency of a purchase when gold is plentiful (enough left for two more of the same price). Idle gold has no other use.")]
+        [SerializeField, Range(0f, 1f)] private float plentifulGoldFloor = 0.90f;
 
         protected override ConsiderationInput GetInput(in AdvisorContext context)
         {
@@ -140,7 +142,21 @@ namespace DungeonHousehold.Advisor.Considerations
                 return ConsiderationInput.Veto($"Home is already comfortable (rest & maintenance >= {comfortableHomeQuality * 100:F0}%)");
 
             float deficit = home.MaxDeficit;
-            return ConsiderationInput.Value(deficit, deficit);
+            float urgency = Mathf.Max(deficit, PlentifulGoldUrgency(ctx, ShopCategories.HomeObject));
+            return ConsiderationInput.Value(deficit, urgency);
+        }
+
+        /// <summary>
+        /// Urgency of buying the best item of a category just because there is gold to spare: 0 when the purchase is a stretch,
+        /// up to plentifulGoldFloor when two more of the same price would still fit above the reserve.
+        /// </summary>
+        private float PlentifulGoldUrgency(in AdvisorContext ctx, string category)
+        {
+            if (!ShopItemPicker.TryPickBest(category, ctx, out ShopItemInfo item, out _)) return 0f;
+
+            float spare = ctx.Gold - ctx.Economy.SafetyReserve - item.goldCost;
+            float plenty = Mathf.Clamp01(spare / Mathf.Max(1f, item.goldCost * 2f));
+            return plenty * plentifulGoldFloor;
         }
 
         private ConsiderationInput EvaluateSuppliesNeed(in AdvisorContext ctx)
@@ -238,7 +254,8 @@ namespace DungeonHousehold.Advisor.Considerations
                 return ConsiderationInput.Veto("Already strong enough for every dungeon tier");
 
             float gap = Mathf.Clamp01((strongEnoughOdds - goalOdds) / strongEnoughOdds);
-            return ConsiderationInput.Value(goalOdds, gap);
+            float urgency = Mathf.Max(gap, PlentifulGoldUrgency(ctx, targetCategoryId));
+            return ConsiderationInput.Value(goalOdds, urgency);
         }
 
         private ConsiderationInput EvaluateCategoryAffordability(in AdvisorContext ctx)

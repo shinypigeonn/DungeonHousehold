@@ -24,7 +24,7 @@ MonoBehaviour:
   nameFormat: 'Install: {item} ({cost}g)'
   descriptionFormat: 'Place {item} (+{percent}% {need}) to permanently improve recovery at home.'
   blockedReasonFormat: '{item} comes first'
-  baseWeight: 0.8
+  baseWeight: 0.95
   considerations:
   - {fileID: 11400000, guid: 85c522e8c4faa88488a281909ffb416b, type: 2}
   - {fileID: 11400000, guid: fe3a882faec8dc3488f6cf7960a72580, type: 2}
