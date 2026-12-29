@@ -5573,7 +5573,6 @@ MonoBehaviour:
   goldText: {fileID: 0}
   sendOutButton: {fileID: 0}
   restButton: {fileID: 0}
-  furnitureShop: {fileID: 0}
   coordinator: {fileID: 2117272207}
   actions: {fileID: 1213722587}
   dayFormat: DAY {0}
@@ -5592,11 +5591,12 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::DungeonHousehold.UI.LoopOverlayUI
   coordinator: {fileID: 2117272207}
   timer: {fileID: 2117272210}
-  furnitureShop: {fileID: 2069021540}
   actions: {fileID: 1213722587}
   menu: {fileID: 845319987}
-  uiScale: 1.15
   visible: 1
+  sortingOrder: 9
+  headingFont: {fileID: 0}
+  bodyFont: {fileID: 0}
 --- !u!4 &1213722585
 Transform:
   m_ObjectHideFlags: 0
@@ -5625,9 +5625,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DungeonHousehold.UI.HomeActionsUI
   coordinator: {fileID: 2117272207}
-  runner: {fileID: 2069021541}
-  furnitureShop: {fileID: 2069021540}
-  combat: {fileID: 2069021543}
   menu: {fileID: 845319987}
   sortingOrder: 10
   headingFont: {fileID: 0}
@@ -6035,10 +6032,10 @@ Camera:
   m_LensShift: {x: 0, y: 0}
   m_NormalizedViewPortRect:
     serializedVersion: 2
-    x: 0.033333335
-    y: 0.03333333
-    width: 0.9333334
-    height: 0.93333334
+    x: 0
+    y: 0
+    width: 1
+    height: 1
   near clip plane: 0.3
   far clip plane: 1000
   field of view: 60
@@ -7346,8 +7343,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DungeonHousehold.Integration.FurnitureHomeShop
   placement: {fileID: 1446258316}
-  resourceManager: {fileID: 2117272208}
-  coordinator: {fileID: 2117272207}
   heroSim: {fileID: 1242563909}
   catalogue:
   - {fileID: 11400000, guid: 5bab0a56f522aff43beb104156ddac3e, type: 2}
@@ -7375,11 +7370,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::DungeonHousehold.Integration.BattleManagerExpeditionRunner
   battleManager: {fileID: 1174417206}
   player: {fileID: 923509146}
-  adventurer: {fileID: 2069021544}
-  combat: {fileID: 2069021543}
-  statsLink: {fileID: 2069021542}
-  resources: {fileID: 2117272208}
-  potions: {fileID: 0}
 --- !u!114 &2069021542
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -7409,9 +7399,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::DungeonHousehold.Integration.AutoBattlerCombatService
   player: {fileID: 923509146}
   battleManager: {fileID: 1174417206}
-  statsLink: {fileID: 2069021542}
-  resources: {fileID: 2117272208}
   potionsPerRun: 3
+  energyPerRun: 0.3
 --- !u!114 &2069021544
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -7425,7 +7414,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DungeonHousehold.Integration.AutoBattlerAdventurerAdapter
   player: {fileID: 923509146}
-  statsLink: {fileID: 2069021542}
   heroSim: {fileID: 1242563909}
   energyNeed: {fileID: 11400000, guid: 486ce4531711aa849aeff801d7c3f5ca, type: 2}
   healthNeed: {fileID: 11400000, guid: b8981f95a2bd2344dbb09bc62cfd9a60, type: 2}
@@ -7459,7 +7447,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 792c6fcab43597045a5837cd5b84c03e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DungeonHousehold.Integration.PhasePresentation
-  coordinator: {fileID: 2117272207}
   homeObjects:
   - {fileID: 1321277186}
   battleObjects:
@@ -7521,8 +7508,6 @@ MonoBehaviour:
   brain: {fileID: 1242563911}
   controller: {fileID: 1242563910}
   homeRoot: {fileID: 1321277187}
-  adventurer: {fileID: 2069021544}
-  coordinator: {fileID: 2117272207}
   restNeed: {fileID: 11400000, guid: 486ce4531711aa849aeff801d7c3f5ca, type: 2}
   maintenanceNeed: {fileID: 11400000, guid: c7c717b6da6e18f4284f49df28c48f05, type: 2}
   referenceGainPerMinute: 5
@@ -7545,8 +7530,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::DungeonHousehold.Integration.ItemGearShop
   stats: {fileID: 1242563914}
   inventory: {fileID: 1242563913}
-  resourceManager: {fileID: 2117272208}
-  statsLink: {fileID: 2069021542}
   shopUi: {fileID: 365399570}
   extraStock: []
 --- !u!114 &2069021550
@@ -7561,7 +7544,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0065ab0bfac74d59b7d85e58518d91b2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DungeonHousehold.Integration.GoldWalletBridge
-  resources: {fileID: 2117272208}
   inventory: {fileID: 1242563913}
 --- !u!4 &2069021551
 Transform:
@@ -7591,8 +7573,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DungeonHousehold.Integration.MeditationXp
   heroSim: {fileID: 1242563909}
-  statsLink: {fileID: 2069021542}
-  coordinator: {fileID: 2117272207}
   xpPerSecond: 0.35
   levelCap: 4
 --- !u!114 &2069021554
@@ -7608,8 +7588,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DungeonHousehold.Integration.PotionStock
   inventory: {fileID: 1242563913}
-  resourceManager: {fileID: 2117272208}
-  combat: {fileID: 2069021543}
   player: {fileID: 923509146}
   potion: {fileID: 0}
   fallbackTarget: 3
@@ -7868,8 +7846,6 @@ MonoBehaviour:
   coordinator: {fileID: 0}
   autopilot: {fileID: 0}
   runner: {fileID: 0}
-  adventurer: {fileID: 0}
-  statsLink: {fileID: 0}
   walletBridge: {fileID: 0}
   furnitureShop: {fileID: 0}
   runOnStart: 0

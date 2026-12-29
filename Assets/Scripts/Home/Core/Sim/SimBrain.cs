@@ -15,6 +15,8 @@ public class SimBrain : MonoBehaviour
 
     public float ScoreAction(ActionData action)
     {
+        if (action == null || action.Ads == null) return float.MinValue;
+
         float score = 0;
 
         foreach (var ad in action.Ads)
